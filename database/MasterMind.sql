@@ -1,7 +1,20 @@
+IF NOT EXISTS (SELECT * FROM sys.databases WHERE name='MasterMind')
+BEGIN
+    ALTER DATABASE [MasterMind] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE [MasterMind];
+END
+GO
+
+CREATE DATABASE [MasterMind];
+GO
+
+USE MasterMind;
+GO
+
 CREATE TABLE [Player] (
   [player_id] int PRIMARY KEY IDENTITY(1, 1),
   [email] nvarchar(255) UNIQUE,
-  [number_of_reports] int,
+  [number_of_reports] int NOT NULL DEFAULT 0,
   [username] nvarchar(255) UNIQUE,
   [password] nvarchar(255)
 )
@@ -301,33 +314,7 @@ GO
 ALTER TABLE [RoundsTriesResults] ADD FOREIGN KEY ([player_in_match_id]) REFERENCES [PlayerInMatch] ([player_in_match_id])
 GO
 
--- Triggers
-
-CREATE TRIGGER trigger_IncrementReportCount
-ON [PlayerReport]
-AFTER INSERT
-AS
-BEGIN
-  UPDATE p
-  SET p.number_of_reports = p.number_of_reports + 1
-  FROM [Player] p
-  INNER JOIN inserted i ON p.player_id = i.reported_player_id
-END
-GO
-
-CREATE TRIGGER trigger_DecreaseReportCount
-ON [PlayerReport]
-AFTER DELETE
-AS
-BEGIN
-  UPDATE p
-  SET p.number_of_reports = p.number_of_reports - 1
-  FROM [Player] p
-  INNER JOIN deleted i ON p.player_id = i.reported_player_id
-END
-GO
-
--- Seed catalogs
+-- Insert catalogs
 
 INSERT INTO [RequestStatusCatalog] ([status])
 VALUES
@@ -358,4 +345,30 @@ VALUES
   ('Yellow'),
   ('Orange'),
   ('White');
+GO
+
+-- Triggers
+
+CREATE TRIGGER trigger_IncrementReportCount
+ON [PlayerReport]
+AFTER INSERT
+AS
+BEGIN
+  UPDATE p
+  SET p.number_of_reports = p.number_of_reports + 1
+  FROM [Player] p
+  INNER JOIN inserted i ON p.player_id = i.reported_player_id
+END
+GO
+
+CREATE TRIGGER trigger_DecreaseReportCount
+ON [PlayerReport]
+AFTER DELETE
+AS
+BEGIN
+  UPDATE p
+  SET p.number_of_reports = p.number_of_reports - 1
+  FROM [Player] p
+  INNER JOIN deleted i ON p.player_id = i.reported_player_id
+END
 GO
