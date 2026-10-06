@@ -1,88 +1,168 @@
-﻿using MasterMind_Client.TempData.Enum;
-using System;
-using System.CodeDom;
-using System.Collections.Generic;
+﻿using BCrypt.Net;
+using log4net;
+using MasterMind_Client.Data;
+using MasterMind_Client.TempData.Enum;
+using System.Data.Entity.Core;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Security.Cryptography;
 
 namespace MasterMind_Client.TempData
 {
     public static class TempAuthService
     {
+        private readonly static ILog logger = LogManager.GetLogger(typeof(TempAuthService));
 
-        public static List<TempPlayer> Players { get; set; } = new List<TempPlayer>();
-        private static int playersId = 1;
-        public static List<TempVerificationCode> VerificationCodes { get; set; } = new List<TempVerificationCode>();
-        private static int codesId = 1;
-        private static readonly Random Rand = new Random();
+        private readonly static MasterMindEntities Context = new MasterMindEntities(true);
+        const string Digits = "0123456789";
 
-        public static bool AuthPlayer(TempPlayer player)
+
+        public static bool AuthPlayer(Player player)
         {
-            var authPlayer = Players.FirstOrDefault(p => p.Username == player.Username && p.Password == player.Password);
-            if (authPlayer == null)
+
+            try
             {
-                return false;
+                var authPlayer = Context.Player.FirstOrDefault(p => p.username == player.username);
+
+                if (authPlayer == null)
+                {
+                    return false;
+                }
+                try
+                {
+                    if (BCrypt.Net.BCrypt.Verify(player.password, authPlayer.password))
+                    {
+                        SendVerificationCode(authPlayer.player_id);
+                        return true;
+                    }
+                }
+                catch (SaltParseException ex)
+                {
+                    logger.Error(ex);
+                }
+                
+            }
+            catch (EntityException ex)
+            {
+                logger.Error(ex);
             }
 
-            SendVerificationCode(authPlayer.Id);
-
-            return true;
+            return false;
         }
 
-        public static RegistrationResult RegisterPlayer(TempPlayer player)
+        public static PlayerRegistrationResultEnum RegisterPlayer(Player player)
         {
-            if (Players.Any(p => p.Username == player.Username))
+            try
             {
-                return RegistrationResult.UsernameTaken;
+                if (Context.Player.Any(p => p.username == player.username))
+                {
+                    return PlayerRegistrationResultEnum.UsernameTaken;
+                }
+                if (Context.Player.Any(p => p.email == player.email))
+                {
+                    return PlayerRegistrationResultEnum.EmailTaken;
+                }
+
+                player.password = BCrypt.Net.BCrypt.HashPassword(player.password);
+
+                Context.Player.Add(player);
+                Context.SaveChanges();
+
+                SendVerificationCode(player.player_id);
+
+                return PlayerRegistrationResultEnum.Success;
             }
-            if (Players.Any(p => p.Email == player.Email))
+            catch (EntityException ex)
             {
-                return RegistrationResult.EmailTaken;
+                logger.Error(ex);
             }
 
-            player.Id = ++playersId;
-            Players.Add(player);
+            return PlayerRegistrationResultEnum.Error;
+        }
 
-            SendVerificationCode(player.Id);
+        public static (bool, Player) AuthVerificationCode(string username, string code)
+        {
 
-            Console.WriteLine(player.Id);
-            
-            return RegistrationResult.Success;
+            try
+            {
+                var player = TempPlayerService.GetPlayerByUsername(username);
+                if (player != null)
+                {
+                    var authCode = Context.VerificationCode.FirstOrDefault(vc => vc.verification_code == code && vc.player_id == player.player_id);
+                    if (authCode != null)
+                    {
+                        Context.VerificationCode.Remove(authCode);
+                        Context.SaveChanges();
+                        return (true, player);
+                    }
+                    return (false, player);
+                }
+            }
+            catch (EntityException ex)
+            {
+                logger.Error(ex);
+            }
+            return (false, null);
         }
 
         private static void SendVerificationCode(int playerId)
         {
-            var result = CreateVerificationCode(playersId);
+            var result = CreateVerificationCode(playerId);
             while (!result)
             {
-                CreateVerificationCode(playersId);
+                CreateVerificationCode(playerId);
             }
+        }
+
+        private static string GenerateVerificationCode()
+        {
+            int length = 5;
+            var bytes = new byte[length];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(bytes);
+            }
+
+            var charCode = new char[length];
+            for (int i = 0; i < length; i++)
+            {
+                charCode[i] = Digits[bytes[i] % Digits.Length];
+            }
+
+            return new string(charCode);
         }
 
         private static bool CreateVerificationCode(int playerId)
         {
-            string code = "";
-            for (int i = 0; i < 5; i++)
-            {
-                code += Rand.Next(0,9).ToString();
-            }
 
-            if (VerificationCodes.FirstOrDefault(vc => vc.Code.Equals(code)) == null)
+
+            string code = GenerateVerificationCode();
+
+            try
             {
-                var currentCode = VerificationCodes.FirstOrDefault(vc => vc.PlayerId == playerId);
-                VerificationCodes.Remove(currentCode);
-                VerificationCodes.Add(
-                new TempVerificationCode
+                if (Context.VerificationCode.FirstOrDefault(vc => vc.verification_code.Equals(code)) == null)
                 {
-                    Id = ++codesId,
-                    Code = code,
-                    PlayerId = playerId
-                });
+                    var currentCode = Context.VerificationCode.FirstOrDefault(vc => vc.player_id == playerId);
+                    if (currentCode != null)
+                    {
+                        Context.VerificationCode.Remove(currentCode);
+                        Context.SaveChanges();
+                    }
 
-                Console.WriteLine("CODIGO ACTUAL: " + code);
+                    Context.VerificationCode.Add(
+                        new VerificationCode
+                        {
+                            verification_code = code,
+                            player_id = playerId
+                        });
 
-                return true;
+                    Context.SaveChanges();
+
+                    return true;
+                }
+            }
+            catch (EntityException ex)
+            {
+                logger.Error(ex);
             }
 
             return false;

@@ -61,11 +61,92 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Dificultad.
+        /// </summary>
+        public static string CreateRoomPage_Difficulty {
+            get {
+                return ResourceManager.GetString("CreateRoomPage_Difficulty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Modo de juego.
+        /// </summary>
+        public static string CreateRoomPage_Mode {
+            get {
+                return ResourceManager.GetString("CreateRoomPage_Mode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Nombre de la Sala.
+        /// </summary>
+        public static string CreateRoomPage_Name {
+            get {
+                return ResourceManager.GetString("CreateRoomPage_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Privacidad de Sala.
+        /// </summary>
+        public static string CreateRoomPage_Privacy {
+            get {
+                return ResourceManager.GetString("CreateRoomPage_Privacy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Crear una Sala.
+        /// </summary>
+        public static string CreateRoomPage_Title {
+            get {
+                return ResourceManager.GetString("CreateRoomPage_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a La dirección de correo electrónico ingresada ya está en uso, prueba una distinta por favor.
         /// </summary>
         public static string ErrorNotification_EmailTaken {
             get {
                 return ResourceManager.GetString("ErrorNotification_EmailTaken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Hubo un error al crear la sala, intenta de nuevo más tarde.
+        /// </summary>
+        public static string ErrorNotification_ErrorCreatingMatchRoom {
+            get {
+                return ResourceManager.GetString("ErrorNotification_ErrorCreatingMatchRoom", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Hubo un error al unirte a la sala, intenta de nuevo más tarde.
+        /// </summary>
+        public static string ErrorNotification_ErrorJoiningMatchRoom {
+            get {
+                return ResourceManager.GetString("ErrorNotification_ErrorJoiningMatchRoom", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Hubo un error al enviar la solicitud de amistad. Intenta de nuevo más tarde.
+        /// </summary>
+        public static string ErrorNotification_ErrorSendingFriendRequest {
+            get {
+                return ResourceManager.GetString("ErrorNotification_ErrorSendingFriendRequest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a La solicitud de amistad enviada a este jugador está en espera de ser aceptada.
+        /// </summary>
+        public static string ErrorNotification_FriendRequestPending {
+            get {
+                return ResourceManager.GetString("ErrorNotification_FriendRequestPending", resourceCulture);
             }
         }
         
@@ -95,7 +176,34 @@ namespace MasterMind_Client.Properties {
                 return ResourceManager.GetString("ErrorNotification_InvalidPassword", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El nombre de usuario no puede contener espacios en blanco.
+        /// </summary>
+        public static string ErrorNotification_NoSpaces {
+            get {
+                return ResourceManager.GetString("ErrorNotification_NoSpaces", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No puedes unirte a tu propia sala.
+        /// </summary>
+        public static string ErrorNotification_OwnRoom {
+            get {
+                return ResourceManager.GetString("ErrorNotification_OwnRoom", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La sala está llena, no puedes unirte.
+        /// </summary>
+        public static string ErrorNotification_RoomFull {
+            get {
+                return ResourceManager.GetString("ErrorNotification_RoomFull", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Busca una cadena traducida similar a Error.
         /// </summary>
@@ -124,11 +232,128 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a El código de verificación ingresado es incorrecto, intenta de nuevo..
+        /// </summary>
+        public static string ErrorNotification_WrongCode {
+            get {
+                return ResourceManager.GetString("ErrorNotification_WrongCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Las credenciales ingresadas son incorrectas.
         /// </summary>
         public static string ErrorNotification_WrongCredentials {
             get {
                 return ResourceManager.GetString("ErrorNotification_WrongCredentials", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Agregar un nuevo amigo.
+        /// </summary>
+        public static string FriendRequestsModal_AddFriendText {
+            get {
+                return ResourceManager.GetString("FriendRequestsModal_AddFriendText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Solicitudes de amistad.
+        /// </summary>
+        public static string FriendRequestsModal_Title {
+            get {
+                return ResourceManager.GetString("FriendRequestsModal_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Amigos.
+        /// </summary>
+        public static string FriendsModal_Title {
+            get {
+                return ResourceManager.GetString("FriendsModal_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Fácil.
+        /// </summary>
+        public static string GameDifficulty_Easy {
+            get {
+                return ResourceManager.GetString("GameDifficulty_Easy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Enigma.
+        /// </summary>
+        public static string GameDifficulty_Enigma {
+            get {
+                return ResourceManager.GetString("GameDifficulty_Enigma", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Difícil.
+        /// </summary>
+        public static string GameDifficulty_Hard {
+            get {
+                return ResourceManager.GetString("GameDifficulty_Hard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Normal.
+        /// </summary>
+        public static string GameDifficulty_Normal {
+            get {
+                return ResourceManager.GetString("GameDifficulty_Normal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Contrarreloj.
+        /// </summary>
+        public static string Gamemode_TimeTrial {
+            get {
+                return ResourceManager.GetString("Gamemode_TimeTrial", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Intentos.
+        /// </summary>
+        public static string Gamemode_Tries {
+            get {
+                return ResourceManager.GetString("Gamemode_Tries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Fin del Juego.
+        /// </summary>
+        public static string GameOverModal_GameOver {
+            get {
+                return ResourceManager.GetString("GameOverModal_GameOver", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¡Se acabó el Tiempo!.
+        /// </summary>
+        public static string GameOverTimeTrialModal_Title {
+            get {
+                return ResourceManager.GetString("GameOverTimeTrialModal_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¡Te quedaste sin intentos!.
+        /// </summary>
+        public static string GameOverTriesModal_Title {
+            get {
+                return ResourceManager.GetString("GameOverTriesModal_Title", resourceCulture);
             }
         }
         
@@ -151,6 +376,15 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a ¿Recordar inicio de sesión?.
+        /// </summary>
+        public static string LoginPage_RememberLogin {
+            get {
+                return ResourceManager.GetString("LoginPage_RememberLogin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Registrate.
         /// </summary>
         public static string LoginPage_SignupLink {
@@ -165,6 +399,24 @@ namespace MasterMind_Client.Properties {
         public static string LoginPage_Title {
             get {
                 return ResourceManager.GetString("LoginPage_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cerrar sesión.
+        /// </summary>
+        public static string LogOutModal_LogOut {
+            get {
+                return ResourceManager.GetString("LogOutModal_LogOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¿Qué deseas hacer?.
+        /// </summary>
+        public static string LogOutModal_Title {
+            get {
+                return ResourceManager.GetString("LogOutModal_Title", resourceCulture);
             }
         }
         
@@ -196,20 +448,20 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Salir.
-        /// </summary>
-        public static string MainPage_Quit {
-            get {
-                return ResourceManager.GetString("MainPage_Quit", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a ¡Vamos a Descifrar!.
         /// </summary>
         public static string MainPage_Title {
             get {
                 return ResourceManager.GetString("MainPage_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Escribe tu nueva contraseña.
+        /// </summary>
+        public static string NewPasswordModal_Title {
+            get {
+                return ResourceManager.GetString("NewPasswordModal_Title", resourceCulture);
             }
         }
         
@@ -250,6 +502,204 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Unirse.
+        /// </summary>
+        public static string PrivateRoomCodeModal_Join {
+            get {
+                return ResourceManager.GetString("PrivateRoomCodeModal_Join", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Escribe el Código de la Sala.
+        /// </summary>
+        public static string PrivateRoomCodeModal_Title {
+            get {
+                return ResourceManager.GetString("PrivateRoomCodeModal_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Mejor Tiempo: .
+        /// </summary>
+        public static string ProfilePage_BestTime {
+            get {
+                return ResourceManager.GetString("ProfilePage_BestTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cambiar Contraseña.
+        /// </summary>
+        public static string ProfilePage_ChangePassword {
+            get {
+                return ResourceManager.GetString("ProfilePage_ChangePassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Menos Intentos: .
+        /// </summary>
+        public static string ProfilePage_LeastTries {
+            get {
+                return ResourceManager.GetString("ProfilePage_LeastTries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Records.
+        /// </summary>
+        public static string ProfilePage_Records {
+            get {
+                return ResourceManager.GetString("ProfilePage_Records", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Reportar a un jugador.
+        /// </summary>
+        public static string ProfilePage_ReportPlayer {
+            get {
+                return ResourceManager.GetString("ProfilePage_ReportPlayer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a  seg..
+        /// </summary>
+        public static string ProfilePage_Seconds {
+            get {
+                return ResourceManager.GetString("ProfilePage_Seconds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Actualizar.
+        /// </summary>
+        public static string ProfilePage_Update {
+            get {
+                return ResourceManager.GetString("ProfilePage_Update", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Chat.
+        /// </summary>
+        public static string RoomPage_Chat {
+            get {
+                return ResourceManager.GetString("RoomPage_Chat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Decifradores.
+        /// </summary>
+        public static string RoomPage_Deciphers {
+            get {
+                return ResourceManager.GetString("RoomPage_Deciphers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Vacío.
+        /// </summary>
+        public static string RoomPage_EmptySlot {
+            get {
+                return ResourceManager.GetString("RoomPage_EmptySlot", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Listo.
+        /// </summary>
+        public static string RoomPage_Ready {
+            get {
+                return ResourceManager.GetString("RoomPage_Ready", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Sala.
+        /// </summary>
+        public static string RoomPage_Room {
+            get {
+                return ResourceManager.GetString("RoomPage_Room", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cancelar.
+        /// </summary>
+        public static string RoomPage_Unready {
+            get {
+                return ResourceManager.GetString("RoomPage_Unready", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Privada.
+        /// </summary>
+        public static string RoomPrivacy_Private {
+            get {
+                return ResourceManager.GetString("RoomPrivacy_Private", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Pública.
+        /// </summary>
+        public static string RoomPrivacy_Public {
+            get {
+                return ResourceManager.GetString("RoomPrivacy_Public", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Código.
+        /// </summary>
+        public static string RoomsPage_Code {
+            get {
+                return ResourceManager.GetString("RoomsPage_Code", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Crear.
+        /// </summary>
+        public static string RoomsPage_Create {
+            get {
+                return ResourceManager.GetString("RoomsPage_Create", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Unirse.
+        /// </summary>
+        public static string RoomsPage_Join {
+            get {
+                return ResourceManager.GetString("RoomsPage_Join", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Actualizar.
+        /// </summary>
+        public static string RoomsPage_Refresh {
+            get {
+                return ResourceManager.GetString("RoomsPage_Refresh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Salas de deciframiento.
+        /// </summary>
+        public static string RoomsPage_Title {
+            get {
+                return ResourceManager.GetString("RoomsPage_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a ¿Ya tienes una cuenta?.
         /// </summary>
         public static string SignupPage_AccountQuestion {
@@ -286,7 +736,25 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a ¡Tu cuenta fue registrada con éxito! Se envió un correo de verificación a tu correo.
+        ///   Busca una cadena traducida similar a ¡La solicitud de amistad fue enviada con éxito!.
+        /// </summary>
+        public static string SuccessNotification_FriendRequestSent {
+            get {
+                return ResourceManager.GetString("SuccessNotification_FriendRequestSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¡La sala fue creada con éxito!.
+        /// </summary>
+        public static string SuccessNotification_MatchRoomCreatedSuccessfully {
+            get {
+                return ResourceManager.GetString("SuccessNotification_MatchRoomCreatedSuccessfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¡Tu cuenta fue registrada con éxito! Se envió un código de verificación a tu correo.
         /// </summary>
         public static string SuccessNotification_Register {
             get {
@@ -304,11 +772,119 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Aceptar.
+        /// </summary>
+        public static string UI_Accept {
+            get {
+                return ResourceManager.GetString("UI_Accept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Regresar.
+        /// </summary>
+        public static string UI_Back {
+            get {
+                return ResourceManager.GetString("UI_Back", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cancelar.
+        /// </summary>
+        public static string UI_Cancel {
+            get {
+                return ResourceManager.GetString("UI_Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cerrar.
+        /// </summary>
+        public static string UI_Close {
+            get {
+                return ResourceManager.GetString("UI_Close", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Continuar.
         /// </summary>
         public static string UI_Continue {
             get {
                 return ResourceManager.GetString("UI_Continue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Crear.
+        /// </summary>
+        public static string UI_Create {
+            get {
+                return ResourceManager.GetString("UI_Create", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Escapar.
+        /// </summary>
+        public static string UI_Escape {
+            get {
+                return ResourceManager.GetString("UI_Escape", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Salir.
+        /// </summary>
+        public static string UI_Quit {
+            get {
+                return ResourceManager.GetString("UI_Quit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Guardar.
+        /// </summary>
+        public static string UpdateProfilePage_Save {
+            get {
+                return ResourceManager.GetString("UpdateProfilePage_Save", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Reenviar código de verificación.
+        /// </summary>
+        public static string VerificationCodeModal_ResendCode {
+            get {
+                return ResourceManager.GetString("VerificationCodeModal_ResendCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Escribe el código de verificación.
+        /// </summary>
+        public static string VerificationCodeModal_Title {
+            get {
+                return ResourceManager.GetString("VerificationCodeModal_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¡Ganaste!.
+        /// </summary>
+        public static string YouWonModal_Title {
+            get {
+                return ResourceManager.GetString("YouWonModal_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a El Código Secreto era:.
+        /// </summary>
+        public static string YouWonTriesModal_SecretCode {
+            get {
+                return ResourceManager.GetString("YouWonTriesModal_SecretCode", resourceCulture);
             }
         }
     }

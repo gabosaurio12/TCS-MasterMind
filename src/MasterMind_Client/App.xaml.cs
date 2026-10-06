@@ -1,6 +1,6 @@
-﻿using System.Windows;
+﻿using log4net.Config;
 using System.Globalization;
-using MasterMind_Client.TempData;
+using System.Windows;
 
 namespace MasterMind_Client
 {
@@ -18,24 +18,27 @@ namespace MasterMind_Client
             System.Threading.Thread.CurrentThread.CurrentUICulture = cultureToUse;
             CultureInfo.DefaultThreadCurrentUICulture = cultureToUse;
 
-            TempAuthService.RegisterPlayer(
-                new TempPlayer
-                {
-                    Username = "testuser",
-                    Password = "password123",
-                    Email = "testuser@example.com"
-                });
+            XmlConfigurator.Configure();
 
-            TempAuthService.RegisterPlayer(
-                new TempPlayer
+            var mainWindow = new MainWindow();
+
+            if (MasterMind_Client.Properties.Settings.Default.RememberLogin &&
+                !string.IsNullOrEmpty(MasterMind_Client.Properties.Settings.Default.SavedUsername))
+            {
+                var savedPlayer = TempData.TempPlayerService.GetPlayerByUsername(
+                    MasterMind_Client.Properties.Settings.Default.SavedUsername);
+
+                if (savedPlayer != null)
                 {
-                    Username = "johndoe",
-                    Password = "securepass",
-                    Email = "johndoe@example.com"
-                });
+                    CurrentPlayer.Instance.SetCurrentPlayer(savedPlayer);
+                    mainWindow.Source = new System.Uri("Pages/MainPage.xaml", System.UriKind.Relative);
+                }
+            }
+
+            mainWindow.Show();
         }
 
-        private CultureInfo DetermineStartupCulture()
+        private static CultureInfo DetermineStartupCulture()
         {
             var systemCulture = CultureInfo.CurrentUICulture;
 
