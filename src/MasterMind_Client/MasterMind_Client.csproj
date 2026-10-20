@@ -205,6 +205,7 @@
       <Private>True</Private>
       <Private>True</Private>
     </Reference>
+    <Reference Include="System.ServiceModel" />
     <Reference Include="System.Text.RegularExpressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
       <Private>True</Private>
@@ -236,6 +237,16 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Connected Services\CodeService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\PlayerService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
     <Compile Include="CurrentPlayer.cs" />
     <Compile Include="Data\ClueColorsCatalog.cs">
       <DependentUpon>MasterMindModel.tt</DependentUpon>
@@ -396,6 +407,11 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Assets\Palette.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Controls\NineSlice.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -404,7 +420,33 @@
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Assets\UtilsUI.cs" />
+    <Compile Include="Helpers\UtilsUI.cs" />
+    <Compile Include="AppServices.cs" />
+    <Compile Include="ViewModels\Base\ModalViewModelBase.cs" />
+    <Compile Include="ViewModels\Base\RelayCommand.cs" />
+    <Compile Include="ViewModels\Base\ViewModelBase.cs" />
+    <Compile Include="ViewModels\Modals\ErrorNotificationViewModel.cs" />
+    <Compile Include="ViewModels\Modals\FriendRequestsViewModel.cs" />
+    <Compile Include="ViewModels\Modals\FriendsViewModel.cs" />
+    <Compile Include="ViewModels\Modals\LogOutViewModel.cs" />
+    <Compile Include="ViewModels\Modals\SuccessNotificationViewModel.cs" />
+    <Compile Include="ViewModels\Modals\VerificationCodeViewModel.cs" />
+    <Compile Include="ViewModels\Pages\LoginPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MainPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\ProfilePageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\RoomsPages\CreateRoomPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\RoomsPages\RoomPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\RoomsPages\RoomsPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\SignupPageViewModel.cs" />
+    <Compile Include="ViewModels\Pages\UpdateProfilePageViewModel.cs" />
+    <Compile Include="ViewModels\Services\DialogService.cs" />
+    <Compile Include="ViewModels\Services\IDialogService.cs" />
+    <Compile Include="ViewModels\Services\INavigationService.cs" />
+    <Compile Include="ViewModels\Services\NavigationServiceAdapter.cs" />
+    <Compile Include="ViewModels\UserControls\FriendRequestViewModel.cs" />
+    <Compile Include="ViewModels\UserControls\FriendViewModel.cs" />
+    <Compile Include="ViewModels\UserControls\MatchRoomViewModel.cs" />
+    <Compile Include="ViewModels\UserControls\PlayerSlotViewModel.cs" />
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -552,6 +594,22 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <Resource Include="Assets\Fonts\Aladin-Regular.ttf" />
+    <Resource Include="Assets\DefaultAvatar.png" />
+    <Resource Include="Assets\Backgrounds\LeftPanel_Dark.png" />
+    <Resource Include="Assets\Backgrounds\LeftPanel_Green.png" />
+    <Resource Include="Assets\Backgrounds\RightPanel_Light.png" />
+    <Resource Include="Assets\Backgrounds\ErrorNotificationModal_Background.png" />
+    <Resource Include="Assets\Backgrounds\SuccessNotificationModal_Background.png" />
+    <Resource Include="Assets\Backgrounds\Friends_Background.png" />
+    <Resource Include="Assets\Elements\Blue_Button.png" />
+    <Resource Include="Assets\Elements\Green_Button.png" />
+    <Resource Include="Assets\Elements\Grey_Button.png" />
+    <Resource Include="Assets\Elements\Red_Button.png" />
+    <Resource Include="Assets\Elements\TextBox.png" />
+    <Resource Include="Assets\Elements\Blue_Plus_Button.png" />
+    <Resource Include="Assets\Elements\Red_Minus_Button.png" />
+    <Resource Include="Assets\Elements\Red_Report_Button.png" />
+    <Resource Include="Assets\Elements\MasterMind_Title.png" />
     <None Include=".env">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -559,6 +617,36 @@
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>MasterMindModel.Designer.cs</LastGenOutput>
     </EntityDeploy>
+    <Resource Include="Assets\Fonts\SpecialElite-Regular.ttf" />
+    <None Include="Connected Services\CodeService\CodeService.wsdl" />
+    <None Include="Connected Services\CodeService\item.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\CodeService\item1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\CodeService\item2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerService\item.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerService\item1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerService\item2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerService\item3.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerService\item4.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerService\MasterMind_Client.PlayerService.Player.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\PlayerService\PlayerService.wsdl" />
     <None Include="Data\MasterMindModel.edmx.diagram">
       <DependentUpon>MasterMindModel.edmx</DependentUpon>
     </None>
@@ -588,6 +676,21 @@
     <Resource Include="Images\Avatars\Link.jpg" />
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="Assets\Elements\DecipheringMachine.png" />
+    <None Include="Connected Services\PlayerService\item.disco" />
+    <None Include="Connected Services\PlayerService\configuration91.svcinfo" />
+    <None Include="Connected Services\PlayerService\configuration.svcinfo" />
+    <None Include="Connected Services\PlayerService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Connected Services\CodeService\item.disco" />
+    <None Include="Connected Services\CodeService\configuration91.svcinfo" />
+    <None Include="Connected Services\CodeService\configuration.svcinfo" />
+    <None Include="Connected Services\CodeService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
     <Content Include="Data\MasterMindModel.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <DependentUpon>MasterMindModel.edmx</DependentUpon>
@@ -602,7 +705,13 @@
   <ItemGroup>
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <WCFMetadata Include="Connected Services\" />
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadataStorage Include="Connected Services\CodeService\" />
+    <WCFMetadataStorage Include="Connected Services\PlayerService\" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>

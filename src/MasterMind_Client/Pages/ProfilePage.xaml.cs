@@ -1,27 +1,19 @@
-﻿using System;
+﻿using MasterMind_Client.ViewModels.Pages;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Navigation;
 
 namespace MasterMind_Client.Pages
 {
     /// <summary>
-    /// Lógica de interacción para ProfilePage.xaml
+    /// Interaction logic for ProfilePage.xaml.
     /// </summary>
     public partial class ProfilePage : Page
     {
         public ProfilePage()
         {
             InitializeComponent();
-            SetPlayerInfo();
-        }
-
-        private void SetPlayerInfo()
-        {
-            PlayerUsernameLbl.Content = CurrentPlayer.Instance.Username;
-            PlayerEmailLbl.Content = CurrentPlayer.Instance.Email;
-
+            DataContext = new ProfilePageViewModel(AppServices.NavigationService, AppServices.DialogService);
         }
 
         private void ReportUsernameTxt_GotFocus(object sender, RoutedEventArgs e)
@@ -29,7 +21,7 @@ namespace MasterMind_Client.Pages
             var input = ReportUsernameTxt.Text;
             if (input.Equals(Properties.Resources.ProfilePage_ReportPlayer.Trim()))
             {
-                ReportUsernameTxt.Foreground = Brushes.Black;
+                ReportUsernameTxt.Foreground = (Brush)Application.Current.Resources["InkBrush"];
                 ReportUsernameTxt.Text = "";
             }
         }
@@ -39,29 +31,14 @@ namespace MasterMind_Client.Pages
             var input = ReportUsernameTxt.Text;
             if (input.Equals(""))
             {
-                ReportUsernameTxt.Foreground = Brushes.Gray;
+                ReportUsernameTxt.Foreground = (Brush)Application.Current.Resources["InkMutedBrush"];
                 ReportUsernameTxt.Text = Properties.Resources.ProfilePage_ReportPlayer.Trim();
             }
         }
 
-        private void ReportBtn_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private void UpdateBtn_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService.Navigate(new Uri("Pages/UpdateProfilePage.xaml", UriKind.Relative));
-        }
-
         private void ChangePasswordLink_Click(object sender, RoutedEventArgs e)
         {
-
-        }
-
-        private void BackBtn_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService.Navigate(new Uri("Pages/MainPage.xaml", UriKind.Relative));
+            ((ProfilePageViewModel)DataContext).ChangePasswordCommand.Execute(null);
         }
     }
 }
