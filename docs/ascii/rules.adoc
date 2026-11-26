@@ -39,9 +39,9 @@ Los colores posibles son:
 
 Los jugadores deberán ir probando combinaciones de colores para descifrar el _Código Secreto_. Tras cada intento, se revelarán los colores acertados y los colores y posiciones acertados:
 
-* Se mostrará el color blanco por cada color y posición acertadas
+* Se mostrará el color negro por cada color y posición acertadas
 
-* Se mostrará el color negro por cada color acertado
+* Se mostrará el color blanco por cada color acertado en una posición incorrecta
 
 Mediante estas pistas los jugadores deben adivinar el código e ir ajustando sus códigos.
 
@@ -51,13 +51,13 @@ Mediante estas pistas los jugadores deben adivinar el código e ir ajustando sus
 
 En este modo se tiene intentos ilimitados, consta de cuatro dificultades:
 
-* *Fácil:* 3 minutos
+* *Fácil:* 1 minutos
 
-* *Medio:* 2 minutos
+* *Medio:* 30 segundos
 
-* *Difícil:* 1 minuto
+* *Difícil:* 15 segundos
 
-* *Enigma:* 30 segundos
+* *Enigma:* 10 segundos
 
 ==== Intentos
 

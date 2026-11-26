@@ -1,15 +1,36 @@
-using MasterMind_Client.TempData;
-using MasterMind_Client.TempData.DTO;
-using MasterMind_Client.TempData.Enum;
+﻿using MasterMind_Client.ServerEndpoints;
+using log4net;
+using MasterMind_Client.RoomService;
 using MasterMind_Client.ViewModels.Base;
 using MasterMind_Client.ViewModels.Services;
 using System;
+using System.ServiceModel;
 using System.Text.RegularExpressions;
 
 namespace MasterMind_Client.ViewModels.Pages.RoomsPages
 {
     public class CreateRoomPageViewModel : ViewModelBase
     {
+        private readonly static ILog logger = LogManager.GetLogger(typeof(CreateRoomPageViewModel));
+
+        public string RoomName { get; set; }
+        public bool IsTimeTrial { get; set; }
+        public bool IsTries { get; set; }
+        public bool IsPrivate { get; set; }
+        public bool IsPublic { get; set; }
+        public bool IsEasy { get; set; }
+        public bool IsNormal { get; set; }
+        public bool IsHard { get; set; }
+        public bool IsEnigma { get; set; }
+
+        public RelayCommand CreateCommand { get; }
+        public RelayCommand CancelCommand { get; }
+
+        private readonly INavigationService navigationService;
+        private readonly IDialogService dialogService;
+
+        private readonly RoomServiceClient roomService = ServiceClientFactory.CreateRoomClient();
+
         public CreateRoomPageViewModel(INavigationService navigationService, IDialogService dialogService)
         {
             this.navigationService = navigationService;
@@ -18,55 +39,76 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
             CancelCommand = new RelayCommand(_ => NavigateTo("Pages/RoomsPages/RoomsPage.xaml"));
         }
 
-        public string RoomName { get; set; }
-
-        public bool IsTimeTrial { get; set; }
-
-        public bool IsTries { get; set; }
-
-        public bool IsPrivate { get; set; }
-
-        public bool IsPublic { get; set; }
-
-        public bool IsEasy { get; set; }
-
-        public bool IsNormal { get; set; }
-
-        public bool IsHard { get; set; }
-
-        public bool IsEnigma { get; set; }
-
-        public RelayCommand CreateCommand { get; }
-
-        public RelayCommand CancelCommand { get; }
-
-        private readonly INavigationService navigationService;
-        private readonly IDialogService dialogService;
-
         private void Create()
         {
-            if (!ValidateInput())
+            if (ValidateInput())
             {
-                return;
-            }
+                var matchRoom = GetRoomWithInput();
 
-            var matchRoom = new MatchRoomDto
+                try
+                {
+                    CreateRoom(matchRoom);
+                }
+                catch (FaultException<ErrorMessage> faultException)
+                {
+                    logger.WarnFormat(faultException.Detail.Message);
+                    dialogService.ShowServerError(faultException.Detail.Message);
+                }
+                catch (FaultException faultException)
+                {
+                    logger.Error(faultException);
+                    dialogService.ShowServerError(faultException.Message);
+                }
+                catch (CommunicationException communicationException)
+                {
+                    logger.Error(communicationException);
+                    dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+                }
+            }
+        }
+
+        private Room GetRoomWithInput()
+        {
+            return new Room
             {
-                RoomName = RoomName.Trim(),
+                Name = RoomName.Trim(),
                 Gamemode = IsTimeTrial ? "TimeTrial" : "Tries",
                 Difficulty = GetDifficulty(),
-                Privacy = IsPrivate ? "Private" : "Public"
+                PlayerOneUsername = CurrentPlayer.Instance.Username,
+                RoomPrivacy = IsPrivate ? "Private" : "Public"
             };
+        }
 
-            var result = TempMatchRoomsService.CreateMatchRoom(matchRoom);
-            if (result == MatchRoomCreationResultEnum.Success)
+        private void CreateRoom(Room matchRoom)
+        {
+            var result = roomService.CreateRoom(matchRoom);
+            if (result.Status.Equals("Success"))
             {
                 dialogService.ShowSuccess(Properties.Resources.SuccessNotification_MatchRoomCreatedSuccessfully);
-                NavigateTo("Pages/RoomsPages/RoomsPage.xaml");
+
+                var room = roomService.GetRoomByName(RoomName.Trim());
+                if (room != null && room.RoomId > 0)
+                {
+                    var uri = new Uri($"Pages/RoomsPages/RoomPage.xaml?roomId={room.RoomId}", UriKind.Relative);
+                    navigationService.Navigate(uri);
+                }
+                else
+                {
+                    dialogService.ShowError(Properties.Resources.ErrorNotification_ErrorJoiningMatchRoom);
+                    NavigateTo("Pages/RoomsPages/RoomsPage.xaml");
+                }
+            }
+            else if (result.Status.Equals("RoomNameTaken"))
+            {
+                dialogService.ShowError(Properties.Resources.ErrorNotification_RoomNameTaken);
+            }
+            else if (result.Status.Equals("PlayerBlocked"))
+            {
+                dialogService.ShowError(Properties.Resources.ErrorNotification_PlayerBlocked);
             }
             else
             {
-                dialogService.ShowError(Properties.Resources.ErrorNotification_ErrorCreatingMatchRoom);
+                dialogService.ShowError(Properties.Resources.ErrorNotification_UnexpectedError);
             }
         }
 
@@ -81,7 +123,7 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
                 isValid = false;
             }
 
-            if (roomName != null && Regex.IsMatch(roomName, @"\s"))
+            if (roomName != null && Regex.IsMatch(roomName, @"\s", RegexOptions.None, TimeSpan.FromMilliseconds(500)))
             {
                 dialogService.ShowError(Properties.Resources.ErrorNotification_NoSpaces);
                 isValid = false;

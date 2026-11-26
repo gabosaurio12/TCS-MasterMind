@@ -165,6 +165,9 @@
   <data name="UI_Quit" xml:space="preserve">
     <value>Quit</value>
   </data>
+  <data name="UI_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
   <data name="ErrorNotification_InvalidInput" xml:space="preserve">
     <value>One or more fields you entered are empty fields, there should not be any empty record fields.</value>
   </data>
@@ -215,6 +218,12 @@
   </data>
   <data name="VerificationCodeModal_ResendCode" xml:space="preserve">
     <value>Resend verification code</value>
+  </data>
+  <data name="VerificationCodeModal_CodeResent" xml:space="preserve">
+    <value>A new verification code was sent to your email</value>
+  </data>
+  <data name="ErrorNotification_CodeExpired" xml:space="preserve">
+    <value>The verification code has expired, request a new one.</value>
   </data>
   <data name="ErrorNotification_WrongCode" xml:space="preserve">
     <value>The verification code you typed is wrong, try again.</value>
@@ -360,11 +369,17 @@
   <data name="RoomPage_Ready" xml:space="preserve">
     <value>Ready</value>
   </data>
+  <data name="RoomPage_RoomCode" xml:space="preserve">
+    <value>Room code</value>
+  </data>
   <data name="RoomPage_Room" xml:space="preserve">
     <value>Room</value>
   </data>
   <data name="RoomPage_Unready" xml:space="preserve">
     <value>Unready</value>
+  </data>
+  <data name="RoomPage_GameStarting" xml:space="preserve">
+    <value>Starting in {0}s</value>
   </data>
   <data name="LoginPage_RememberLogin" xml:space="preserve">
     <value>Remember Login?</value>
@@ -384,11 +399,17 @@
   <data name="ErrorNotification_ErrorJoiningMatchRoom" xml:space="preserve">
     <value>There was an error while joining the room, try again later</value>
   </data>
-  <data name="ErrorNotification_OwnRoom" xml:space="preserve">
-    <value>You can't join your own room</value>
+  <data name="ErrorNotification_InappropriateVocabulary" xml:space="preserve">
+    <value>Your message contains inappropriate language</value>
+  </data>
+  <data name="ErrorNotification_MessageNotSent" xml:space="preserve">
+    <value>There was an error while sending the message, try again later</value>
   </data>
   <data name="ErrorNotification_RoomFull" xml:space="preserve">
     <value>The room is full, you can't join</value>
+  </data>
+  <data name="ErrorNotification_PlayerBlocked" xml:space="preserve">
+    <value>Your account has too many reports and you cannot join matches for one hour. You can join again once that time has passed.</value>
   </data>
   <data name="RoomPage_EmptySlot" xml:space="preserve">
     <value>Empty</value>
@@ -397,9 +418,150 @@
     <value>The username you search doesn't exists</value>
   </data>
   <data name="SuccessNotification_PlayerReported" xml:space="preserve">
-    <value>The player has been eliminated... Reported successfully!</value>
+    <value>The player was reported successfully!</value>
+  </data>
+  <data name="SuccessNotification_PasswordChanged" xml:space="preserve">
+    <value>Your password was changed successfully!</value>
   </data>
   <data name="ErrorNotification_PlayerReportedError" xml:space="preserve">
-    <value>There was an unexpected error while eliminating... Reporting the player. We are sorry.</value>
+    <value>There was an unexpected error while reporting the player. We are sorry.</value>
+  </data>
+  <data name="ErrorNotification_RoomNameTaken" xml:space="preserve">
+    <value>That name is already being used for another Room, use a different one please</value>
+  </data>
+  <data name="ErrorNotification_InvalidImage" xml:space="preserve">
+    <value>The selected file is not a valid image.</value>
+  </data>
+  <data name="ErrorNotification_ImageTooLarge" xml:space="preserve">
+    <value>The image is too large or could not be reduced to 100 KB.</value>
+  </data>
+  <data name="ErrorNotification_AvatarNotSaved" xml:space="preserve">
+    <value>The avatar could not be saved. Please try again.</value>
+  </data>
+  <data name="SuccessNotification_AvatarUpdated" xml:space="preserve">
+    <value>Avatar updated successfully.</value>
+  </data>
+  <data name="ErrorNotification_ServerDisconnected" xml:space="preserve">
+    <value>The server is disconnected. Try again later.</value>
+  </data>
+  <data name="ErrorNotification_Timeout" xml:space="preserve">
+    <value>Timed out. Try again.</value>
+  </data>
+  <data name="ErrorNotification_DatabaseError" xml:space="preserve">
+    <value>Database error. Try again later.</value>
+  </data>
+  <data name="ErrorNotification_UnexpectedError" xml:space="preserve">
+    <value>There was an unexpected error, try again later or contact tech support.</value>
+  </data>
+  <data name="SuccessNotification_PlayerUpdated" xml:space="preserve">
+    <value>Your profile was successfully updated!</value>
+  </data>
+  <data name="ErrorNotification_FriendshipAccepted" xml:space="preserve">
+    <value>This user and you are friends already!</value>
+  </data>
+  <data name="SuccessNotification_FriendRemoved" xml:space="preserve">
+    <value>Friend removed successfully!</value>
+  </data>
+  <data name="ErrorNotification_ErrorRemovingFriend" xml:space="preserve">
+    <value>There was an error removing the friend. Try again later.</value>
+  </data>
+  <data name="VerificationCodeModal_CodeSent" xml:space="preserve">
+    <value>A verification code was sent to your email</value>
+  </data>
+  <data name="ErrorNotification_ErrorJoiningRoomGiveRoomCode" xml:space="preserve">
+    <value>There was an error while joining the room, try joining with this code:</value>
+  </data>
+  <data name="MatchTimeTrial_RemainingTime" xml:space="preserve">
+    <value>Remaining Time:</value>
+  </data>
+  <data name="MatchTimeTrial_Reconnecting" xml:space="preserve">
+    <value>Reconnecting to the server...</value>
+  </data>
+  <data name="MatchTimeTrial_ReconnectFailed" xml:space="preserve">
+    <value>The connection to the match was lost.</value>
+  </data>
+  <data name="MatchTimeTrial_TimeIsUp" xml:space="preserve">
+    <value>Time is up!</value>
+  </data>
+  <data name="MatchTries_RemainingTries" xml:space="preserve">
+    <value>Remaining tries:</value>
+  </data>
+  <data name="MatchTries_PinColours" xml:space="preserve">
+    <value>Pin Colours</value>
+  </data>
+  <data name="MatchTries_WaitingForOpponent" xml:space="preserve">
+    <value>Waiting for the opponent...</value>
+  </data>
+  <data name="MatchTries_RoundTie" xml:space="preserve">
+    <value>Tie</value>
+  </data>
+  <data name="MatchTries_RoundLost" xml:space="preserve">
+    <value>Your opponent won the round</value>
+  </data>
+  <data name="MatchTries_OpponentAbandoned" xml:space="preserve">
+    <value>Your opponent left the match. You win by default!</value>
+  </data>
+  <data name="MatchTries_MatchLost" xml:space="preserve">
+    <value>Your opponent won the match</value>
+  </data>
+  <data name="MatchTries_You" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="MatchTries_Opponent" xml:space="preserve">
+    <value>Opponent</value>
+  </data>
+  <data name="ErrorNotification_SelfReport" xml:space="preserve">
+    <value>You can't report yourself</value>
+  </data>
+  <data name="ErrorNotification_AlreadyReported" xml:space="preserve">
+    <value>You already reported this player</value>
+  </data>
+  <data name="ProfilePage_ReportReasonInappropriateLanguage" xml:space="preserve">
+    <value>Inappropriate language</value>
+  </data>
+  <data name="ProfilePage_ReportReasonCheating" xml:space="preserve">
+    <value>Cheating</value>
+  </data>
+  <data name="ErrorNotification_DbServerError" xml:space="preserve">
+    <value>The database server is unavailable. Try again later.</value>
+  </data>
+  <data name="ErrorNotification_SendEmailError" xml:space="preserve">
+    <value>The verification code could not be sent to your email. Use the resend code option.</value>
+  </data>
+  <data name="ErrorNotification_SmtpServerError" xml:space="preserve">
+    <value>The mail server is unavailable, so the verification code could not be sent.</value>
+  </data>
+  <data name="MatchMenu_Title" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="MatchMenu_Music" xml:space="preserve">
+    <value>Music: ON</value>
+  </data>
+  <data name="MatchMenu_Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="MatchMenu_ExitGame" xml:space="preserve">
+    <value>Exit Game</value>
+  </data>
+  <data name="ErrorNotification_NotFriends" xml:space="preserve">
+    <value>You can only invite your friends.</value>
+  </data>
+  <data name="ErrorNotification_PlayerAlreadyJoined" xml:space="preserve">
+    <value>The player has already joined the room.</value>
+  </data>
+  <data name="ErrorNotification_InvitationNotSent" xml:space="preserve">
+    <value>The invitation could not be sent. Try again later.</value>
+  </data>
+  <data name="SuccessNotification_InvitationSent" xml:space="preserve">
+    <value>Invitation sent by email successfully!</value>
+  </data>
+  <data name="LoginPage_Guest" xml:space="preserve">
+    <value>Play as guest</value>
+  </data>
+  <data name="GuestModal_Title" xml:space="preserve">
+    <value>Enter as guest</value>
+  </data>
+  <data name="GuestModal_Play" xml:space="preserve">
+    <value>Play</value>
   </data>
 </root>

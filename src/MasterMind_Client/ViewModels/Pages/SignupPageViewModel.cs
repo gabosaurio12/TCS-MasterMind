@@ -1,23 +1,23 @@
 using MasterMind_Client.Helpers;
 using MasterMind_Client.PlayerService;
+using MasterMind_Client.ServerEndpoints;
 using MasterMind_Client.ViewModels.Base;
 using MasterMind_Client.ViewModels.Services;
+using log4net;
 using System;
+using System.ServiceModel;
 using System.Text.RegularExpressions;
 
 namespace MasterMind_Client.ViewModels.Pages
 {
     public class SignupPageViewModel : ViewModelBase
     {
-        private static readonly Regex PasswordRegex = new Regex(
-            @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$",
-            RegexOptions.None,
-            TimeSpan.FromMilliseconds(100));
-
         private static readonly Regex EmailRegex = new Regex(
             @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$",
             RegexOptions.None,
             TimeSpan.FromMilliseconds(100));
+
+        private readonly static ILog logger = LogManager.GetLogger(typeof(SignupPageViewModel));
 
         public SignupPageViewModel(INavigationService navigationService, IDialogService dialogService)
         {
@@ -79,14 +79,41 @@ namespace MasterMind_Client.ViewModels.Pages
                 Email = Email
             };
 
-            var service = new PlayerServiceClient();
-            var result = service.RegisterPlayer(player);
-            switch (result.Item2)
+            try
+            {
+                var service = ServiceClientFactory.CreatePlayerClient();
+                HandleRegisterResult(service.RegisterPlayer(player), player.Username);
+            }
+            catch (FaultException<PlayerService.ErrorMessage> faultException)
+            {
+                logger.WarnFormat("The server rejected the registration: {0}", faultException.Detail.Message);
+                dialogService.ShowServerError(faultException.Detail.Message);
+            }
+            catch (FaultException faultException)
+            {
+                logger.Error("Server fault during registration", faultException);
+                dialogService.ShowServerError(faultException.Message);
+            }
+            catch (CommunicationException communicationException)
+            {
+                logger.Error("Communication failure during registration", communicationException);
+                dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+            }
+        }
+
+        private void HandleRegisterResult(string result, string username)
+        {
+            switch (result)
             {
                 case "Success":
                     dialogService.ShowSuccess(
                         Properties.Resources.SuccessNotification_Register,
-                        () => ShowVerificationCode(player.Username));
+                        () => ShowVerificationCode(username));
+                    break;
+                case "SuccessEmailFailed":
+                    dialogService.ShowSuccess(
+                        Properties.Resources.SuccessNotification_Register,
+                        () => ShowVerificationCodeAfterEmailFailure(username));
                     break;
                 case "UsernameTaken":
                     dialogService.ShowError(Properties.Resources.ErrorNotification_UsernameTaken);
@@ -97,6 +124,12 @@ namespace MasterMind_Client.ViewModels.Pages
             }
         }
 
+        private void ShowVerificationCodeAfterEmailFailure(string username)
+        {
+            ShowVerificationCode(username);
+            dialogService.ShowError(Properties.Resources.ErrorNotification_SendEmailError);
+        }
+
         private void ShowVerificationCode(string username)
         {
             dialogService.ShowVerificationCode(username, OnVerificationSucceded);
@@ -104,7 +137,7 @@ namespace MasterMind_Client.ViewModels.Pages
 
         private void OnVerificationSucceded(Player verifiedPlayer)
         {
-            var player = new PlayerServiceClient().GetPlayerById(verifiedPlayer.PlayerId);
+            var player = ServiceClientFactory.CreatePlayerClient().GetPlayerById(verifiedPlayer.PlayerId);
             CurrentPlayer.Instance.SetCurrentPlayer(player);
 
             Properties.Settings.Default.RememberLogin = false;
@@ -122,7 +155,7 @@ namespace MasterMind_Client.ViewModels.Pages
                 isValid = false;
             }
 
-            if (Regex.IsMatch(Username, @"\s"))
+            if (UsernameValidator.HasWhitespace(Username))
             {
                 dialogService.ShowError(Properties.Resources.ErrorNotification_NoSpaces);
                 isValid = false;
@@ -142,7 +175,7 @@ namespace MasterMind_Client.ViewModels.Pages
                 isValid = false;
             }
 
-            if (!PasswordRegex.IsMatch(Password))
+            if (!PasswordValidator.IsValid(Password))
             {
                 dialogService.ShowError(Properties.Resources.ErrorNotification_InvalidPassword);
                 isValid = false;

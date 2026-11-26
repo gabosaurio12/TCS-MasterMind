@@ -14,7 +14,7 @@ namespace MasterMind_Client.Modals
             InitializeComponent();
         }
 
-        private void MoveFocusToNext(TextBox currentTxt)
+        private static void MoveFocusToNext(TextBox currentTxt)
         {
             var request = new TraversalRequest(FocusNavigationDirection.Next);
             currentTxt.MoveFocus(request);

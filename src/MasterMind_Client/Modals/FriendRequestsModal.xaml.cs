@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
 using System.Windows.Media;
 
 namespace MasterMind_Client.Modals
@@ -11,6 +12,20 @@ namespace MasterMind_Client.Modals
         public FriendRequestsModal()
         {
             InitializeComponent();
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            base.OnClosed(e);
+            (DataContext as IDisposable)?.Dispose();
+            if (Owner != null)
+            {
+                Owner.Activate();
+            }
+            else if (Application.Current.MainWindow != null)
+            {
+                Application.Current.MainWindow.Activate();
+            }
         }
 
         private void AddreseeUsernameTxt_GotFocus(object sender, RoutedEventArgs e)

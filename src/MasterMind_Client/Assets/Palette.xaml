@@ -4,13 +4,37 @@
     <!-- ============================ Sprites (9-slice) ============================ -->
 
     <BitmapImage x:Key="BtnBlueImage" UriSource="/Assets/Elements/Blue_Button.png" />
+    <BitmapImage x:Key="MediumBtnBlueImage" UriSource="/Assets/Elements/Blue_Button_Medium.png" />
     <BitmapImage x:Key="BtnGreenImage" UriSource="/Assets/Elements/Green_Button.png" />
+    <BitmapImage x:Key="MediumBtnGreenImage" UriSource="/Assets/Elements/Green_Button_Medium.png" />
     <BitmapImage x:Key="BtnRedImage" UriSource="/Assets/Elements/Red_Button.png" />
+    <BitmapImage x:Key="MediumBtnRedImage" UriSource="/Assets/Elements/Red_Button_Medium.png" />
     <BitmapImage x:Key="BtnGreyImage" UriSource="/Assets/Elements/Grey_Button.png" />
     <BitmapImage x:Key="BtnBluePlusImage" UriSource="/Assets/Elements/Blue_Plus_Button.png" />
     <BitmapImage x:Key="BtnRedMinusImage" UriSource="/Assets/Elements/Red_Minus_Button.png" />
     <BitmapImage x:Key="BtnRedReportImage" UriSource="/Assets/Elements/Red_Report_Button.png" />
     <BitmapImage x:Key="FieldImage" UriSource="/Assets/Elements/TextBox.png" />
+    <BitmapImage x:Key="LongFieldImage" UriSource="/Assets/Elements/TextBox_Long.png" />
+    <BitmapImage x:Key="CodeFieldImage" UriSource="/Assets/Elements/CodeTextBox.png" />
+    <BitmapImage x:Key="BtnLanguageImage" UriSource="/Assets/Elements/Language_Button.png" />
+    <BitmapImage x:Key="BtnMusicOnImage" UriSource="/Assets/Elements/MusicOn_Button.png" />
+    <BitmapImage x:Key="BtnMusicOffImage" UriSource="/Assets/Elements/MusicOff_Button.png" />
+    <BitmapImage x:Key="BtnSoundOnImage" UriSource="/Assets/Elements/SoundOn_Button.png" />
+    <BitmapImage x:Key="BtnSoundOffImage" UriSource="/Assets/Elements/SoundOff_Button.png" />
+    <BitmapImage x:Key="ComboBoxMainBoxImage" UriSource="/Assets/Elements/ComboBox_MainBox.png" />
+    <BitmapImage x:Key="ComboBoxMainBoxLongImage" UriSource="/Assets/Elements/ComboBox_MainBox_Long.png" />
+    <BitmapImage x:Key="ComboBoxOptionsImage" UriSource="/Assets/Elements/ComboBox_Options.png" />
+
+    <CroppedBitmap x:Key="ComboBoxMainLeftSource" Source="{StaticResource ComboBoxMainBoxLongImage}"
+                   SourceRect="0,0,400,312" />
+    <CroppedBitmap x:Key="ComboBoxMainMiddleSource" Source="{StaticResource ComboBoxMainBoxLongImage}"
+                   SourceRect="400,0,1600,312" />
+    <CroppedBitmap x:Key="ComboBoxMainRightSource" Source="{StaticResource ComboBoxMainBoxLongImage}"
+                   SourceRect="2000,0,400,312" />
+    <BitmapImage x:Key="BtnEasyImage" UriSource="/Assets/Elements/Blue_Difficulty_Button.png" />
+    <BitmapImage x:Key="BtnNormalImage" UriSource="/Assets/Elements/Yellow_Difficulty_Button.png" />
+    <BitmapImage x:Key="BtnHardImage" UriSource="/Assets/Elements/Orange_Difficulty_Button.png" />
+    <BitmapImage x:Key="BtnEnigmaImage" UriSource="/Assets/Elements/Red_Difficulty_Button.png" />
 
     <!-- ============================ Backgrounds ============================ -->
 
@@ -25,18 +49,78 @@
                 ImageSource="/Assets/Backgrounds/SuccessNotificationModal_Background.png" />
     <ImageBrush x:Key="ModalFriendsBgBrush"
                 ImageSource="/Assets/Backgrounds/Friends_Background.png" />
+    <ImageBrush x:Key="ModalLogOutBgBrush"
+                ImageSource="/Assets/Backgrounds/LogOutModal_Background.png" />
+    <ImageBrush x:Key="ModalVerificationBgBrush"
+                ImageSource="/Assets/Backgrounds/VerificationCodeModal_Background.png" />
+    <ImageBrush x:Key="ModalMatchMenuBgBrush"
+                ImageSource="/Assets/Backgrounds/MatchMenu_Background.png" />
+    <ImageBrush x:Key="ModalEndGameBgBrush"
+                ImageSource="/Assets/Backgrounds/EndGame_Background.png" />
 
     <!-- ============================ Illustrations ============================ -->
 
     <BitmapImage x:Key="LogoSource" UriSource="/Assets/Elements/MasterMind_Title.png" />
     <BitmapImage x:Key="MachineSource" UriSource="/Assets/Elements/DecipheringMachine.png" />
     <BitmapImage x:Key="AvatarImage" UriSource="/Assets/DefaultAvatar.png" />
+    <BitmapImage x:Key="EditAvatarIconImage" UriSource="/Assets/Elements/Edit_Avatar_Icon.png" />
 
     <ImageBrush x:Key="LogoBrush" ImageSource="{StaticResource LogoSource}"
                 Stretch="UniformToFill"  />
 
     <ImageBrush x:Key="MachineBrush" ImageSource="{StaticResource MachineSource}"
                 Stretch="UniformToFill"/>
+
+    <!-- ============================ Rooms page ============================ -->
+
+    <ImageBrush x:Key="BgRoomsBrush" ImageSource="/Assets/Backgrounds/RoomsBackground.png"
+                Stretch="UniformToFill" />
+    <BitmapImage x:Key="RoomsContainerImage" UriSource="/Assets/Elements/Rooms_Container.png" />
+
+    <!-- Room row sprites -->
+    <BitmapImage x:Key="PrivateRoomImage" UriSource="/Assets/Elements/Private_Room.png" />
+    <BitmapImage x:Key="PublicRoomImage" UriSource="/Assets/Elements/Public_Room.png" />
+
+    <CroppedBitmap x:Key="PrivateRoomLeftSource" Source="{StaticResource PrivateRoomImage}"
+                   SourceRect="60,680,620,415" />
+    <CroppedBitmap x:Key="PrivateRoomMiddleSource" Source="{StaticResource PrivateRoomImage}"
+                   SourceRect="680,680,1390,415" />
+    <CroppedBitmap x:Key="PrivateRoomRightSource" Source="{StaticResource PrivateRoomImage}"
+                   SourceRect="2070,680,270,415" />
+    <CroppedBitmap x:Key="PublicRoomLeftSource" Source="{StaticResource PublicRoomImage}"
+                   SourceRect="60,680,620,415" />
+    <CroppedBitmap x:Key="PublicRoomMiddleSource" Source="{StaticResource PublicRoomImage}"
+                   SourceRect="680,680,1390,415" />
+    <CroppedBitmap x:Key="PublicRoomRightSource" Source="{StaticResource PublicRoomImage}"
+                   SourceRect="2070,680,270,415" />
+
+    <!-- ============================ Room page ============================ -->
+
+    <BitmapImage x:Key="ChatPanelImage" UriSource="/Assets/Elements/Chat_Background.png" />
+    <BitmapImage x:Key="PlayerCardNotReadyImage" UriSource="/Assets/Elements/Player_Room_Card_NotReady.png" />
+    <BitmapImage x:Key="PlayerCardReadyImage" UriSource="/Assets/Elements/Player_Room_Card_Ready.png" />
+    <BitmapImage x:Key="RoomCodeImage" UriSource="/Assets/Elements/Room_Code.png" />
+    <BitmapImage x:Key="SendButtonImage" UriSource="/Assets/Elements/Send_Message_Button.png" />
+
+    <!-- ============================ Match Tries assets ============================ -->
+
+    <ImageBrush x:Key="BgMatchBrush" ImageSource="/Assets/Backgrounds/Match_Background.png"
+                Stretch="UniformToFill" />
+    <BitmapImage x:Key="DecipheringMachineWithoutOkImage" UriSource="/Assets/Elements/DecipheringMachine/DecipheringMachine_Empty_WithoutOk.png" />
+    <BitmapImage x:Key="OkButtonImage" UriSource="/Assets/Elements/DecipheringMachine/Ok_Button.png" />
+    <BitmapImage x:Key="CounterImage" UriSource="/Assets/Elements/DecipheringMachine/Counter.png" />
+    <BitmapImage x:Key="TimerImage" UriSource="/Assets/Elements/DecipheringMachine/Timer.png" />
+    <BitmapImage x:Key="PinColoursPanelImage" UriSource="/Assets/Elements/DecipheringMachine/PinColours.png" />
+    <BitmapImage x:Key="BluePinImage" UriSource="/Assets/Elements/DecipheringMachine/BluePin.png" />
+    <BitmapImage x:Key="RedPinImage" UriSource="/Assets/Elements/DecipheringMachine/RedPin.png" />
+    <BitmapImage x:Key="YellowPinImage" UriSource="/Assets/Elements/DecipheringMachine/YellowPin.png" />
+    <BitmapImage x:Key="GreenPinImage" UriSource="/Assets/Elements/DecipheringMachine/GreenPin.png" />
+    <BitmapImage x:Key="WhitePinImage" UriSource="/Assets/Elements/DecipheringMachine/WhitePin.png" />
+    <BitmapImage x:Key="OrangePinImage" UriSource="/Assets/Elements/DecipheringMachine/OrangePin.png" />
+    <BitmapImage x:Key="ColourPinEmptyImage" UriSource="/Assets/Elements/DecipheringMachine/ColourPin_Empty.png" />
+    <BitmapImage x:Key="CluePinEmptyImage" UriSource="/Assets/Elements/DecipheringMachine/CluePin_Empty.png" />
+    <BitmapImage x:Key="WhiteCluePinImage" UriSource="/Assets/Elements/DecipheringMachine/WhiteCluePin.png" />
+    <BitmapImage x:Key="BlackCluePinImage" UriSource="/Assets/Elements/DecipheringMachine/BlackCluePin.png" />
 
     <!-- ============================ Colors ============================ -->
 
@@ -48,10 +132,12 @@
     <!-- Ink on metal or olive panel (titles and labels) -->
     <SolidColorBrush x:Key="CreamBrush" Color="#F2E3BE" />
     <SolidColorBrush x:Key="CreamMutedBrush" Color="#CBB98C" />
+    <SolidColorBrush x:Key="MetalBrush" Color="#D1D1D1" />
 
     <!-- Panels -->
     <SolidColorBrush x:Key="PanelOliveBrush" Color="#2B3127" />
     <SolidColorBrush x:Key="PanelOliveDarkBrush" Color="#232820" />
+    <SolidColorBrush x:Key="ChatInputBrush" Color="#1F1F1F" />
     <SolidColorBrush x:Key="FrameMetalBrush" Color="#6E6E60" />
 
     <!-- Game semantics (also used by UtilsUI from code) -->

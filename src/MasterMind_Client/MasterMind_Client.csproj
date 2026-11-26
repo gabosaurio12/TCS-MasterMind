@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="packages\EntityFramework.6.5.2\build\EntityFramework.props" Condition="Exists('packages\EntityFramework.6.5.2\build\EntityFramework.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
@@ -38,6 +38,35 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Connected Services\MatchService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Helpers\ClueKindToImageConverter.cs" />
+    <Compile Include="Helpers\MatchColourMapper.cs" />
+    <Compile Include="Helpers\PinColourToImageConverter.cs" />
+    <Compile Include="Helpers\RouteQuery.cs" />
+    <Compile Include="ServerEndpoints\ServiceClientFactory.cs" />
+    <Compile Include="ViewModels\Modals\GameOverTriesViewModel.cs" />
+    <Compile Include="ViewModels\Modals\YouWonTriesViewModel.cs" />
+    <Compile Include="ViewModels\Modals\MatchMenuViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\RoomEscapeNotifier.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\ClueColour.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchClueSlotViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchPinSlotViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchRowViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchScoreViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchCallbackHandler.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchRules.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\NoOpponentMatchCallback.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchClockViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchReconnector.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchSession.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchTimeTrial\MatchTimeTrialViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchTries\MatchTriesViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\PaletteColourViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\PinColour.cs" />
     <Reference Include="BCrypt-Net-Next, Version=4.2.0.0, Culture=neutral, PublicKeyToken=1e11be04b6288443, processorArchitecture=MSIL">
       <HintPath>packages\BCrypt.Net-Next.4.2.0\lib\net472\BCrypt-Net-Next.dll</HintPath>
     </Reference>
@@ -231,6 +260,22 @@
     <Reference Include="XAMLMarkupExtensions, Version=2.1.3.0, Culture=neutral, PublicKeyToken=c726e0262981a1eb, processorArchitecture=MSIL">
       <HintPath>packages\XAMLMarkupExtensions.2.1.3\lib\net472\XAMLMarkupExtensions.dll</HintPath>
     </Reference>
+    <Resource Include="Assets\Backgrounds\Match_Background.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\Counter.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\Timer.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\DecipheringMachine_Empty_WithoutOk.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\Ok_Button.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\PinColours.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\BluePin.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\RedPin.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\YellowPin.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\GreenPin.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\WhitePin.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\OrangePin.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\ColourPin_Empty.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\CluePin_Empty.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\WhiteCluePin.png" />
+    <Resource Include="Assets\Elements\DecipheringMachine\BlackCluePin.png" />
   </ItemGroup>
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml">
@@ -242,111 +287,53 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="Connected Services\FriendsService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\LobbyService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
     <Compile Include="Connected Services\PlayerService\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="Connected Services\RoomService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\AvatarService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
     <Compile Include="CurrentPlayer.cs" />
-    <Compile Include="Data\ClueColorsCatalog.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\CodeColorsCatalog.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\CorrectPositionAndColors.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\CorrectPositionAndColorsClue.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\DecipherTry.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\DecipherTryCode.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\DifficultiesCatalog.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\Friendship.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\GameInvitation.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\GameModesCatalog.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\MasterMindModel.Context.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>MasterMindModel.Context.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\MasterMindModel.Context.Custom.cs" />
-    <Compile Include="Data\MasterMindModel.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\MasterMindModel.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>MasterMindModel.edmx</DependentUpon>
-    </Compile>
-    <Compile Include="Data\MatchResults.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\MatchRoom.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\MatchRoomSecretCode.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\Player.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\PlayerInMatch.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\PlayerReport.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\PlayerTimeTrialRecords.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\PlayerTriesRecords.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\PrivacyCatalog.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\ReportReasonCatalog.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\RequestStatusCatalog.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\RoundsTimeResults.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\RoundsTriesResults.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\TimeTrialConfig.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\TriesConfig.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\VerificationCode.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
+    <Compile Include="Enums\ServerMessages.cs" />
+    <Compile Include="Modals\ChangePasswordModal.xaml.cs">
+      <DependentUpon>ChangePasswordModal.xaml</DependentUpon>
     </Compile>
     <Compile Include="Modals\FriendRequestsModal.xaml.cs">
       <DependentUpon>FriendRequestsModal.xaml</DependentUpon>
     </Compile>
     <Compile Include="Modals\FriendsModal.xaml.cs">
       <DependentUpon>FriendsModal.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Modals\GameOverTriesModal.xaml.cs">
+      <DependentUpon>GameOverTriesModal.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Modals\MatchMenuModal.xaml.cs">
+      <DependentUpon>MatchMenuModal.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Modals\YouWonTriesModal.xaml.cs">
+      <DependentUpon>YouWonTriesModal.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Modals\GuestNameModal.xaml.cs">
+      <DependentUpon>GuestNameModal.xaml</DependentUpon>
     </Compile>
     <Compile Include="Modals\LogOutModal.xaml.cs">
       <DependentUpon>LogOutModal.xaml</DependentUpon>
@@ -357,23 +344,26 @@
     <Compile Include="Modals\ModalsUserControls\FriendUserControl.xaml.cs">
       <DependentUpon>FriendUserControl.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Modals\PrivateRoomCodeModal.xaml.cs">
+      <DependentUpon>PrivateRoomCodeModal.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Modals\VerificationCodeModal.xaml.cs">
       <DependentUpon>VerificationCodeModal.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Pages\MatchPages\TriesMatchPage.xaml.cs">
-      <DependentUpon>TriesMatchPage.xaml</DependentUpon>
+    <Compile Include="Pages\MatchPages\MatchTimeTrialPage.xaml.cs">
+      <DependentUpon>MatchTimeTrialPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Pages\MatchPages\UserControls\BoardUserControl.xaml.cs">
-      <DependentUpon>BoardUserControl.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Pages\MatchPages\UserControls\CodeTryUserControl.xaml.cs">
-      <DependentUpon>CodeTryUserControl.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Pages\MatchPages\UserControls\PinsUserControl.xaml.cs">
-      <DependentUpon>PinsUserControl.xaml</DependentUpon>
+    <Compile Include="Pages\MatchPages\MatchTriesPage.xaml.cs">
+      <DependentUpon>MatchTriesPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\PagesUserControls\MatchRoomUserControl.xaml.cs">
       <DependentUpon>MatchRoomUserControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\PagesUserControls\MusicToggleUserControl.xaml.cs">
+      <DependentUpon>MusicToggleUserControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\PagesUserControls\SoundToggleUserControl.xaml.cs">
+      <DependentUpon>SoundToggleUserControl.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\PagesUserControls\RoomPlayerUserControl.xaml.cs">
       <DependentUpon>RoomPlayerUserControl.xaml</DependentUpon>
@@ -393,16 +383,6 @@
     <Compile Include="Pages\UpdateProfilePage.xaml.cs">
       <DependentUpon>UpdateProfilePage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="TempData\DTO\MatchRoomDto.cs" />
-    <Compile Include="TempData\DTO\PlayerRecordsDto.cs" />
-    <Compile Include="TempData\DTO\PlayerReportDto.cs" />
-    <Compile Include="TempData\Enum\MatchRoomCreationResultEnum.cs" />
-    <Compile Include="TempData\Enum\MatchRoomJoinResultEnum.cs" />
-    <Compile Include="TempData\Enum\ReportReasonEnum.cs" />
-    <Compile Include="TempData\Enum\RequestStatusEnum.cs" />
-    <Compile Include="TempData\FriendshipService.cs" />
-    <Compile Include="TempData\TempMatchRoomsService.cs" />
-    <Compile Include="TempData\TempPlayerService.cs" />
     <Page Include="Assets\Styles.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -421,14 +401,23 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Helpers\UtilsUI.cs" />
+    <Compile Include="Helpers\PasswordValidator.cs" />
+    <Compile Include="Helpers\UsernameValidator.cs" />
+    <Compile Include="ViewModels\Modals\GuestNameViewModel.cs" />
+    <Compile Include="AvatarManagement\AvatarImageCompressor.cs" />
+    <Compile Include="AvatarManagement\AvatarCache.cs" />
+    <Compile Include="AvatarManagement\AvatarZone.cs" />
+    <Compile Include="AvatarManagement\AvatarLoader.cs" />
     <Compile Include="AppServices.cs" />
     <Compile Include="ViewModels\Base\ModalViewModelBase.cs" />
     <Compile Include="ViewModels\Base\RelayCommand.cs" />
     <Compile Include="ViewModels\Base\ViewModelBase.cs" />
+    <Compile Include="ViewModels\Modals\ChangePasswordViewModel.cs" />
     <Compile Include="ViewModels\Modals\ErrorNotificationViewModel.cs" />
     <Compile Include="ViewModels\Modals\FriendRequestsViewModel.cs" />
     <Compile Include="ViewModels\Modals\FriendsViewModel.cs" />
     <Compile Include="ViewModels\Modals\LogOutViewModel.cs" />
+    <Compile Include="ViewModels\Modals\PrivateRoomCodeViewModel.cs" />
     <Compile Include="ViewModels\Modals\SuccessNotificationViewModel.cs" />
     <Compile Include="ViewModels\Modals\VerificationCodeViewModel.cs" />
     <Compile Include="ViewModels\Pages\LoginPageViewModel.cs" />
@@ -441,16 +430,28 @@
     <Compile Include="ViewModels\Pages\UpdateProfilePageViewModel.cs" />
     <Compile Include="ViewModels\Services\DialogService.cs" />
     <Compile Include="ViewModels\Services\IDialogService.cs" />
+    <Compile Include="ViewModels\Services\IMusicService.cs" />
+    <Compile Include="ViewModels\Services\ISoundEffectService.cs" />
+    <Compile Include="ViewModels\Services\SoundEffect.cs" />
+    <Compile Include="ViewModels\Services\SoundEffectService.cs" />
+    <Compile Include="Helpers\SoundEffects.cs" />
+    <Compile Include="ViewModels\Services\MusicService.cs" />
     <Compile Include="ViewModels\Services\INavigationService.cs" />
     <Compile Include="ViewModels\Services\NavigationServiceAdapter.cs" />
     <Compile Include="ViewModels\UserControls\FriendRequestViewModel.cs" />
     <Compile Include="ViewModels\UserControls\FriendViewModel.cs" />
     <Compile Include="ViewModels\UserControls\MatchRoomViewModel.cs" />
+    <Compile Include="ViewModels\UserControls\MusicToggleViewModel.cs" />
+    <Compile Include="ViewModels\UserControls\SoundToggleViewModel.cs" />
     <Compile Include="ViewModels\UserControls\PlayerSlotViewModel.cs" />
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Page Include="Modals\ChangePasswordModal.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Modals\ErrorNotificationModal.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -463,6 +464,22 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Modals\GameOverTriesModal.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Modals\YouWonTriesModal.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Modals\MatchMenuModal.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Modals\GuestNameModal.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Modals\LogOutModal.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -472,6 +489,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Modals\ModalsUserControls\FriendUserControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Modals\PrivateRoomCodeModal.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -491,23 +512,23 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Pages\MatchPages\TriesMatchPage.xaml">
+    <Page Include="Pages\MatchPages\MatchTimeTrialPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Pages\MatchPages\UserControls\BoardUserControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Pages\MatchPages\UserControls\CodeTryUserControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Pages\MatchPages\UserControls\PinsUserControl.xaml">
+    <Page Include="Pages\MatchPages\MatchTriesPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Pages\PagesUserControls\MatchRoomUserControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\PagesUserControls\MusicToggleUserControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\PagesUserControls\SoundToggleUserControl.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -556,8 +577,6 @@
     <Compile Include="Pages\SignupPage.xaml.cs">
       <DependentUpon>SignupPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="TempData\Enum\PlayerRegistrationResultEnum.cs" />
-    <Compile Include="TempData\TempAuthService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -593,7 +612,6 @@
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <Resource Include="Assets\Fonts\Aladin-Regular.ttf" />
     <Resource Include="Assets\DefaultAvatar.png" />
     <Resource Include="Assets\Backgrounds\LeftPanel_Dark.png" />
     <Resource Include="Assets\Backgrounds\LeftPanel_Green.png" />
@@ -601,22 +619,24 @@
     <Resource Include="Assets\Backgrounds\ErrorNotificationModal_Background.png" />
     <Resource Include="Assets\Backgrounds\SuccessNotificationModal_Background.png" />
     <Resource Include="Assets\Backgrounds\Friends_Background.png" />
+    <Resource Include="Assets\Backgrounds\LogOutModal_Background.png" />
+    <Resource Include="Assets\Backgrounds\MatchMenu_Background.png" />
+    <Resource Include="Assets\Backgrounds\VerificationCodeModal_Background.png" />
+    <Resource Include="Assets\Backgrounds\EndGame_Background.png" />
     <Resource Include="Assets\Elements\Blue_Button.png" />
     <Resource Include="Assets\Elements\Green_Button.png" />
     <Resource Include="Assets\Elements\Grey_Button.png" />
     <Resource Include="Assets\Elements\Red_Button.png" />
     <Resource Include="Assets\Elements\TextBox.png" />
+    <Resource Include="Assets\Elements\CodeTextBox.png" />
     <Resource Include="Assets\Elements\Blue_Plus_Button.png" />
     <Resource Include="Assets\Elements\Red_Minus_Button.png" />
     <Resource Include="Assets\Elements\Red_Report_Button.png" />
     <Resource Include="Assets\Elements\MasterMind_Title.png" />
-    <None Include=".env">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <EntityDeploy Include="Data\MasterMindModel.edmx">
-      <Generator>EntityModelCodeGenerator</Generator>
-      <LastGenOutput>MasterMindModel.Designer.cs</LastGenOutput>
-    </EntityDeploy>
+    <Resource Include="Assets\Backgrounds\RoomsBackground.png" />
+    <Resource Include="Assets\Elements\Rooms_Container.png" />
+    <Resource Include="Assets\Elements\Private_Room.png" />
+    <Resource Include="Assets\Elements\Public_Room.png" />
     <Resource Include="Assets\Fonts\SpecialElite-Regular.ttf" />
     <None Include="Connected Services\CodeService\CodeService.wsdl" />
     <None Include="Connected Services\CodeService\item.xsd">
@@ -628,27 +648,113 @@
     <None Include="Connected Services\CodeService\item2.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\PlayerService\item.xsd">
+    <None Include="Connected Services\FriendsService\FriendsService.wsdl" />
+    <None Include="Connected Services\FriendsService\item.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\PlayerService\item1.xsd">
+    <None Include="Connected Services\FriendsService\item1.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\PlayerService\item2.xsd">
+    <None Include="Connected Services\FriendsService\item2.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\PlayerService\item3.xsd">
+    <None Include="Connected Services\FriendsService\item3.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\PlayerService\item4.xsd">
+    <None Include="Connected Services\FriendsService\MasterMind_Client.FriendsService.Friendship.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\FriendsService\MasterMind_Client.FriendsService.Player.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\LobbyService\item.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LobbyService\item1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LobbyService\item2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LobbyService\item3.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LobbyService\LobbyService.wsdl" />
+    <None Include="Connected Services\MatchService\item.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\MatchService\item1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\MatchService\item2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\MatchService\item3.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\MatchService\item4.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\MatchService\MasterMind_Client.MatchService.Clues.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\MatchService\MatchService.wsdl" />
+    <None Include="Connected Services\PlayerService\Arrays.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\PlayerService\MasterMind_Client.PlayerService.Player.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\PlayerService\PlayerService.wsdl" />
-    <None Include="Data\MasterMindModel.edmx.diagram">
-      <DependentUpon>MasterMindModel.edmx</DependentUpon>
+    <None Include="Connected Services\PlayerService\MasterMind_Client.PlayerService.PlayerRecords.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\AvatarService\item.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\AvatarService\item1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\AvatarService\item2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\AvatarService\item3.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\AvatarService\AvatarService.wsdl" />
+    <None Include="Connected Services\AvatarService\MasterMind_Client.AvatarService.AvatarImage.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\PlayerService\MasterMind_Server.Contracts.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerService\MasterMind_Server.Exceptions.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerService\service.wsdl" />
+    <None Include="Connected Services\PlayerService\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerService\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\RoomService\MasterMind_Client.RoomService.Room.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\RoomService\MasterMind_Client.RoomService.RoomCreationResult.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\RoomService\MasterMind_Server.Contracts.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\RoomService\MasterMind_Server.Exceptions.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\RoomService\service.wsdl" />
+    <None Include="Connected Services\RoomService\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\RoomService\service1.xsd">
+      <SubType>Designer</SubType>
     </None>
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
@@ -657,27 +763,21 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <None Include=".env" Condition="Exists('.env')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include=".env.example" />
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Avatars\Link con fondo.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Images\MasterMindLogo.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Images\DecodingMachine.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Images\Avatars\MasterChief.jpg" />
-    <Resource Include="Images\Avatars\Patronus HD.jpg" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Images\Avatars\Link.jpg" />
-  </ItemGroup>
-  <ItemGroup>
     <Resource Include="Assets\Elements\DecipheringMachine.png" />
-    <None Include="Connected Services\PlayerService\item.disco" />
+    <None Include="Connected Services\AvatarService\item.disco" />
+    <None Include="Connected Services\AvatarService\configuration91.svcinfo" />
+    <None Include="Connected Services\AvatarService\configuration.svcinfo" />
+    <None Include="Connected Services\AvatarService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
     <None Include="Connected Services\PlayerService\configuration91.svcinfo" />
     <None Include="Connected Services\PlayerService\configuration.svcinfo" />
     <None Include="Connected Services\PlayerService\Reference.svcmap">
@@ -691,16 +791,53 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
-    <Content Include="Data\MasterMindModel.Context.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>MasterMindModel.edmx</DependentUpon>
-      <LastGenOutput>MasterMindModel.Context.cs</LastGenOutput>
+    <None Include="Connected Services\FriendsService\item.disco" />
+    <None Include="Connected Services\FriendsService\configuration91.svcinfo" />
+    <None Include="Connected Services\FriendsService\configuration.svcinfo" />
+    <None Include="Connected Services\FriendsService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Connected Services\RoomService\configuration91.svcinfo" />
+    <None Include="Connected Services\RoomService\configuration.svcinfo" />
+    <None Include="Connected Services\RoomService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Connected Services\LobbyService\item.disco" />
+    <None Include="Connected Services\LobbyService\configuration91.svcinfo" />
+    <None Include="Connected Services\LobbyService\configuration.svcinfo" />
+    <None Include="Connected Services\LobbyService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <Resource Include="Assets\Elements\TextBox_Long.png" />
+    <Resource Include="Assets\Elements\ComboBox_MainBox.png" />
+    <Resource Include="Assets\Elements\ComboBox_Options.png" />
+    <Resource Include="Assets\Elements\Blue_Button_Medium.png" />
+    <Resource Include="Assets\Elements\Green_Button_Medium.png" />
+    <Resource Include="Assets\Elements\Red_Button_Medium.png" />
+    <Resource Include="Assets\Elements\Language_Button.png" />
+    <Resource Include="Assets\Elements\MusicOn_Button.png" />
+    <Resource Include="Assets\Elements\MusicOff_Button.png" />
+    <Resource Include="Assets\Elements\SoundOn_Button.png" />
+    <Resource Include="Assets\Elements\SoundOff_Button.png" />
+    <Content Include="Assets\Sounds\*.mp3">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Data\MasterMindModel.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>MasterMindModel.edmx</DependentUpon>
-      <LastGenOutput>MasterMindModel.cs</LastGenOutput>
+    <Content Include="Assets\Tracks\*.mp3">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Resource Include="Assets\Elements\Chat_Background.png" />
+    <Resource Include="Assets\Elements\Player_Room_Card_NotReady.png" />
+    <Resource Include="Assets\Elements\Player_Room_Card_Ready.png" />
+    <Resource Include="Assets\Elements\Room_Code.png" />
+    <Resource Include="Assets\Elements\Send_Message_Button.png" />
+    <Resource Include="Assets\Elements\Blue_Difficulty_Button.png" />
+    <Resource Include="Assets\Elements\Orange_Difficulty_Button.png" />
+    <Resource Include="Assets\Elements\Red_Difficulty_Button.png" />
+    <Resource Include="Assets\Elements\Yellow_Difficulty_Button.png" />
+    <Resource Include="Assets\Elements\Edit_Avatar_Icon.png" />
   </ItemGroup>
   <ItemGroup>
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
@@ -710,7 +847,30 @@
   </ItemGroup>
   <ItemGroup>
     <WCFMetadataStorage Include="Connected Services\CodeService\" />
+    <WCFMetadataStorage Include="Connected Services\AvatarService\" />
+    <WCFMetadataStorage Include="Connected Services\FriendsService\" />
+    <WCFMetadataStorage Include="Connected Services\LobbyService\" />
+    <WCFMetadataStorage Include="Connected Services\MatchService\" />
     <WCFMetadataStorage Include="Connected Services\PlayerService\" />
+    <WCFMetadataStorage Include="Connected Services\RoomService\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\MatchService\item.disco" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\MatchService\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\MatchService\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\MatchService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\Elements\ComboBox_MainBox_Long.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
