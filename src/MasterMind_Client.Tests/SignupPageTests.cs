@@ -15,6 +15,25 @@ namespace MasterMind_Client.UITests
         [OneTimeSetUp]
         public void LaunchApp()
         {
+            window = LaunchClient();
+
+            var signupLink = window.FindFirstDescendant(cf => cf.ByAutomationId("SignupLink"));
+            if (signupLink == null)
+            {
+                var exitBtn = window.FindFirstDescendant(btn => btn.ByAutomationId("ExitBtn"));
+                if (exitBtn != null)
+                {
+                    exitBtn.AsButton().Invoke();
+                    window = LaunchClient();
+                    signupLink = window.FindFirstDescendant(cf => cf.ByAutomationId("SignupLink"));
+                }
+            }
+            Assert.That(signupLink, Is.Not.Null, "The Hyperlink to SignupPage was not found.");
+            signupLink?.AsButton().Invoke();
+        }
+
+        private Window LaunchClient()
+        {
             var exePath = @"D:\mazin\Documents\Codigos\TCS-MasterMind\src\MasterMind_Client\bin\Debug\MasterMind_Client.exe";
             var psi = new System.Diagnostics.ProcessStartInfo
             {
@@ -27,11 +46,7 @@ namespace MasterMind_Client.UITests
             var mainWindow = app.GetMainWindow(automation, TimeSpan.FromSeconds(15));
             Assert.That(mainWindow, Is.Not.Null, "Can't get the main window of the project.");
 
-            window = mainWindow;
-
-            var signupLink = window.FindFirstDescendant(cf => cf.ByAutomationId("SignupLink"));
-            Assert.That(signupLink, Is.Not.Null, "The Hyperlink to SignupPage was not found.");
-            signupLink?.AsButton().Invoke();
+            return mainWindow;
         }
 
         [TearDown]
