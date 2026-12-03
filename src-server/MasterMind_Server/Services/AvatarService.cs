@@ -6,6 +6,7 @@ using MasterMind_Server.Services.ErrorHelpers;
 using MasterMind_Server.Repositories.Enums;
 using MasterMind_Server.Repositories.Interfaces;
 using MasterMind_Server.Services.ClassHelpers;
+using System;
 using System.Data.Entity.Core;
 using System.ServiceModel;
 using System.Threading;
@@ -29,7 +30,10 @@ namespace MasterMind_Server.Services
         {
         }
 
-        public AvatarService(IPlayerRepository playerRepository, AvatarImageProcessor imageProcessor, AvatarStorage avatarStorage)
+        public AvatarService(
+            IPlayerRepository playerRepository,
+            AvatarImageProcessor imageProcessor,
+            AvatarStorage avatarStorage)
         {
             this.playerRepository = playerRepository;
             this.imageProcessor = imageProcessor;
@@ -44,10 +48,15 @@ namespace MasterMind_Server.Services
 
                 return await Task.Run(() => BuildAvatarImage(player.avatar_path));
             }
-            catch (AvatarOperationException ex)
+            catch (ArgumentException ex) when (TryGetAvatarError(ex.Message, out ErrorMessages reason))
             {
                 logger.Warn(ex);
-                throw BuildFault(ex.Reason);
+                throw BuildFault(reason);
+            }
+            catch (InvalidOperationException ex) when (TryGetAvatarError(ex.Message, out ErrorMessages reason))
+            {
+                logger.Warn(ex);
+                throw BuildFault(reason);
             }
             catch (EntityException ex)
             {
@@ -77,10 +86,15 @@ namespace MasterMind_Server.Services
                     uploadSemaphore.Release();
                 }
             }
-            catch (AvatarOperationException ex)
+            catch (ArgumentException ex) when (TryGetAvatarError(ex.Message, out ErrorMessages reason))
             {
                 logger.Warn(ex);
-                throw BuildFault(ex.Reason);
+                throw BuildFault(reason);
+            }
+            catch (InvalidOperationException ex) when (TryGetAvatarError(ex.Message, out ErrorMessages reason))
+            {
+                logger.Warn(ex);
+                throw BuildFault(reason);
             }
             catch (EntityException ex)
             {
@@ -95,7 +109,7 @@ namespace MasterMind_Server.Services
 
             if (player == null)
             {
-                throw new AvatarOperationException(ErrorMessages.PlayerNotFound);
+                throw new InvalidOperationException(ErrorMessages.PlayerNotFound.ToString());
             }
 
             return player;
@@ -105,12 +119,12 @@ namespace MasterMind_Server.Services
         {
             if (imageContent == null || imageContent.Length == 0)
             {
-                throw new AvatarOperationException(ErrorMessages.InvalidImage);
+                throw new ArgumentException(ErrorMessages.InvalidImage.ToString());
             }
 
             if (imageContent.Length > MaximumInputBytes)
             {
-                throw new AvatarOperationException(ErrorMessages.ImageTooLarge);
+                throw new ArgumentException(ErrorMessages.ImageTooLarge.ToString());
             }
         }
 
@@ -143,7 +157,7 @@ namespace MasterMind_Server.Services
             if (!result.Equals(RepositoriesMessages.Success.ToString()))
             {
                 avatarStorage.Delete(fileName);
-                throw new AvatarOperationException(ErrorMessages.DataBaseError);
+                throw new InvalidOperationException(ErrorMessages.DataBaseError.ToString());
             }
 
             avatarStorage.Delete(previousFileName);
@@ -156,6 +170,11 @@ namespace MasterMind_Server.Services
             var clientMessage = new ErrorMessage { Message = reason.ToString() };
 
             return new FaultException<ErrorMessage>(clientMessage);
+        }
+
+        private static bool TryGetAvatarError(string message, out ErrorMessages reason)
+        {
+            return Enum.TryParse(message, out reason) && Enum.IsDefined(typeof(ErrorMessages), reason);
         }
     }
 }
