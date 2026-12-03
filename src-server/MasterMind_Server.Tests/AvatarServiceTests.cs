@@ -160,6 +160,18 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
+        public void TestSaveAvatarRejectsImageWithDimensionsAboveLimit()
+        {
+            PlayerEntity player = TestDataFactory.CreatePlayer();
+            byte[] image = AvatarImageFactory.CreatePng(8001, 1);
+
+            var exception = Assert.Throws<FaultException<ErrorMessage>>(
+                () => avatarService.SaveAvatar(player.player_id, image).GetAwaiter().GetResult());
+
+            Assert.That(exception.Detail.Message, Is.EqualTo("ImageTooLarge"));
+        }
+
+        [Test]
         public void TestSaveAvatarReturnsPlayerNotFoundForUnknownPlayer()
         {
             byte[] image = AvatarImageFactory.CreatePng(120, 120);

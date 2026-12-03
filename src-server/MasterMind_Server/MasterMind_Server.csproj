@@ -311,7 +311,6 @@
     <Compile Include="Data\VerificationCode.cs">
       <DependentUpon>MasterMindModel.tt</DependentUpon>
     </Compile>
-    <Compile Include="ErrorMessages\AvatarOperationException.cs" />
     <Compile Include="ErrorMessages\ErrorMessage.cs" />
     <Compile Include="ErrorMessages\ErrorMessages.cs" />
     <Compile Include="Program.cs" />
