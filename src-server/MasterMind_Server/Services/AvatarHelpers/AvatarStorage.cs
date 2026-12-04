@@ -12,7 +12,7 @@ namespace MasterMind_Server.Services.ClassHelpers
 
         private readonly static ILog logger = LogManager.GetLogger(typeof(AvatarStorage));
 
-        public string GetAvatarDirectory()
+        public static string GetAvatarDirectory()
         {
             string directory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, AvatarDirectoryName);
 
@@ -38,7 +38,7 @@ namespace MasterMind_Server.Services.ClassHelpers
 
             File.WriteAllBytes(path, content);
 
-            logger.Info("Avatar stored: " + fileName);
+            logger.InfoFormat("Avatar stored: {0}", fileName);
         }
 
         public byte[] Read(string fileName)
@@ -47,8 +47,8 @@ namespace MasterMind_Server.Services.ClassHelpers
 
             if (!File.Exists(path))
             {
-                logger.Warn("The avatar file was not found: " + fileName);
-                return null;
+                logger.WarnFormat("The avatar file was not found: {0}", fileName);
+                return new byte[0];
             }
 
             return File.ReadAllBytes(path);
@@ -71,19 +71,19 @@ namespace MasterMind_Server.Services.ClassHelpers
             try
             {
                 File.Delete(path);
-                logger.Info("Previous avatar deleted: " + fileName);
+                logger.InfoFormat("Previous avatar deleted: {0}", fileName);
             }
             catch (IOException ex)
             {
-                logger.Warn("The previous avatar could not be deleted: " + fileName, ex);
+                logger.WarnFormat("The previous avatar could not be deleted: {0}", fileName, ex);
             }
             catch (UnauthorizedAccessException ex)
             {
-                logger.Warn("The previous avatar could not be deleted: " + fileName, ex);
+                logger.WarnFormat("The previous avatar could not be deleted: {0}", fileName, ex);
             }
         }
 
-        private string SanitizeUsername(string username)
+        private static string SanitizeUsername(string username)
         {
             if (string.IsNullOrEmpty(username))
             {

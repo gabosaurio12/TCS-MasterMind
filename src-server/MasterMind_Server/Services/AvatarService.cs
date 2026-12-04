@@ -115,7 +115,7 @@ namespace MasterMind_Server.Services
             return player;
         }
 
-        private void ValidateInput(byte[] imageContent)
+        private static void ValidateInput(byte[] imageContent)
         {
             if (imageContent == null || imageContent.Length == 0)
             {
@@ -137,7 +137,7 @@ namespace MasterMind_Server.Services
 
             byte[] content = avatarStorage.Read(fileName);
 
-            if (content == null)
+            if (content == null || content.Length == 0)
             {
                 return new AvatarImage { FileName = fileName, Content = new byte[0] };
             }

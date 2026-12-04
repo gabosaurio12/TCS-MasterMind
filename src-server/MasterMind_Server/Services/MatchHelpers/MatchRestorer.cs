@@ -56,7 +56,7 @@ namespace MasterMind_Server.Services.MatchHelpers
             MatchCallbackRegistry.RestoreRound(info.RoomId, RoundState.Restore(record, info));
             if (info.IsTimeTrial && record.DeadlineUtc.HasValue)
             {
-                coordinator.ResumeClock(info.RoomId, record.DeadlineUtc.Value);
+                MatchRoundCoordinator.ResumeClock(info.RoomId, record.DeadlineUtc.Value);
             }
 
             logger.InfoFormat("Match of room {0} restored at round {1}.", info.RoomId, record.RoundNumber);

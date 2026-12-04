@@ -59,10 +59,19 @@ namespace MasterMind_Server.Services.MatchHelpers
                 callback.OnTimeTrialStartedCallback(MatchCallbackRegistry.GetRemainingMs(info.RoomId)));
         }
 
-        public void ResumeClock(int roomId, DateTime deadlineUtc)
+        public static void ResumeClock(int roomId, DateTime deadlineUtc)
         {
             var remaining = deadlineUtc - DateTime.UtcNow;
-            MatchRoundScheduler.Start(roomId, remaining < TimeSpan.Zero ? TimeSpan.Zero : remaining, ExpireRoom);
+            TimeSpan delay;
+            if (remaining < TimeSpan.Zero)
+            {
+                delay = TimeSpan.Zero;
+            }
+            else
+            {
+                delay = remaining;
+            }
+            MatchRoundScheduler.Start(roomId, delay, ExpireRoom);
         }
 
         public void OnTimeExpired(int roomId)
