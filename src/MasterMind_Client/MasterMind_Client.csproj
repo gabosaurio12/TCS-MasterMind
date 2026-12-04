@@ -628,6 +628,7 @@
     <Resource Include="Assets\Elements\Blue_Button.png" />
     <Resource Include="Assets\Elements\Green_Button.png" />
     <Resource Include="Assets\Elements\Grey_Button.png" />
+    <Resource Include="Assets\Elements\Refresh_Button.png" />
     <Resource Include="Assets\Elements\Red_Button.png" />
     <Resource Include="Assets\Elements\TextBox.png" />
     <Resource Include="Assets\Elements\CodeTextBox.png" />

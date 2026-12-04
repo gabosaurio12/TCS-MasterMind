@@ -153,6 +153,10 @@ namespace MasterMind_Client.ViewModels.Modals
                     var result = roomService.JoinRoomWithCode(room, username, code);
                     HandleJoinResult(result, room);
                 }
+                else
+                {
+                    dialogService.ShowError(Properties.Resources.ErrorNotification_WrongCode);
+                }
             }
             catch (FaultException<ErrorMessage> faultException)
             {

@@ -25,6 +25,7 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
         public RelayCommand CodeCommand { get; }
         public RelayCommand CreateCommand { get; }
         public RelayCommand BackCommand { get; }
+        public RelayCommand RefreshCommand { get; }
         private MatchRoomViewModel _selectedRoom;
         private readonly INavigationService navigationService;
         private readonly IDialogService dialogService;
@@ -39,6 +40,14 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
             CodeCommand = new RelayCommand(_ => OpenRoomCodeModal());
             CreateCommand = new RelayCommand(_ => NavigateTo("Pages/RoomsPages/CreateRoomPage.xaml"));
             BackCommand = new RelayCommand(_ => NavigateTo("Pages/MainPage.xaml"));
+            RefreshCommand = new RelayCommand(_ => Refresh());
+            LoadRooms();
+        }
+
+        private void Refresh()
+        {
+            SelectedRoom = null;
+            Rooms.Clear();
             LoadRooms();
         }
 
