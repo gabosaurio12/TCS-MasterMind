@@ -9,7 +9,7 @@ using System.Windows;
 
 namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
 {
-    public class MatchConnectionGuard : IDisposable
+    public class MatchConnectionGuard
     {
         private static readonly ILog logger = LogManager.GetLogger(typeof(MatchConnectionGuard));
 
@@ -40,7 +40,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
             AttachChannelEvents(Client);
         }
 
-        public void Dispose()
+        public void DisposeResources()
         {
             disposed = true;
             lifetime.Cancel();
