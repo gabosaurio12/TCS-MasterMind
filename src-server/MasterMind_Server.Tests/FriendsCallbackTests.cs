@@ -2,6 +2,7 @@
 using MasterMind_Server.Tests.TestSupport;
 using NUnit.Framework;
 using System;
+using System.ServiceModel;
 using PlayerEntity = MasterMind_Server.Data.Player;
 
 namespace MasterMind_Server.Tests
@@ -10,6 +11,7 @@ namespace MasterMind_Server.Tests
     [NonParallelizable]
     public class FriendsCallbackTests
     {
+        private const string BlankUsername = "   ";
         private static readonly TimeSpan NoCallbackTimeout = TimeSpan.FromMilliseconds(800);
 
         private FriendsServiceHost host;
@@ -19,6 +21,7 @@ namespace MasterMind_Server.Tests
         private FriendsCallbackProbe requesterProbe;
         private FriendsServiceClient addresseeClient;
         private FriendsServiceClient requesterClient;
+        private FriendsServiceClient extraClient;
 
         [SetUp]
         public void SetUp()
@@ -41,6 +44,10 @@ namespace MasterMind_Server.Tests
         {
             addresseeClient.Dispose();
             requesterClient.Dispose();
+            if (extraClient != null)
+            {
+                extraClient.Dispose();
+            }
             host.Dispose();
             TestDatabase.CleanupTestData();
         }
@@ -127,6 +134,64 @@ namespace MasterMind_Server.Tests
             string result = requesterClient.Service.SendFriendRequest(addressee.player_id, requester.player_id);
 
             Assert.That(result, Is.EqualTo("Success"));
+        }
+
+        [Test]
+        public void TestSubscribeSameUsernameNotifiesLatestClient()
+        {
+            var latestProbe = new FriendsCallbackProbe();
+            extraClient = host.CreateClient(latestProbe);
+            extraClient.Service.Subscribe(addressee.username);
+
+            requesterClient.Service.SendFriendRequest(addressee.player_id, requester.player_id);
+
+            Assert.That(latestProbe.WaitForChange(TestDataFactory.CallbackTimeout), Is.True);
+        }
+
+        [Test]
+        public void TestSubscribeSameUsernameStopsOldClientNotifications()
+        {
+            extraClient = host.CreateClient(new FriendsCallbackProbe());
+            extraClient.Service.Subscribe(addressee.username);
+
+            requesterClient.Service.SendFriendRequest(addressee.player_id, requester.player_id);
+
+            Assert.That(addresseeProbe.WaitForChange(NoCallbackTimeout), Is.False);
+        }
+
+        [Test]
+        public void TestUnsubscribeFromOtherClientKeepsSubscription()
+        {
+            extraClient = host.CreateClient(new FriendsCallbackProbe());
+
+            extraClient.Service.Unsubscribe(addressee.username);
+            requesterClient.Service.SendFriendRequest(addressee.player_id, requester.player_id);
+
+            Assert.That(addresseeProbe.WaitForChange(TestDataFactory.CallbackTimeout), Is.True);
+        }
+
+        [Test]
+        public void TestSubscribeNullUsernameThrowsFault()
+        {
+            Assert.That(
+                () => addresseeClient.Service.Subscribe(null),
+                Throws.InstanceOf<FaultException>());
+        }
+
+        [Test]
+        public void TestSubscribeBlankUsernameThrowsFault()
+        {
+            Assert.That(
+                () => addresseeClient.Service.Subscribe(BlankUsername),
+                Throws.InstanceOf<FaultException>());
+        }
+
+        [Test]
+        public void TestUnsubscribeNullUsernameThrowsFault()
+        {
+            Assert.That(
+                () => addresseeClient.Service.Unsubscribe(null),
+                Throws.InstanceOf<FaultException>());
         }
     }
 }

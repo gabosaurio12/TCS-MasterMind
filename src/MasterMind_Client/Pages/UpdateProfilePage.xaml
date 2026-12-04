@@ -68,6 +68,7 @@
                 <TextBox x:Name="PlayerUsernameTxt" Style="{StaticResource LongMetalTextBox}"
                          FontFamily="{StaticResource Elite}" FontSize="40"
                          Width="600" Height="80" Margin="0,10,0,30"
+                         MaxLength="255"
                          Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                 <Label x:Name="EmailLbl" Content="{x:Static p:Resources.Player_Email}"
@@ -77,6 +78,7 @@
                 <TextBox x:Name="PlayerEmailTxt" Style="{StaticResource LongMetalTextBox}"
                          FontFamily="{StaticResource Elite}" FontSize="40"
                          Width="600" Height="80" Margin="0,10,0,0"
+                         MaxLength="255"
                          Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
 
@@ -146,6 +148,7 @@
                              FontFamily="{StaticResource Elite}" FontSize="40"
                              Width="600" Height="80" Padding="20,0"
                              Foreground="{StaticResource InkMutedBrush}"
+                             MaxLength="255"
                              Text="{x:Static p:Resources.ProfilePage_ReportPlayer}"
                              IsEnabled="False" />
                 </Viewbox>

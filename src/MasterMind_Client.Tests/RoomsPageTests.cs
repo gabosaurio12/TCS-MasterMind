@@ -2,390 +2,325 @@ using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Tools;
 using FlaUI.UIA3;
-using Microsoft.Data.SqlClient;
 using NUnit.Framework;
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
+using static MasterMind_Client.UITests.UiTestHelpers;
 
 namespace MasterMind_Client.UITests
 {
     [TestFixture]
     public class RoomsPageTests
     {
-        private const string ExePath = @"D:\mazin\Documents\Codigos\TCS-MasterMind\src\MasterMind_Client\bin\Debug\MasterMind_Client.exe";
         private const string TestUsername = "TestUser";
         private const string TestPassword = "TestUser123";
-        private const int VerificationCodeLength = 5;
+        private const string FiveDigitCode = "12345";
+        private const string SixDigitCode = "123456";
+        private const string LetterCode = "12a456";
+        private const string NonexistentCode = "000000";
+        private const string ErrorModalTitle = "Error";
 
-        private Application app;
-        private UIA3Automation automation;
-        private Window window;
+        private Application app = null!;
+        private Application guestApp = null!;
+        private UIA3Automation automation = null!;
+        private UIA3Automation guestAutomation = null!;
+        private Window window = null!;
+        private Window guestWindow = null!;
 
         [OneTimeSetUp]
-        public void LaunchApp()
+        public void LaunchClients()
         {
-            app = Application.Launch(ExePath);
-            automation = new UIA3Automation();
+            CreateTestUserAccount();
+            app = ClientTestLauncher.Launch(out automation, out window);
+            guestApp = ClientTestLauncher.Launch(out guestAutomation, out guestWindow);
+            LoginTestUser();
+            LoginGuest();
+        }
 
-            var mainWindow = app.GetMainWindow(automation);
-            Assert.That(mainWindow, Is.Not.Null, "Can't get the main window of the project.");
-
-            window = mainWindow;
-
-            Login();
-            NavigateToRooms();
+        [SetUp]
+        public void ResetClients()
+        {
+            EnsureMainPage(app, automation, window);
+            EnsureMainPage(guestApp, guestAutomation, guestWindow);
         }
 
         [TearDown]
-        public void CloseAnyLeftoverModal()
+        public void CleanUpState()
         {
-            var leftoverModal = window.ModalWindows.FirstOrDefault();
-            while (leftoverModal != null)
-            {
-                leftoverModal?.Close();
-                leftoverModal = window.ModalWindows.FirstOrDefault();
-            }
+            EnsureMainPage(app, automation, window);
+            EnsureMainPage(guestApp, guestAutomation, guestWindow);
         }
 
         [OneTimeTearDown]
-        public void CloseApp()
+        public void CloseClients()
         {
-            app.Close();
-            automation.Dispose();
+            guestApp?.Close();
+            app?.Close();
+            guestAutomation?.Dispose();
+            automation?.Dispose();
+            DeleteTestUserAccount();
         }
 
-        private void Login()
+        [Test]
+        [Order(1)]
+        public void TestJoinSelectedPublicRoomOpensRoomPage()
         {
-            var usernameBox = window.FindFirstDescendant(cf => cf.ByAutomationId("UsernameTxt")).AsTextBox();
-            usernameBox.Text = TestUsername;
-            var passwordBox = window.FindFirstDescendant(cf => cf.ByAutomationId("PasswordTxt")).AsTextBox();
-            passwordBox.Text = TestPassword;
+            string roomName = BuildRoomName("join");
+            CreateGuestRoom(roomName, isPrivate: false);
+            OpenRoomsPage();
 
-            var loginBtn = window.FindFirstDescendant(cf => cf.ByAutomationId("LoginBtn")).AsButton();
-            loginBtn.Invoke();
+            WaitForRoomItem(roomName).Select();
+            Invoke(window, "JoinBtn");
 
-            var verificationModal = FindVerificationModal();
-            Assert.That(verificationModal, Is.Not.Null, "The VerificationCodeModal didn't appear.");
+            Assert.That(WaitForElement(window, "RoomTitleTxt").Name, Is.EqualTo(roomName));
+        }
 
-            string code = GetVerificationCodeFromDb(TestUsername);
-            Assert.That(code, Is.Not.Null, $"No verification code found in DB for user {TestUsername}.");
+        [Test]
+        [Order(2)]
+        public void TestJoinWithValidCodeOpensRoomPage()
+        {
+            string roomName = BuildRoomName("code");
+            CreateGuestRoom(roomName, isPrivate: true);
+            string code = ReadRoomCode(guestWindow);
 
-            for (int i = 0; i < VerificationCodeLength; i++)
+            OpenRoomsPage();
+            Window modal = OpenCodeModal();
+            EnterCode(modal, code);
+            WaitUntilEnabled(modal, "JoinBtn");
+            Invoke(modal, "JoinBtn");
+
+            Assert.That(WaitForElement(window, "RoomTitleTxt").Name, Is.EqualTo(roomName));
+        }
+
+        [Test]
+        [Order(3)]
+        public void TestLoadRoomsShowsPublicRoom()
+        {
+            string roomName = BuildRoomName("list");
+            CreateGuestRoom(roomName, isPrivate: false);
+            OpenRoomsPage();
+
+            Assert.That(WaitForRoomItem(roomName), Is.Not.Null);
+        }
+
+        [Test]
+        [Order(4)]
+        public void TestLoadRoomsHidesPrivateRoom()
+        {
+            string roomName = BuildRoomName("hidden");
+            CreateGuestRoom(roomName, isPrivate: true);
+            OpenRoomsPage();
+
+            Assert.That(FindRoomItemOrNull(roomName), Is.Null);
+        }
+
+        [Test]
+        [Order(5)]
+        public void TestJoinWithoutSelectedRoomStaysOnRoomsPage()
+        {
+            OpenRoomsPage();
+            Invoke(window, "JoinBtn");
+
+            Assert.That(WaitForElement(window, "RoomsList"), Is.Not.Null);
+        }
+
+        [Test]
+        [Order(6)]
+        public void TestJoinWithFiveDigitCodeKeepsButtonDisabled()
+        {
+            OpenRoomsPage();
+            Window modal = OpenCodeModal();
+            EnterCode(modal, FiveDigitCode);
+
+            Assert.That(WaitForElement(modal, "JoinBtn").IsEnabled, Is.False);
+        }
+
+        [Test]
+        [Order(7)]
+        public void TestJoinWithSixDigitCodeEnablesButton()
+        {
+            OpenRoomsPage();
+            Window modal = OpenCodeModal();
+            EnterCode(modal, SixDigitCode);
+            WaitUntilEnabled(modal, "JoinBtn");
+
+            Assert.That(WaitForElement(modal, "JoinBtn").IsEnabled, Is.True);
+        }
+
+        [Test]
+        [Order(8)]
+        public void TestJoinWithLetterCodeKeepsButtonDisabled()
+        {
+            OpenRoomsPage();
+            Window modal = OpenCodeModal();
+            EnterCode(modal, LetterCode);
+
+            Assert.That(WaitForElement(modal, "JoinBtn").IsEnabled, Is.False);
+        }
+
+        [Test]
+        [Order(9)]
+        public void TestJoinWithNonexistentCodeKeepsModalOpen()
+        {
+            OpenRoomsPage();
+            Window modal = OpenCodeModal();
+            EnterCode(modal, NonexistentCode);
+            WaitUntilEnabled(modal, "JoinBtn");
+            Invoke(modal, "JoinBtn");
+
+            Assert.That(FindCodeModal(), Is.Not.Null);
+        }
+
+        [Test]
+        [Order(10)]
+        public void TestCreateRoomWithDuplicateNameShowsError()
+        {
+            string roomName = BuildRoomName("dup");
+            CreateGuestRoom(roomName, isPrivate: false);
+            OpenRoomsPage();
+            Invoke(window, "CreateBtn");
+            WaitForElement(window, "CancelBtn");
+            SetText(window, "RoomNameTxt", roomName);
+            Invoke(window, "CreateBtn");
+
+            Window errorModal = WaitForErrorModal();
+            Assert.That(errorModal, Is.Not.Null);
+            Invoke(errorModal, "ContinueBtn");
+        }
+
+        [Test]
+        [Order(11)]
+        public void TestCancelCodeModalStaysOnRoomsPage()
+        {
+            OpenRoomsPage();
+            Window modal = OpenCodeModal();
+            Invoke(modal, "CancelBtn");
+
+            Assert.That(WaitForClosedCodeModal(), Is.Null);
+        }
+
+        [Test]
+        [Order(12)]
+        public void TestBackButtonOpensMainPage()
+        {
+            OpenRoomsPage();
+            Invoke(window, "BackBtn");
+
+            Assert.That(WaitForElement(window, "PlayBtn"), Is.Not.Null);
+        }
+
+        private void LoginTestUser()
+        {
+            SetText(window, "UsernameTxt", TestUsername);
+            SetText(window, "PasswordTxt", TestPassword);
+            Invoke(window, "LoginBtn");
+
+            Window verificationModal = WaitForTopLevelWindow(app, automation,
+                candidate => Has(candidate, "CodeI0Txt"));
+            EnterCode(verificationModal, ClientTestLauncher.TestVerificationCode);
+            Invoke(verificationModal, "ContinueBtn");
+
+            WaitForElement(window, "PlayBtn");
+        }
+
+        private void LoginGuest()
+        {
+            string guestName = BuildGuestName();
+            Invoke(guestWindow, "GuestBtn");
+            Window modal = WaitForTopLevelWindow(guestApp, guestAutomation,
+                candidate => Has(candidate, "UsernameTxt") && Has(candidate, "PlayBtn"));
+            SetText(modal, "UsernameTxt", guestName);
+            Invoke(modal, "PlayBtn");
+
+            WaitForElement(guestWindow, "PlayBtn");
+        }
+
+        private void CreateGuestRoom(string roomName, bool isPrivate)
+        {
+            OpenRoomsPage(guestWindow);
+            Invoke(guestWindow, "CreateBtn");
+            WaitForElement(guestWindow, "CancelBtn");
+            SetText(guestWindow, "RoomNameTxt", roomName);
+            if (isPrivate)
             {
-                var codeBox = verificationModal.FindFirstDescendant(cf => cf.ByAutomationId($"CodeI{i}Txt")).AsTextBox();
-                codeBox.Text = code[i].ToString();
+                WaitForElement(guestWindow, "PrivateBtn").AsRadioButton().IsChecked = true;
             }
+            Invoke(guestWindow, "CreateBtn");
 
-            var continueBtn = verificationModal.FindFirstDescendant(cf => cf.ByAutomationId("ContinueBtn")).AsButton();
-            continueBtn.Invoke();
-
-            var playBtn = Retry.WhileNull(() =>
-                window.FindFirstDescendant(cf => cf.ByAutomationId("PlayBtn")),
-                timeout: TimeSpan.FromSeconds(5)).Result!;
-            Assert.That(playBtn, Is.Not.Null, "Login didn't reach MainPage.");
+            WaitForElement(guestWindow, "RoomCodeValueLbl");
         }
 
-        private Window FindVerificationModal()
+        private void OpenRoomsPage()
         {
-            return Retry.WhileNull(() =>
+            OpenRoomsPage(window);
+        }
+
+        private static void OpenRoomsPage(Window main)
+        {
+            Invoke(main, "PlayBtn");
+            WaitForElement(main, "RoomsList");
+        }
+
+        private Window OpenCodeModal()
+        {
+            Invoke(window, "CodeBtn");
+            return WaitForTopLevelWindow(app, automation, candidate => Has(candidate, "CodeI0Txt"));
+        }
+
+        private string ReadRoomCode(Window main)
+        {
+            string? code = Retry.WhileNull(() =>
             {
-                var allWindows = app.GetAllTopLevelWindows(automation);
-                return allWindows.FirstOrDefault(w =>
-                    w.FindFirstDescendant(cf => cf.ByAutomationId("CodeI0Txt")) != null);
-            }, timeout: TimeSpan.FromSeconds(5)).Result!;
+                string? current = main.FindFirstDescendant(
+                    cf => cf.ByAutomationId("RoomCodeValueLbl"))?.Name;
+                return string.IsNullOrWhiteSpace(current) ? null : current;
+            }, timeout: UiTimeout).Result;
+
+            return code ?? throw new InvalidOperationException("The room code was not displayed.");
         }
 
-        private void NavigateToRooms()
+        private ListBoxItem? FindRoomItemOrNull(string roomName)
         {
-            var playBtn = window.FindFirstDescendant(cf => cf.ByAutomationId("PlayBtn")).AsButton();
-            playBtn.Invoke();
+            var roomsList = window.FindFirstDescendant(
+                cf => cf.ByAutomationId("RoomsList"))?.AsListBox();
+            return roomsList?.Items.FirstOrDefault(
+                item => string.Equals(RoomItemName(item), roomName, StringComparison.Ordinal));
         }
 
-        private void ResetToRoomsPage()
+        private ListBoxItem WaitForRoomItem(string roomName)
         {
-            var backBtn = window.FindFirstDescendant(cf => cf.ByAutomationId("BackBtn")).AsButton();
-            backBtn.Invoke();
-
-            var playBtn = window.FindFirstDescendant(cf => cf.ByAutomationId("PlayBtn")).AsButton();
-            playBtn.Invoke();
+            var item = Retry.WhileNull(
+                () => FindRoomItemOrNull(roomName),
+                timeout: UiTimeout).Result;
+            return item ?? throw new InvalidOperationException($"The room '{roomName}' was not listed.");
         }
 
-        private string GetVerificationCodeFromDb(string username)
+        private Window? FindCodeModal()
         {
-            var connectionString = GetDbConnectionString();
-            using (var connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-                var command = new SqlCommand(
-                    "SELECT TOP 1 vc.verification_code FROM VerificationCode vc " +
-                    "INNER JOIN Player p ON p.player_id = vc.player_id " +
-                    "WHERE p.username = @username " +
-                    "ORDER BY vc.verification_code_id DESC", connection);
-                command.Parameters.AddWithValue("@username", username);
-                return command.ExecuteScalar() as string;
-            }
+            return app.GetAllTopLevelWindows(automation)
+                .FirstOrDefault(candidate => Has(candidate, "CodeI0Txt"));
         }
 
-        private string GetDbConnectionString()
+        private Window? WaitForClosedCodeModal()
         {
-            var envPath = Path.Combine(Path.GetDirectoryName(ExePath), ".env");
-            var env = new Dictionary<string, string>();
-            foreach (var line in File.ReadAllLines(envPath))
-            {
-                var parts = line.Split('=', 2);
-                if (parts.Length == 2)
-                {
-                    env[parts[0].Trim()] = parts[1].Trim();
-                }
-            }
-
-            return $@"Data Source=(localdb)\MSSQLLocalDB;InitialCatalog={env["DB_NAME"]};User ID={env["DB_USER"]};Password={env["DB_PASSWORD"]};TrustServerCertificate=True;Encrypt=False;";
-        }
-
-        private int GetCurrentPlayerId()
-        {
-            var connectionString = GetDbConnectionString();
-            using (var connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-                var command = new SqlCommand("SELECT player_id FROM Player WHERE username = @username", connection);
-                command.Parameters.AddWithValue("@username", TestUsername);
-                return (int)command.ExecuteScalar();
-            }
-        }
-
-        private string GetAvailableRoomName()
-        {
-            int playerId = GetCurrentPlayerId();
-            var connectionString = GetDbConnectionString();
-            using (var connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-                var command = new SqlCommand(
-                    "SELECT TOP 1 match_room_name FROM MatchRoom " +
-                    "WHERE player_two_id IS NULL AND player_one_id != @playerId " +
-                    "ORDER BY match_room_id", connection);
-                command.Parameters.AddWithValue("@playerId", playerId);
-                return command.ExecuteScalar() as string;
-            }
-        }
-
-        private string GetFullRoomName()
-        {
-            int playerId = GetCurrentPlayerId();
-            var connectionString = GetDbConnectionString();
-            using (var connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-                var command = new SqlCommand(
-                    "SELECT TOP 1 match_room_name FROM MatchRoom " +
-                    "WHERE player_two_id IS NOT NULL AND player_two_id != @playerId AND player_one_id != @playerId " +
-                    "ORDER BY match_room_id", connection);
-                command.Parameters.AddWithValue("@playerId", playerId);
-                return command.ExecuteScalar() as string;
-            }
-        }
-
-        private string GetOwnRoomName()
-        {
-            int playerId = GetCurrentPlayerId();
-            var connectionString = GetDbConnectionString();
-            using (var connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-                var command = new SqlCommand(
-                    "SELECT TOP 1 match_room_name FROM MatchRoom WHERE player_one_id = @playerId ORDER BY match_room_id", connection);
-                command.Parameters.AddWithValue("@playerId", playerId);
-                return command.ExecuteScalar() as string;
-            }
-        }
-
-        private void ReleaseRoom(string roomName)
-        {
-            var connectionString = GetDbConnectionString();
-            using (var connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-                var command = new SqlCommand(
-                    "UPDATE MatchRoom SET player_two_id = NULL WHERE match_room_name = @roomName", connection);
-                command.Parameters.AddWithValue("@roomName", roomName);
-                command.ExecuteNonQuery();
-            }
-        }
-
-        private void SelectRoom(string roomName)
-        {
-            var roomLabel = window.FindFirstDescendant(cf => cf.ByAutomationId("RoomNameTxt").And(cf.ByText(roomName)));
-            Assert.That(roomLabel, Is.Not.Null, $"Room '{roomName}' was not found in RoomsPage.");
-            roomLabel.Click();
-        }
-
-        private void ClickJoin()
-        {
-            var joinBtn = window.FindFirstDescendant(cf => cf.ByAutomationId("JoinBtn")).AsButton();
-            joinBtn.Invoke();
-        }
-
-        private void Escape()
-        {
-            var escapeBtn = window.FindFirstDescendant(cf => cf.ByAutomationId("EscapeBtn")).AsButton();
-            escapeBtn.Invoke();
-        }
-
-        private AutomationElement WaitForRoomPage()
-        {
-            return Retry.WhileNull(() =>
-                window.FindFirstDescendant(cf => cf.ByAutomationId("RoomTitleLbl")),
-                timeout: TimeSpan.FromSeconds(5)).Result!;
+            Retry.WhileTrue(() => FindCodeModal() != null, timeout: UiTimeout);
+            return FindCodeModal();
         }
 
         private Window WaitForErrorModal()
         {
-            return Retry.WhileNull(() =>
-            {
-                var allWindows = app.GetAllTopLevelWindows(automation);
-                return allWindows.FirstOrDefault(w => w.Title.Contains("Error"));
-            }, timeout: TimeSpan.FromSeconds(5)).Result!;
+            return WaitForTopLevelWindow(app, automation,
+                candidate => candidate.Title?.Contains(ErrorModalTitle) == true);
         }
 
-        [Test]
-        public void TestJoinRoomSuccess()
+        private static string? RoomItemName(ListBoxItem item)
         {
-            string roomName = GetAvailableRoomName();
-            Assert.That(roomName, Is.Not.Null, "No room with one free slot found in DB.");
-
-            try
-            {
-                SelectRoom(roomName);
-                ClickJoin();
-
-                var title = WaitForRoomPage();
-                Assert.That(title.Name, Is.EqualTo(roomName), "RoomPage title doesn't match the joined room.");
-            }
-            finally
-            {
-                ReleaseRoom(roomName);
-            }
+            return item.FindFirstDescendant(cf => cf.ByAutomationId("RoomNameTxt"))?.Name;
         }
 
-        [Test]
-        public void TestJoinRoomShowsUsernameInSlot()
+        private static string BuildRoomName(string tag)
         {
-            string roomName = GetAvailableRoomName();
-            Assert.That(roomName, Is.Not.Null, "No room with one free slot found in DB.");
-
-            try
-            {
-                SelectRoom(roomName);
-                ClickJoin();
-
-                WaitForRoomPage();
-
-                var usernames = window.FindAllDescendants(cf => cf.ByAutomationId("UsernameTxt"))
-                    .Select(u => u.AsTextBox().Text)
-                    .ToList();
-
-                Assert.That(usernames, Does.Contain(TestUsername), "Current player username is not shown in any player slot.");
-            }
-            finally
-            {
-                ReleaseRoom(roomName);
-            }
-        }
-
-        [Test]
-        public void TestJoinSameRoomTwiceReenters()
-        {
-            string roomName = GetAvailableRoomName();
-            Assert.That(roomName, Is.Not.Null, "No room with one free slot found in DB.");
-
-            try
-            {
-                SelectRoom(roomName);
-                ClickJoin();
-                WaitForRoomPage();
-
-                Escape();
-
-                SelectRoom(roomName);
-                ClickJoin();
-
-                var title = WaitForRoomPage();
-                Assert.That(title.Name, Is.EqualTo(roomName), "Re-joining the same room didn't navigate to RoomPage.");
-            }
-            finally
-            {
-                ReleaseRoom(roomName);
-            }
-        }
-
-        [Test]
-        public void TestEscapeReturnsToRoomsPage()
-        {
-            string roomName = GetAvailableRoomName();
-            Assert.That(roomName, Is.Not.Null, "No room with one free slot found in DB.");
-
-            try
-            {
-                SelectRoom(roomName);
-                ClickJoin();
-                WaitForRoomPage();
-
-                Escape();
-
-                var joinBtn = Retry.WhileNull(() =>
-                    window.FindFirstDescendant(cf => cf.ByAutomationId("JoinBtn")),
-                    timeout: TimeSpan.FromSeconds(5)).Result!;
-
-                Assert.That(joinBtn, Is.Not.Null, "Escape didn't return to RoomsPage.");
-            }
-            finally
-            {
-                ReleaseRoom(roomName);
-            }
-        }
-
-        [Test]
-        public void TestJoinRoomWithoutSelectionDoesNotNavigate()
-        {
-            ResetToRoomsPage();
-
-            ClickJoin();
-
-            var joinBtn = window.FindFirstDescendant(cf => cf.ByAutomationId("JoinBtn"));
-            Assert.That(joinBtn, Is.Not.Null, "Join without selection navigated away from RoomsPage.");
-        }
-
-        [Test]
-        public void TestJoinOwnRoomShowsErrorModal()
-        {
-            string roomName = GetOwnRoomName();
-            Assert.That(roomName, Is.Not.Null, "No own room found in DB.");
-
-            SelectRoom(roomName);
-            ClickJoin();
-
-            Window errorModal = WaitForErrorModal();
-            Assert.That(errorModal, Is.Not.Null, "Joining own room didn't show an error modal.");
-
-            errorModal.Close();
-        }
-
-        [Test]
-        public void TestJoinFullRoomShowsErrorModal()
-        {
-            string roomName = GetFullRoomName();
-            Assert.That(roomName, Is.Not.Null, "No full room found in DB.");
-
-            SelectRoom(roomName);
-            ClickJoin();
-
-            Window errorModal = WaitForErrorModal();
-            Assert.That(errorModal, Is.Not.Null, "Joining a full room didn't show an error modal.");
-
-            errorModal.Close();
+            return $"{ClientTestLauncher.TestSignupUsernamePrefix}{tag}_{BuildRandomSuffix()}";
         }
     }
 }

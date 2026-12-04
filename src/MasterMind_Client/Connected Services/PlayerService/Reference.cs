@@ -432,6 +432,22 @@ namespace MasterMind_Client.PlayerService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerService/DeleteGuest", ReplyAction="http://tempuri.org/IPlayerService/DeleteGuestResponse")]
         System.Threading.Tasks.Task DeleteGuestAsync(int playerId);
+
+        [System.ServiceModel.OperationContractAttribute(
+            Action="http://tempuri.org/IPlayerService/DeletePlayer",
+            ReplyAction="http://tempuri.org/IPlayerService/DeletePlayerResponse")]
+        [System.ServiceModel.FaultContractAttribute(
+            typeof(MasterMind_Client.PlayerService.ErrorMessage),
+            Action="http://tempuri.org/IPlayerService/DeletePlayerErrorMessageFault",
+            Name="ErrorMessage",
+            Namespace="http://schemas.datacontract.org/2004/07/MasterMind_Server.Exceptions")]
+        string DeletePlayer(int playerId);
+
+        [System.ServiceModel.OperationContractAttribute(
+            Action="http://tempuri.org/IPlayerService/DeletePlayer",
+            ReplyAction="http://tempuri.org/IPlayerService/DeletePlayerResponse")]
+        System.Threading.Tasks.Task<string> DeletePlayerAsync(int playerId);
+
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -548,5 +564,14 @@ namespace MasterMind_Client.PlayerService {
         public System.Threading.Tasks.Task DeleteGuestAsync(int playerId) {
             return base.Channel.DeleteGuestAsync(playerId);
         }
+
+        public string DeletePlayer(int playerId) {
+            return base.Channel.DeletePlayer(playerId);
+        }
+
+        public System.Threading.Tasks.Task<string> DeletePlayerAsync(int playerId) {
+            return base.Channel.DeletePlayerAsync(playerId);
+        }
+
     }
 }

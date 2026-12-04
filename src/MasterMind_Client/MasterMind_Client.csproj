@@ -51,6 +51,7 @@
     <Compile Include="ViewModels\Modals\GameOverTriesViewModel.cs" />
     <Compile Include="ViewModels\Modals\YouWonTriesViewModel.cs" />
     <Compile Include="ViewModels\Modals\MatchMenuViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\NoOpLobbyCallback.cs" />
     <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\RoomEscapeNotifier.cs" />
     <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\ClueColour.cs" />
     <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchClueSlotViewModel.cs" />
@@ -61,6 +62,7 @@
     <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchRules.cs" />
     <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\NoOpponentMatchCallback.cs" />
     <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchClockViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchConnectionGuard.cs" />
     <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchReconnector.cs" />
     <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchSession.cs" />
     <Compile Include="ViewModels\Pages\MatchPages\MatchTimeTrial\MatchTimeTrialViewModel.cs" />
@@ -626,6 +628,7 @@
     <Resource Include="Assets\Elements\Blue_Button.png" />
     <Resource Include="Assets\Elements\Green_Button.png" />
     <Resource Include="Assets\Elements\Grey_Button.png" />
+    <Resource Include="Assets\Elements\Refresh_Button.png" />
     <Resource Include="Assets\Elements\Red_Button.png" />
     <Resource Include="Assets\Elements\TextBox.png" />
     <Resource Include="Assets\Elements\CodeTextBox.png" />

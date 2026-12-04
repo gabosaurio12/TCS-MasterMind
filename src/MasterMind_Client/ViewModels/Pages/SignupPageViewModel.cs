@@ -110,11 +110,6 @@ namespace MasterMind_Client.ViewModels.Pages
                         Properties.Resources.SuccessNotification_Register,
                         () => ShowVerificationCode(username));
                     break;
-                case "SuccessEmailFailed":
-                    dialogService.ShowSuccess(
-                        Properties.Resources.SuccessNotification_Register,
-                        () => ShowVerificationCodeAfterEmailFailure(username));
-                    break;
                 case "UsernameTaken":
                     dialogService.ShowError(Properties.Resources.ErrorNotification_UsernameTaken);
                     break;
@@ -122,12 +117,6 @@ namespace MasterMind_Client.ViewModels.Pages
                     dialogService.ShowError(Properties.Resources.ErrorNotification_EmailTaken);
                     break;
             }
-        }
-
-        private void ShowVerificationCodeAfterEmailFailure(string username)
-        {
-            ShowVerificationCode(username);
-            dialogService.ShowError(Properties.Resources.ErrorNotification_SendEmailError);
         }
 
         private void ShowVerificationCode(string username)

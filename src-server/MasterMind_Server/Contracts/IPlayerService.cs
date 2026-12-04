@@ -49,6 +49,10 @@ namespace MasterMind_Server.Contracts
         [OperationContract]
         [FaultContract(typeof(ErrorMessage))]
         void DeleteGuest(int playerId);
+
+        [OperationContract]
+        [FaultContract(typeof(ErrorMessage))]
+        string DeletePlayer(int playerId);
     }
 
     [DataContract]

@@ -215,7 +215,9 @@ namespace MasterMind_Client.ViewModels.Services
                 CheckFileExists = true
             };
 
-            return dialog.ShowDialog() == true ? dialog.FileName : string.Empty;
+            bool result = dialog.ShowDialog() ?? false;
+
+            return result ? dialog.FileName : string.Empty;
         }
 
         private static void Present(Window modal)

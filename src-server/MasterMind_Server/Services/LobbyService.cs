@@ -5,6 +5,8 @@ using MasterMind_Server.Repositories;
 using MasterMind_Server.Services.ErrorHelpers;
 using MasterMind_Server.Repositories.Dtos;
 using MasterMind_Server.Repositories.Enums;
+using MasterMind_Server.Services.ConnectionHelpers;
+using MasterMind_Server.Services.PlayerHelpers;
 using System;
 using System.Collections.Concurrent;
 using System.Data.Entity.Core;
@@ -20,6 +22,7 @@ namespace MasterMind_Server.Services
 
         private static readonly ConcurrentDictionary<int, ConcurrentDictionary<string, ILobbyCallbackService>>
             roomClientsByRoom = new ConcurrentDictionary<int, ConcurrentDictionary<string, ILobbyCallbackService>>();
+        internal static readonly ConnectionGrace LostConnections = new ConnectionGrace();
         private readonly ErrorMessage clientMessage = new ErrorMessage();
 
         private readonly LobbyRepository lobbyRepository = new LobbyRepository();
@@ -155,9 +158,31 @@ namespace MasterMind_Server.Services
                     var clients = roomClientsByRoom.GetOrAdd(
                         roomId,
                         id => newClients);
-                    clients[username.Trim()] = callback;
+                    var key = username.Trim();
+                    if (IsNewCallback(clients, key, callback))
+                    {
+                        OperationContext.Current.Channel.Faulted += (sender, e) => OnConnectionFaulted(key);
+                    }
+
+                    clients[key] = callback;
+                    LostConnections.Cancel(key);
                 }
             }
+        }
+
+        private static bool IsNewCallback(
+            ConcurrentDictionary<string, ILobbyCallbackService> clients,
+            string username,
+            ILobbyCallbackService callback)
+        {
+            ILobbyCallbackService registeredCallback;
+            return !clients.TryGetValue(username, out registeredCallback)
+                || !ReferenceEquals(registeredCallback, callback);
+        }
+
+        private static void OnConnectionFaulted(string username)
+        {
+            LostConnections.Start(username, () => new PlayerExitHandler().HandleLostConnection(username));
         }
 
         private static void NotifyClients(int roomId, string senderUsername, Action<ILobbyCallbackService> notify)

@@ -27,6 +27,8 @@
         NotFriends,
         RoomFull,
         NotRoomMember,
-        GuestCannotReport
+        GuestCannotReport,
+        PlayerInRoom,
+        PlayerAlreadyLoggedIn
     }
 }

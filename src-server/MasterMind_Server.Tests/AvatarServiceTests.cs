@@ -106,7 +106,7 @@ namespace MasterMind_Server.Tests
             {
                 UpdateAvatarPathResult = RepositoriesMessages.Error.ToString()
             };
-            var service = new AvatarService(stubRepository, new AvatarImageProcessor(), new AvatarStorage());
+            var service = new AvatarService(stubRepository);
 
             Assert.Throws<FaultException<ErrorMessage>>(
                 () => service.SaveAvatar(player.player_id, image).GetAwaiter().GetResult());
@@ -122,7 +122,7 @@ namespace MasterMind_Server.Tests
             {
                 UpdateAvatarPathResult = RepositoriesMessages.Error.ToString()
             };
-            var service = new AvatarService(stubRepository, new AvatarImageProcessor(), new AvatarStorage());
+            var service = new AvatarService(stubRepository);
 
             try
             {
@@ -157,6 +157,18 @@ namespace MasterMind_Server.Tests
                 () => avatarService.SaveAvatar(player.player_id, image).GetAwaiter().GetResult());
 
             Assert.That(exception.Detail.Message, Is.EqualTo("InvalidImage"));
+        }
+
+        [Test]
+        public void TestSaveAvatarRejectsImageWithDimensionsAboveLimit()
+        {
+            PlayerEntity player = TestDataFactory.CreatePlayer();
+            byte[] image = AvatarImageFactory.CreatePng(8001, 1);
+
+            var exception = Assert.Throws<FaultException<ErrorMessage>>(
+                () => avatarService.SaveAvatar(player.player_id, image).GetAwaiter().GetResult());
+
+            Assert.That(exception.Detail.Message, Is.EqualTo("ImageTooLarge"));
         }
 
         [Test]

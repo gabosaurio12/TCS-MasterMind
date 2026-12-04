@@ -25,9 +25,14 @@ namespace MasterMind_Server.Services.MatchHelpers
             callbacksByUser[username] = callback;
         }
 
-        public static void Unsubscribe(string username, IMatchCallbackService callback)
+        public static bool IsSubscribed(string username)
         {
-            ((ICollection<KeyValuePair<string, IMatchCallbackService>>)callbacksByUser)
+            return callbacksByUser.ContainsKey(username);
+        }
+
+        public static bool Unsubscribe(string username, IMatchCallbackService callback)
+        {
+            return ((ICollection<KeyValuePair<string, IMatchCallbackService>>)callbacksByUser)
                 .Remove(new KeyValuePair<string, IMatchCallbackService>(username, callback));
         }
 

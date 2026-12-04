@@ -1,4 +1,5 @@
 ﻿using log4net;
+using MasterMind_Client.Enums;
 using MasterMind_Client.PlayerService;
 using MasterMind_Client.ServerEndpoints;
 using System;
@@ -58,11 +59,11 @@ namespace MasterMind_Client
             IsGuest = true;
         }
 
-        public async Task RegisterOnlineAsync()
+        public async Task<bool> RegisterOnlineAsync()
         {
-            if (IsOnlineRegistered)
+            if (IsOnlineRegistered || IsGuest)
             {
-                return;
+                return true;
             }
 
             IsOnlineRegistered = true;
@@ -71,11 +72,25 @@ namespace MasterMind_Client
             {
                 await CreateOnlineStatusClient().SetOnlineStatusAsync(Id, true);
             }
+            catch (FaultException<ErrorMessage> ex) when (IsAlreadyLoggedIn(ex))
+            {
+                IsOnlineRegistered = false;
+                logger.Warn("The account is already logged in on another client.", ex);
+
+                return false;
+            }
             catch (Exception ex) when (IsServiceException(ex))
             {
                 IsOnlineRegistered = false;
                 logger.Error("Could not register the player as online.", ex);
             }
+
+            return true;
+        }
+
+        private static bool IsAlreadyLoggedIn(FaultException<ErrorMessage> ex)
+        {
+            return ex.Detail.Message == ServerMessages.PlayerAlreadyLoggedIn.ToString();
         }
 
         public void RegisterOffline()

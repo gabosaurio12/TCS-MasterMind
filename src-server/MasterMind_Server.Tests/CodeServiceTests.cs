@@ -4,6 +4,7 @@ using MasterMind_Server.Tests.TestSupport;
 using NUnit.Framework;
 using System;
 using System.ServiceModel;
+using System.Text.RegularExpressions;
 using PlayerEntity = MasterMind_Server.Data.Player;
 
 namespace MasterMind_Server.Tests
@@ -12,15 +13,28 @@ namespace MasterMind_Server.Tests
     [NonParallelizable]
     public class CodeServiceTests
     {
+        private const string TestVerificationCode = "00000";
+        private const string TestVerificationEnabledVariable = "ENABLE_TEST_VERIFICATION_CODE";
+        private const string TestVerificationUsernameVariable = "TEST_VERIFICATION_USERNAME";
+        private const string WrongCode = "99999";
+        private const string ShortCode = "1234";
+        private const string LongCode = "123456";
+        private const string EmptyEmail = "";
+        private static readonly Regex FiveDigitsPattern = new Regex("^[0-9]{5}$");
         private static readonly TimeSpan ExpiredAge = TimeSpan.FromMinutes(11);
+        private static readonly TimeSpan JustExpiredAge = TimeSpan.FromMinutes(10).Add(TimeSpan.FromSeconds(1));
         private static readonly TimeSpan ValidAge = TimeSpan.FromMinutes(9);
 
         private CodeService codeService;
         private PlayerEntity player;
+        private string originalTestVerificationEnabled;
+        private string originalTestVerificationUsername;
 
         [SetUp]
         public void SetUp()
         {
+            originalTestVerificationEnabled = Environment.GetEnvironmentVariable(TestVerificationEnabledVariable);
+            originalTestVerificationUsername = Environment.GetEnvironmentVariable(TestVerificationUsernameVariable);
             TestDatabase.CleanupTestData();
             codeService = new CodeService();
             player = TestDataFactory.CreatePlayer();
@@ -30,29 +44,32 @@ namespace MasterMind_Server.Tests
         public void TearDown()
         {
             TestDatabase.CleanupTestData();
+            Environment.SetEnvironmentVariable(TestVerificationEnabledVariable, originalTestVerificationEnabled);
+            Environment.SetEnvironmentVariable(TestVerificationUsernameVariable, originalTestVerificationUsername);
         }
 
         [Test]
-        public void TestSendVerificationCodeSmtpUnreachableThrowsSmtpServerError()
-        {
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => codeService.SendVerificationCode(player.player_id));
-
-            Assert.That(exception.Detail.Message, Is.EqualTo(ErrorMessages.SmtpServerError.ToString()));
-        }
-
-        [Test]
-        public void TestSendVerificationCodeInvalidEmailThrowsSendEmailError()
+        public void TestSendVerificationCodeInvalidEmailDoesNotThrow()
         {
             PlayerEntity invalidEmailPlayer = TestDatabase.CreatePlayer(
                 TestDataFactory.CreateUniqueUsername(),
                 "not-an-email",
                 TestDataFactory.DefaultPassword);
 
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => codeService.SendVerificationCode(invalidEmailPlayer.player_id));
+            Assert.DoesNotThrow(() => codeService.SendVerificationCode(invalidEmailPlayer.player_id));
+        }
 
-            Assert.That(exception.Detail.Message, Is.EqualTo(ErrorMessages.SendEmailError.ToString()));
+        [Test]
+        public void TestSendVerificationCodeEmptyEmailStoresCode()
+        {
+            PlayerEntity emptyEmailPlayer = TestDatabase.CreatePlayer(
+                TestDataFactory.CreateUniqueUsername(),
+                EmptyEmail,
+                TestDataFactory.DefaultPassword);
+
+            SendCode(emptyEmailPlayer.player_id);
+
+            Assert.That(TestDatabase.DoesVerificationCodeExist(emptyEmailPlayer.player_id), Is.True);
         }
 
         [Test]
@@ -64,6 +81,15 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
+        public void TestSendVerificationCodeStoresFiveDigitCode()
+        {
+            SendCode(player.player_id);
+            string code = TestDatabase.GetVerificationCode(player.player_id);
+
+            Assert.That(FiveDigitsPattern.IsMatch(code), Is.True);
+        }
+
+        [Test]
         public void TestSendVerificationCodeReplacesPreviousCode()
         {
             SendCode(player.player_id);
@@ -72,6 +98,27 @@ namespace MasterMind_Server.Tests
             int result = TestDatabase.CountVerificationCodes(player.player_id);
 
             Assert.That(result, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TestSendVerificationCodeKeepsOtherPlayersCode()
+        {
+            PlayerEntity otherPlayer = TestDataFactory.CreatePlayer();
+            SendCode(otherPlayer.player_id);
+            SendCode(player.player_id);
+
+            Assert.That(TestDatabase.DoesVerificationCodeExist(otherPlayer.player_id), Is.True);
+        }
+
+        [Test]
+        public void TestSendVerificationCodePurgesOtherExpiredCode()
+        {
+            PlayerEntity otherPlayer = TestDataFactory.CreatePlayer();
+            SendCode(otherPlayer.player_id);
+            TestDatabase.AgeVerificationCode(otherPlayer.player_id, ExpiredAge);
+            SendCode(player.player_id);
+
+            Assert.That(TestDatabase.DoesVerificationCodeExist(otherPlayer.player_id), Is.False);
         }
 
         [Test]
@@ -96,11 +143,131 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
+        public void TestAuthVerificationCodeNullUsernameReturnsFalse()
+        {
+            SendCode(player.player_id);
+            string code = TestDatabase.GetVerificationCode(player.player_id);
+
+            bool result = codeService.AuthVerificationCode(null, code);
+
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void TestAuthVerificationCodeNullCodeReturnsFalse()
+        {
+            SendCode(player.player_id);
+
+            bool result = codeService.AuthVerificationCode(player.username, null);
+
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void TestAuthVerificationCodeEmptyCodeReturnsFalse()
+        {
+            SendCode(player.player_id);
+
+            bool result = codeService.AuthVerificationCode(player.username, string.Empty);
+
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void TestAuthVerificationCodeShortCodeReturnsFalse()
+        {
+            SendCode(player.player_id);
+
+            bool result = codeService.AuthVerificationCode(player.username, ShortCode);
+
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void TestAuthVerificationCodeLongCodeReturnsFalse()
+        {
+            SendCode(player.player_id);
+
+            bool result = codeService.AuthVerificationCode(player.username, LongCode);
+
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void TestAuthVerificationCodeWrongCodeKeepsGeneratedCode()
+        {
+            SendCode(player.player_id);
+
+            codeService.AuthVerificationCode(player.username, WrongCode);
+
+            Assert.That(TestDatabase.DoesVerificationCodeExist(player.player_id), Is.True);
+        }
+
+        [Test]
+        public void TestAuthVerificationCodeWrongCodeKeepsGeneratedCodeUsable()
+        {
+            SendCode(player.player_id);
+            string code = TestDatabase.GetVerificationCode(player.player_id);
+            codeService.AuthVerificationCode(player.username, WrongCode);
+
+            bool result = codeService.AuthVerificationCode(player.username, code);
+
+            Assert.That(result, Is.True);
+        }
+
+#if DEBUG
+        [Test]
+        public void TestAuthVerificationCodeWithTestCodeReturnsTrue()
+        {
+            SendCode(player.player_id);
+            ConfigureTestVerification(player.username);
+
+            bool authenticated = codeService.AuthVerificationCode(player.username, TestVerificationCode);
+
+            Assert.That(authenticated, Is.True);
+        }
+
+        [Test]
+        public void TestAuthVerificationCodeWithTestCodeKeepsGeneratedCode()
+        {
+            SendCode(player.player_id);
+            ConfigureTestVerification(player.username);
+
+            codeService.AuthVerificationCode(player.username, TestVerificationCode);
+
+            Assert.That(TestDatabase.DoesVerificationCodeExist(player.player_id), Is.True);
+        }
+#endif
+
+        [Test]
+        public void TestAuthVerificationCodeWithTestCodeRejectsOtherUsername()
+        {
+            ConfigureTestVerification(TestDataFactory.CreateUniqueUsername());
+            SendCode(player.player_id);
+
+            bool authenticated = codeService.AuthVerificationCode(player.username, TestVerificationCode);
+
+            Assert.That(authenticated, Is.False);
+        }
+
+        [Test]
+        public void TestAuthVerificationCodeWithTestCodeRejectsWhenDisabled()
+        {
+            Environment.SetEnvironmentVariable(TestVerificationEnabledVariable, bool.FalseString);
+            Environment.SetEnvironmentVariable(TestVerificationUsernameVariable, player.username);
+            SendCode(player.player_id);
+
+            bool authenticated = codeService.AuthVerificationCode(player.username, TestVerificationCode);
+
+            Assert.That(authenticated, Is.False);
+        }
+
+        [Test]
         public void TestAuthVerificationCodeWithWrongCodeReturnsFalse()
         {
             SendCode(player.player_id);
 
-            bool result = codeService.AuthVerificationCode(player.username, "99999");
+            bool result = codeService.AuthVerificationCode(player.username, WrongCode);
 
             Assert.That(result, Is.False);
         }
@@ -166,6 +333,17 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
+        public void TestAuthVerificationCodeJustAfterLimitThrowsFault()
+        {
+            SendCode(player.player_id);
+            string code = TestDatabase.GetVerificationCode(player.player_id);
+            TestDatabase.AgeVerificationCode(player.player_id, JustExpiredAge);
+
+            Assert.Throws<FaultException<ErrorMessage>>(
+                () => codeService.AuthVerificationCode(player.username, code));
+        }
+
+        [Test]
         public void TestAuthVerificationCodeBeforeLimitReturnsTrue()
         {
             SendCode(player.player_id);
@@ -200,6 +378,12 @@ namespace MasterMind_Server.Tests
             {
                 // The test SMTP server is unreachable; the code is stored before the email is attempted.
             }
+        }
+
+        private static void ConfigureTestVerification(string username)
+        {
+            Environment.SetEnvironmentVariable(TestVerificationEnabledVariable, bool.TrueString);
+            Environment.SetEnvironmentVariable(TestVerificationUsernameVariable, username);
         }
     }
 }

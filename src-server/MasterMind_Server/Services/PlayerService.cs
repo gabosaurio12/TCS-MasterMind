@@ -8,7 +8,11 @@ using MasterMind_Server.Services.GuestHelpers;
 using MasterMind_Server.Repositories.Dtos;
 using MasterMind_Server.Repositories.Enums;
 using System.Data.Entity.Core;
+using System.Data.Entity.Infrastructure;
+using System.Data.SqlClient;
 using System.ServiceModel;
+using MasterMind_Server.Services.ClassHelpers;
+using MasterMind_Server.Services.PlayerHelpers;
 
 namespace MasterMind_Server.Services
 {
@@ -47,49 +51,41 @@ namespace MasterMind_Server.Services
         private string SendRegistrationCode(string username)
         {
             var playerRegistered = GetPlayerByUsername(username);
-
-            try
-            {
-                new CodeService().SendVerificationCode(playerRegistered.PlayerId);
-            }
-            catch (FaultException<ErrorMessage> ex) when (IsEmailFault(ex.Detail.Message))
-            {
-                logger.Warn("The account was created but the verification code could not be emailed.", ex);
-                return RepositoriesMessages.SuccessEmailFailed.ToString();
-            }
+            new CodeService().SendVerificationCode(playerRegistered.PlayerId);
 
             return RepositoriesMessages.Success.ToString();
         }
 
-        private static bool IsEmailFault(string message)
-        {
-            return message == ErrorMessages.SendEmailError.ToString()
-                || message == ErrorMessages.SmtpServerError.ToString();
-        }
-
         public bool LoginPlayer(string username, string password)
         {
-            var playerService = new PlayerService();
-            var player = playerService.GetPlayerByUsername(username);
-            if (player.PlayerId != 0 && !playerRepository.IsGuest(username))
+            var player = GetPlayerByUsername(username);
+
+            if (player.PlayerId == 0 || playerRepository.IsGuest(username) || !IsPasswordValid(player, password))
             {
-                try
-                {
-                    if (BCrypt.Net.BCrypt.Verify(password, player.Password))
-                    {
-                        var authService = new CodeService();
-                        authService.SendVerificationCode(player.PlayerId);
-                        return true;
-                    }
-                }
-                catch (SaltParseException ex)
-                {
-                    logger.Error(ex);
-                    throw new FaultException(ErrorMessages.HashError.ToString());
-                }
+                return false;
             }
 
-            return false;
+            if (player.IsOnline)
+            {
+                throw BuildFault(ErrorMessages.PlayerAlreadyLoggedIn);
+            }
+
+            new CodeService().SendVerificationCode(player.PlayerId);
+
+            return true;
+        }
+
+        private static bool IsPasswordValid(Player player, string password)
+        {
+            try
+            {
+                return BCrypt.Net.BCrypt.Verify(password, player.Password);
+            }
+            catch (SaltParseException ex)
+            {
+                logger.Error(ex);
+                throw BuildFault(ErrorMessages.HashError);
+            }
         }
 
         public Player GetPlayerByUsername(string username)
@@ -269,6 +265,13 @@ namespace MasterMind_Server.Services
                     throw BuildFault(ErrorMessages.PlayerNotFound);
                 }
 
+                if (result == RepositoriesMessages.PlayerAlreadyLoggedIn.ToString())
+                {
+                    throw BuildFault(ErrorMessages.PlayerAlreadyLoggedIn);
+                }
+
+                UpdateRoomPresence(playerId, isOnline);
+
                 return result;
             }
             catch (EntityException ex)
@@ -278,11 +281,24 @@ namespace MasterMind_Server.Services
             }
         }
 
+        private void UpdateRoomPresence(int playerId, bool isOnline)
+        {
+            var username = playerRepository.GetPlayerById(playerId).username;
+            if (isOnline)
+            {
+                LobbyService.LostConnections.Cancel(username);
+            }
+            else
+            {
+                new PlayerExitHandler().LeaveRoom(username);
+            }
+        }
+
         public string CreateGuest(string username)
         {
             try
             {
-                new GuestRemover().PurgeOffline();
+                new GuestDeleter().PurgeOffline();
 
                 return playerRepository.CreateGuest(username?.Trim());
             }
@@ -297,7 +313,7 @@ namespace MasterMind_Server.Services
         {
             try
             {
-                var result = new GuestRemover().Remove(playerId);
+                var result = new GuestDeleter().Remove(playerId);
                 if (result == RepositoriesMessages.PlayerNotFound.ToString())
                 {
                     throw BuildFault(ErrorMessages.PlayerNotFound);
@@ -308,6 +324,46 @@ namespace MasterMind_Server.Services
                 logger.Error(ex);
                 throw BuildFault(DbFaultClassifier.Classify(ex));
             }
+        }
+
+        public string DeletePlayer(int playerId)
+        {
+            try
+            {
+                string result = playerRepository.DeletePlayer(playerId, out string avatarPath);
+                ThrowIfPlayerDeleteRejected(result);
+                AvatarStorage.Delete(avatarPath);
+
+                return result;
+            }
+            catch (EntityException ex)
+            {
+                logger.Error(ex);
+                throw BuildFault(DbFaultClassifier.Classify(ex));
+            }
+            catch (DbUpdateException ex)
+            {
+                logger.Error(ex);
+                throw BuildFault(DbFaultClassifier.Classify(ex));
+            }
+            catch (SqlException ex)
+            {
+                logger.Error(ex);
+                throw BuildFault(DbFaultClassifier.Classify(ex));
+            }
+        }
+
+        private static void ThrowIfPlayerDeleteRejected(string result)
+        {
+            if (result == RepositoriesMessages.Success.ToString())
+            {
+                return;
+            }
+
+            ErrorMessages reason = result == RepositoriesMessages.PlayerInRoom.ToString()
+                ? ErrorMessages.PlayerInRoom
+                : ErrorMessages.PlayerNotFound;
+            throw BuildFault(reason);
         }
 
         private static void ThrowIfReportRejected(string result)
@@ -343,7 +399,7 @@ namespace MasterMind_Server.Services
         {
             var clientMessage = new ErrorMessage { Message = reason.ToString() };
 
-            return new FaultException<ErrorMessage>(clientMessage);
+            return new FaultException<ErrorMessage>(clientMessage, new FaultReason(clientMessage.Message));
         }
     }
 }

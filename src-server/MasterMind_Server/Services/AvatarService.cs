@@ -6,6 +6,7 @@ using MasterMind_Server.Services.ErrorHelpers;
 using MasterMind_Server.Repositories.Enums;
 using MasterMind_Server.Repositories.Interfaces;
 using MasterMind_Server.Services.ClassHelpers;
+using System;
 using System.Data.Entity.Core;
 using System.ServiceModel;
 using System.Threading;
@@ -22,18 +23,15 @@ namespace MasterMind_Server.Services
         private readonly static SemaphoreSlim uploadSemaphore = new SemaphoreSlim(1, 1);
 
         private readonly IPlayerRepository playerRepository;
-        private readonly AvatarImageProcessor imageProcessor;
-        private readonly AvatarStorage avatarStorage;
 
-        public AvatarService() : this(new PlayerRepository(), new AvatarImageProcessor(), new AvatarStorage())
+        public AvatarService() : this(new PlayerRepository())
         {
         }
 
-        public AvatarService(IPlayerRepository playerRepository, AvatarImageProcessor imageProcessor, AvatarStorage avatarStorage)
+        public AvatarService(
+            IPlayerRepository playerRepository)
         {
             this.playerRepository = playerRepository;
-            this.imageProcessor = imageProcessor;
-            this.avatarStorage = avatarStorage;
         }
 
         public async Task<AvatarImage> GetAvatar(int playerId)
@@ -44,10 +42,15 @@ namespace MasterMind_Server.Services
 
                 return await Task.Run(() => BuildAvatarImage(player.avatar_path));
             }
-            catch (AvatarOperationException ex)
+            catch (ArgumentException ex) when (TryGetAvatarError(ex.Message, out ErrorMessages reason))
             {
                 logger.Warn(ex);
-                throw BuildFault(ex.Reason);
+                throw BuildFault(reason);
+            }
+            catch (InvalidOperationException ex) when (TryGetAvatarError(ex.Message, out ErrorMessages reason))
+            {
+                logger.Warn(ex);
+                throw BuildFault(reason);
             }
             catch (EntityException ex)
             {
@@ -68,7 +71,7 @@ namespace MasterMind_Server.Services
 
                 try
                 {
-                    byte[] compressed = await Task.Run(() => imageProcessor.Compress(imageContent));
+                    byte[] compressed = await Task.Run(() => AvatarImageProcessor.Compress(imageContent));
 
                     return StoreAvatar(player, compressed);
                 }
@@ -77,10 +80,15 @@ namespace MasterMind_Server.Services
                     uploadSemaphore.Release();
                 }
             }
-            catch (AvatarOperationException ex)
+            catch (ArgumentException ex) when (TryGetAvatarError(ex.Message, out ErrorMessages reason))
             {
                 logger.Warn(ex);
-                throw BuildFault(ex.Reason);
+                throw BuildFault(reason);
+            }
+            catch (InvalidOperationException ex) when (TryGetAvatarError(ex.Message, out ErrorMessages reason))
+            {
+                logger.Warn(ex);
+                throw BuildFault(reason);
             }
             catch (EntityException ex)
             {
@@ -95,22 +103,22 @@ namespace MasterMind_Server.Services
 
             if (player == null)
             {
-                throw new AvatarOperationException(ErrorMessages.PlayerNotFound);
+                throw new InvalidOperationException(ErrorMessages.PlayerNotFound.ToString());
             }
 
             return player;
         }
 
-        private void ValidateInput(byte[] imageContent)
+        private static void ValidateInput(byte[] imageContent)
         {
             if (imageContent == null || imageContent.Length == 0)
             {
-                throw new AvatarOperationException(ErrorMessages.InvalidImage);
+                throw new ArgumentException(ErrorMessages.InvalidImage.ToString());
             }
 
             if (imageContent.Length > MaximumInputBytes)
             {
-                throw new AvatarOperationException(ErrorMessages.ImageTooLarge);
+                throw new ArgumentException(ErrorMessages.ImageTooLarge.ToString());
             }
         }
 
@@ -121,9 +129,9 @@ namespace MasterMind_Server.Services
                 return new AvatarImage { FileName = string.Empty, Content = new byte[0] };
             }
 
-            byte[] content = avatarStorage.Read(fileName);
+            byte[] content = AvatarStorage.Read(fileName);
 
-            if (content == null)
+            if (content == null || content.Length == 0)
             {
                 return new AvatarImage { FileName = fileName, Content = new byte[0] };
             }
@@ -134,19 +142,19 @@ namespace MasterMind_Server.Services
         private string StoreAvatar(PlayerEntity player, byte[] content)
         {
             string previousFileName = player.avatar_path;
-            string fileName = avatarStorage.BuildFileName(player.player_id, player.username);
+            string fileName = AvatarStorage.BuildFileName(player.player_id, player.username);
 
-            avatarStorage.Save(content, fileName);
+            AvatarStorage.Save(content, fileName);
 
             string result = playerRepository.UpdateAvatarPath(player.player_id, fileName);
 
             if (!result.Equals(RepositoriesMessages.Success.ToString()))
             {
-                avatarStorage.Delete(fileName);
-                throw new AvatarOperationException(ErrorMessages.DataBaseError);
+                AvatarStorage.Delete(fileName);
+                throw new InvalidOperationException(ErrorMessages.DataBaseError.ToString());
             }
 
-            avatarStorage.Delete(previousFileName);
+            AvatarStorage.Delete(previousFileName);
 
             return fileName;
         }
@@ -156,6 +164,11 @@ namespace MasterMind_Server.Services
             var clientMessage = new ErrorMessage { Message = reason.ToString() };
 
             return new FaultException<ErrorMessage>(clientMessage);
+        }
+
+        private static bool TryGetAvatarError(string message, out ErrorMessages reason)
+        {
+            return Enum.TryParse(message, out reason) && Enum.IsDefined(typeof(ErrorMessages), reason);
         }
     }
 }

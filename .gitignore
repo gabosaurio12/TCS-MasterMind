@@ -4,6 +4,8 @@
 .DS_store
 Thumbs.db
 Desktop.ini
+MasterMind_Client.zip
+MasterMind_Server.zip
 
 # AI Agents
 
@@ -63,3 +65,4 @@ secrets.json
 # Project files
 
 **/Images/Avatars/
+TestResults/

@@ -59,6 +59,7 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
+
             <Button x:Name="BackBtn" Content="{x:Static p:Resources.UI_Back}"
                     Style="{StaticResource MediumMetalButtonRed}"
                     Width="320" Height="120" Margin="0,0,32,0"
@@ -79,9 +80,15 @@
 
             <Button x:Name="CreateBtn" Content="{x:Static p:Resources.UI_Create}"
                     Style="{StaticResource MediumMetalButtonGreen}"
-                    Width="320" Height="120"
+                    Width="320" Height="120" Margin="0,0,32,0"
                     FontFamily="{StaticResource Elite}" FontSize="48"
                     Command="{Binding CreateCommand}" />
+            
+            <Button x:Name="RefreshBtn" Style="{StaticResource RefreshIconButton}"
+                    ToolTip="{x:Static p:Resources.RoomsPage_Refresh}"
+                    Width="120" Height="120" Margin="0,0,0,0"
+                    Command="{Binding RefreshCommand}" />
+
         </StackPanel>
     </Grid>
 </Page>

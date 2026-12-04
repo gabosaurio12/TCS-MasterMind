@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
+using System.Linq;
 
 namespace MasterMind_Server.Services.ErrorHelpers
 {
@@ -15,6 +16,9 @@ namespace MasterMind_Server.Services.ErrorHelpers
         private const int ServerShuttingDownErrorNumber = 6005;
         private const int ConnectionBrokenErrorNumber = 10054;
 
+        private const int PrimaryKeyViolationErrorNumber = 2627;
+        private const int UniqueIndexViolationErrorNumber = 2601;
+
         private static readonly HashSet<int> connectionErrorNumbers = new HashSet<int>
         {
             TimeoutErrorNumber,
@@ -26,34 +30,48 @@ namespace MasterMind_Server.Services.ErrorHelpers
             ConnectionBrokenErrorNumber
         };
 
+        private static readonly HashSet<int> uniqueViolationErrorNumbers = new HashSet<int>
+        {
+            PrimaryKeyViolationErrorNumber,
+            UniqueIndexViolationErrorNumber
+        };
+
         public static ErrorMessages Classify(Exception exception)
+        {
+            return SqlExceptionsIn(exception).Any(IsConnectionError)
+                ? ErrorMessages.DbServerError
+                : ErrorMessages.DataBaseError;
+        }
+
+        public static bool IsUniqueViolation(Exception exception)
+        {
+            return SqlExceptionsIn(exception)
+                .Any(sqlException => HasErrorNumber(sqlException, uniqueViolationErrorNumbers));
+        }
+
+        private static IEnumerable<SqlException> SqlExceptionsIn(Exception exception)
         {
             var current = exception;
 
             while (current != null)
             {
-                if (current is SqlException sqlException && IsConnectionError(sqlException))
+                if (current is SqlException sqlException)
                 {
-                    return ErrorMessages.DbServerError;
+                    yield return sqlException;
                 }
 
                 current = current.InnerException;
             }
-
-            return ErrorMessages.DataBaseError;
         }
 
         private static bool IsConnectionError(SqlException sqlException)
         {
-            foreach (SqlError error in sqlException.Errors)
-            {
-                if (connectionErrorNumbers.Contains(error.Number))
-                {
-                    return true;
-                }
-            }
+            return HasErrorNumber(sqlException, connectionErrorNumbers);
+        }
 
-            return false;
+        private static bool HasErrorNumber(SqlException sqlException, ISet<int> errorNumbers)
+        {
+            return sqlException.Errors.Cast<SqlError>().Any(error => errorNumbers.Contains(error.Number));
         }
     }
 }

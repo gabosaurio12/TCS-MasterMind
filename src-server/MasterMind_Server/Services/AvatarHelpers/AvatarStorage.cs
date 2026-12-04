@@ -4,7 +4,7 @@ using System.IO;
 
 namespace MasterMind_Server.Services.ClassHelpers
 {
-    internal class AvatarStorage
+    internal static class AvatarStorage
     {
         private const string AvatarDirectoryName = "Avatars";
         private const string AvatarFileNameFormat = "avatar_{0}_{1}_{2}.jpg";
@@ -12,7 +12,7 @@ namespace MasterMind_Server.Services.ClassHelpers
 
         private readonly static ILog logger = LogManager.GetLogger(typeof(AvatarStorage));
 
-        public string GetAvatarDirectory()
+        public static string GetAvatarDirectory()
         {
             string directory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, AvatarDirectoryName);
 
@@ -24,7 +24,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             return directory;
         }
 
-        public string BuildFileName(int playerId, string username)
+        public static string BuildFileName(int playerId, string username)
         {
             string safeUsername = SanitizeUsername(username);
             string timestamp = DateTime.Now.ToString(TimestampFormat);
@@ -32,29 +32,29 @@ namespace MasterMind_Server.Services.ClassHelpers
             return string.Format(AvatarFileNameFormat, playerId, safeUsername, timestamp);
         }
 
-        public void Save(byte[] content, string fileName)
+        public static void Save(byte[] content, string fileName)
         {
             string path = Path.Combine(GetAvatarDirectory(), fileName);
 
             File.WriteAllBytes(path, content);
 
-            logger.Info("Avatar stored: " + fileName);
+            logger.InfoFormat("Avatar stored: {0}", fileName);
         }
 
-        public byte[] Read(string fileName)
+        public static byte[] Read(string fileName)
         {
             string path = Path.Combine(GetAvatarDirectory(), fileName);
 
             if (!File.Exists(path))
             {
-                logger.Warn("The avatar file was not found: " + fileName);
-                return null;
+                logger.WarnFormat("The avatar file was not found: {0}", fileName);
+                return new byte[0];
             }
 
             return File.ReadAllBytes(path);
         }
 
-        public void Delete(string fileName)
+        public static void Delete(string fileName)
         {
             if (string.IsNullOrEmpty(fileName))
             {
@@ -71,19 +71,19 @@ namespace MasterMind_Server.Services.ClassHelpers
             try
             {
                 File.Delete(path);
-                logger.Info("Previous avatar deleted: " + fileName);
+                logger.InfoFormat("Previous avatar deleted: {0}", fileName);
             }
             catch (IOException ex)
             {
-                logger.Warn("The previous avatar could not be deleted: " + fileName, ex);
+                logger.WarnFormat("The previous avatar could not be deleted: {0}", fileName, ex);
             }
             catch (UnauthorizedAccessException ex)
             {
-                logger.Warn("The previous avatar could not be deleted: " + fileName, ex);
+                logger.WarnFormat("The previous avatar could not be deleted: {0}", fileName, ex);
             }
         }
 
-        private string SanitizeUsername(string username)
+        private static string SanitizeUsername(string username)
         {
             if (string.IsNullOrEmpty(username))
             {

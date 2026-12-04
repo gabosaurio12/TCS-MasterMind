@@ -2,19 +2,13 @@ using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Tools;
 using FlaUI.UIA3;
-using Microsoft.Data.SqlClient;
-using NUnit.Framework;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+using static MasterMind_Client.UITests.UiTestHelpers;
 
 namespace MasterMind_Client.UITests
 {
     [TestFixture]
     public class UpdateProfilePageTests
     {
-        private const string ExePath = @"D:\mazin\Documents\Codigos\TCS-MasterMind\src\MasterMind_Client\bin\Debug\MasterMind_Client.exe";
         private const string TestUsername = "TestUser";
         private const string TestPassword = "TestUser123";
         private const int VerificationCodeLength = 5;
@@ -26,13 +20,8 @@ namespace MasterMind_Client.UITests
         [OneTimeSetUp]
         public void LaunchApp()
         {
-            app = Application.Launch(ExePath);
-            automation = new UIA3Automation();
-
-            var mainWindow = app.GetMainWindow(automation);
-            Assert.That(mainWindow, Is.Not.Null, "Can't get the main window of the project.");
-
-            window = mainWindow;
+            CreateTestUserAccount();
+            app = ClientTestLauncher.Launch(out automation, out window);
 
             Login();
             NavigateToUpdateProfile();
@@ -54,6 +43,7 @@ namespace MasterMind_Client.UITests
         {
             app.Close();
             automation.Dispose();
+            DeleteTestUserAccount();
         }
 
         private void Login()
@@ -69,8 +59,7 @@ namespace MasterMind_Client.UITests
             var verificationModal = FindVerificationModal();
             Assert.That(verificationModal, Is.Not.Null, "The VerificationCodeModal didn't appear.");
 
-            string code = GetVerificationCodeFromDb(TestUsername);
-            Assert.That(code, Is.Not.Null, $"No verification code found in DB for user {TestUsername}.");
+            string code = ClientTestLauncher.TestVerificationCode;
 
             for (int i = 0; i < VerificationCodeLength; i++)
             {
@@ -106,38 +95,6 @@ namespace MasterMind_Client.UITests
                 window.FindFirstDescendant(cf => cf.ByAutomationId("UpdateBtn")).AsButton(),
                 timeout: TimeSpan.FromSeconds(5)).Result!;
             updateBtn.Invoke();
-        }
-
-        private string GetVerificationCodeFromDb(string username)
-        {
-            var connectionString = GetDbConnectionString();
-            using (var connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-                var command = new SqlCommand(
-                    "SELECT TOP 1 vc.verification_code FROM VerificationCode vc " +
-                    "INNER JOIN Player p ON p.player_id = vc.player_id " +
-                    "WHERE p.username = @username " +
-                    "ORDER BY vc.verification_code_id DESC", connection);
-                command.Parameters.AddWithValue("@username", username);
-                return command.ExecuteScalar() as string;
-            }
-        }
-
-        private string GetDbConnectionString()
-        {
-            var envPath = Path.Combine(Path.GetDirectoryName(ExePath), ".env");
-            var env = new Dictionary<string, string>();
-            foreach (var line in File.ReadAllLines(envPath))
-            {
-                var parts = line.Split('=', 2);
-                if (parts.Length == 2)
-                {
-                    env[parts[0].Trim()] = parts[1].Trim();
-                }
-            }
-
-            return $@"Data Source=(localdb)\MSSQLLocalDB;InitialCatalog={env["DB_NAME"]};User ID={env["DB_USER"]};Password={env["DB_PASSWORD"]};TrustServerCertificate=True;Encrypt=False;";
         }
 
         private void SetUsername(string username)

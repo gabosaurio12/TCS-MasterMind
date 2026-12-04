@@ -55,7 +55,7 @@
 
                 <TextBox x:Name="UsernameTxt" Style="{StaticResource LongMetalTextBox}"
                          FontFamily="{StaticResource Elite}"
-                         Width="600" Height="80" FontSize="40" Margin="0,10,0,30"
+                         Width="600" Height="80" FontSize="40" Margin="0,10,0,30" MaxLength="255"
                          Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                 <Label x:Name="PasswordLbl" Content="{x:Static p:Resources.Player_Password}"
@@ -63,6 +63,7 @@
 
                 <PasswordBox x:Name="PasswordTxt" Style="{StaticResource LongMetalPasswordBox}"
                              FontFamily="{StaticResource Elite}"
+                             MaxLength="255"
                              Width="600" Height="80" FontSize="40" Margin="0,10,0,0"
                              PasswordChanged="PasswordTxt_PasswordChanged" />
 

@@ -6,13 +6,16 @@ using MasterMind_Server.Services.EmailHelpers;
 using MasterMind_Server.Services.ErrorHelpers;
 using System;
 using System.Data.Entity.Core;
+using System.Net.Mail;
 using System.ServiceModel;
+using System.Threading.Tasks;
 
 namespace MasterMind_Server.Services
 {
     internal class CodeService : ICodeService
     {
         private readonly static ILog logger = LogManager.GetLogger(typeof(CodeService));
+        private const string CodeCouldNotBeEmailedMessage = "The verification code could not be emailed.";
 
         public bool AuthVerificationCode(string username, string code)
         {
@@ -43,13 +46,42 @@ namespace MasterMind_Server.Services
 
                 if (!String.IsNullOrWhiteSpace(email))
                 {
-                    EmailSender.Send(email, VerificationEmailBuilder.Build(code, email));
+                    SendCodeEmailInBackground(email, code);
                 }
             }
             catch (EntityException ex)
             {
                 logger.Error(ex);
                 throw BuildFault(DbFaultClassifier.Classify(ex));
+            }
+        }
+
+        private static void SendCodeEmailInBackground(string email, string code)
+        {
+            Task.Run(() => SendCodeEmail(email, code));
+        }
+
+        private static void SendCodeEmail(string email, string code)
+        {
+            try
+            {
+                EmailSender.Send(email, VerificationEmailBuilder.Build(code, email));
+            }
+            catch (FaultException<ErrorMessage> ex)
+            {
+                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
+            }
+            catch (SmtpException ex)
+            {
+                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
+            }
+            catch (FormatException ex)
+            {
+                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
+            }
+            catch (InvalidOperationException ex)
+            {
+                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
             }
         }
 

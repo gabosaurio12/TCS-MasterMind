@@ -14,22 +14,32 @@ namespace MasterMind_Server.Repositories
         private const int CodeLength = 5;
         private const int CodeLifetimeMinutes = 10;
         private const string Digits = "0123456789";
+        private const string TestVerificationCode = "00000";
+        private const string TestVerificationEnabledVariable = "ENABLE_TEST_VERIFICATION_CODE";
+        private const string TestVerificationUsernameVariable = "TEST_VERIFICATION_USERNAME";
 
         private static string GenerateVerificationCode()
         {
-            var bytes = new byte[CodeLength];
-            using (var rng = RandomNumberGenerator.Create())
+            string code;
+            do
             {
-                rng.GetBytes(bytes);
-            }
+                var bytes = new byte[CodeLength];
+                using (var rng = RandomNumberGenerator.Create())
+                {
+                    rng.GetBytes(bytes);
+                }
 
-            var charCode = new char[CodeLength];
-            for (int i = 0; i < CodeLength; i++)
-            {
-                charCode[i] = Digits[bytes[i] % Digits.Length];
-            }
+                var charCode = new char[CodeLength];
+                for (int i = 0; i < CodeLength; i++)
+                {
+                    charCode[i] = Digits[bytes[i] % Digits.Length];
+                }
 
-            return new string(charCode);
+                code = new string(charCode);
+            }
+            while (string.Equals(code, TestVerificationCode, StringComparison.Ordinal));
+
+            return code;
         }
 
         private static DateTime GetExpirationThreshold()
@@ -66,11 +76,21 @@ namespace MasterMind_Server.Repositories
 
         public static bool AuthVerificationCode(string username, string code)
         {
+#if DEBUG
+            bool isTestVerificationCode = IsTestVerificationCode(username, code);
+#endif
             var player = new PlayerRepository().GetPlayerByUsername(username);
             if (player == null)
             {
                 return false;
             }
+
+#if DEBUG
+            if (isTestVerificationCode)
+            {
+                return true;
+            }
+#endif
 
             bool expired;
             bool matched = TryConsumeCode(player.player_id, code, out expired);
@@ -83,6 +103,21 @@ namespace MasterMind_Server.Repositories
 
             return matched;
         }
+
+#if DEBUG
+        private static bool IsTestVerificationCode(string username, string code)
+        {
+            return string.Equals(
+                    Environment.GetEnvironmentVariable(TestVerificationEnabledVariable),
+                    bool.TrueString,
+                    StringComparison.OrdinalIgnoreCase)
+                && string.Equals(
+                    Environment.GetEnvironmentVariable(TestVerificationUsernameVariable),
+                    username,
+                    StringComparison.OrdinalIgnoreCase)
+                && string.Equals(code, TestVerificationCode, StringComparison.Ordinal);
+        }
+#endif
 
         private static bool TryConsumeCode(int playerId, string code, out bool expired)
         {

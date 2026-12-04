@@ -18,7 +18,7 @@ using System.Windows.Threading;
 
 namespace MasterMind_Client.ViewModels.Pages.RoomsPages
 {
-    public class RoomPageViewModel : ViewModelBase, ILobbyServiceCallback, IDisposable
+    public class RoomPageViewModel : ViewModelBase, ILobbyServiceCallback
     {
         private const string MessageSentResult = "MessageSent";
         private const string InappropriateVocabularyResult = "InappropriateVocabulary";
@@ -113,6 +113,7 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
         private bool isReady;
         private int currentRoomId;
         private string gamemode;
+        private bool isLeaving;
 
         private readonly INavigationService navigationService;
         private readonly IDialogService dialogService;
@@ -122,7 +123,7 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
         private bool isCountdownActive;
         private int countdownTime;
         private string countdownText = string.Empty;
-        private DispatcherTimer countdownTimer;
+        private readonly DispatcherTimer countdownTimer;
 
         private readonly RoomServiceClient roomService = ServiceClientFactory.CreateRoomClient();
         private readonly MatchServiceClient matchService =
@@ -136,10 +137,11 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
 
             InstanceContext instanceContext = new InstanceContext(this);
             lobbyService = ServiceClientFactory.CreateLobbyClient(instanceContext);
+            lobbyService.InnerChannel.Faulted += LobbyChannel_Faulted;
 
             ReadyCommand = new RelayCommand(_ => { SetReady(); MaybeStartCountdown(); });
             UnreadyCommand = new RelayCommand(_ => { SetUnready(); StopCountdown(); });
-            EscapeCommand = new RelayCommand(_ => ExecuteEscapeCommand());
+            EscapeCommand = new RelayCommand(async _ => await ExecuteEscapeCommand());
             InviteCommand = new RelayCommand(
                 _ => dialogService.ShowFriends(currentRoomId), _ => !CurrentPlayer.Instance.IsGuest);
             SendCommand = new RelayCommand(_ => SendMessage(), _ => HasMessageText() && !IsCountdownActive);
@@ -183,9 +185,9 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
                 logger.WarnFormat("The server rejected the chat message: {0}", faultException.Detail.Message);
                 dialogService.ShowServerError(faultException.Detail.Message);
             }
-            catch (CommunicationException communicationException)
+            catch (Exception exception) when (IsConnectionFailure(exception))
             {
-                logger.Error("Communication failure while sending a chat message", communicationException);
+                logger.Error("Communication failure while sending a chat message", exception);
                 dialogService.ShowError(Properties.Resources.ErrorNotification_MessageNotSent);
             }
         }
@@ -256,11 +258,10 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
                 dialogService.ShowServerError(faultException.Message);
                 NavigateTo(RoomsPageRoute);
             }
-            catch (CommunicationException communicationException)
+            catch (Exception exception) when (IsConnectionFailure(exception))
             {
-                logger.Error("Communication failure during room lookup", communicationException);
-                dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
-                NavigateTo(RoomsPageRoute);
+                logger.Error("Communication failure during room lookup", exception);
+                HandleServerDisconnected();
             }
         }
 
@@ -275,7 +276,7 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
                 IsPlayerOne = username.Equals(PlayerOne.Username)
             };
 
-            lobbyService.ChangePlayerStatusAsync(playerStatus);
+            lobbyService.ChangePlayerStatus(playerStatus);
         }
 
         private void SetPlayers(Room room)
@@ -289,6 +290,16 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
             {
                 PlayerTwo = CreateCurrentPlayerSlot();
                 PlayerOne = CreateOpponentSlot(room.PlayerOneUsername);
+            }
+
+            if (PlayerOne.IsReady)
+            {
+                PlayerOne.SetReady();
+            }
+
+            if (PlayerTwo.IsReady)
+            {
+                PlayerTwo.SetReady();
             }
         }
 
@@ -344,9 +355,9 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
                 logger.Error("Server fault during player lookup", faultException);
                 dialogService.ShowServerError(faultException.Message);
             }
-            catch (CommunicationException communicationException)
+            catch (Exception exception) when (IsConnectionFailure(exception))
             {
-                logger.Error("Communication failure during player lookup", communicationException);
+                logger.Error("Communication failure during player lookup", exception);
             }
 
             return CreateEmptySlot();
@@ -378,6 +389,11 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
 
         private void SendStatusToServer(string status)
         {
+            if (isLeaving)
+            {
+                return;
+            }
+
             int roomId = currentRoomId;
             var playerStatus = new PlayerStatus
             {
@@ -386,7 +402,20 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
                 Status = status,
                 IsPlayerOne = CurrentPlayer.Instance.Username.Equals(PlayerOne?.Username)
             };
-            lobbyService.ChangePlayerStatusAsync(playerStatus);
+
+            try
+            {
+                lobbyService.ChangePlayerStatus(playerStatus);
+            }
+            catch (Exception exception) when (IsConnectionFailure(exception))
+            {
+                logger.Error("Communication failure while sending the player status", exception);
+                HandleServerDisconnected();
+            }
+            catch (FaultException<LobbyService.ErrorMessage> faultException)
+            {
+                logger.WarnFormat("The server rejected the player status: {0}", faultException.Detail.Message);
+            }
         }
 
         private async Task SendEscapeToServerAsync()
@@ -411,9 +440,9 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
             {
                 logger.Error("Server fault while escaping the room", faultException);
             }
-            catch (CommunicationException communicationException)
+            catch (Exception exception) when (IsConnectionFailure(exception))
             {
-                logger.Error("Communication failure while escaping the room", communicationException);
+                logger.Error("Communication failure while escaping the room", exception);
             }
         }
 
@@ -464,33 +493,75 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
-                var freshRoomService = ServiceClientFactory.CreateRoomClient();
-                var room = freshRoomService.GetRoomById(status.RoomId);
-
+                Room room = isLeaving ? null : TryGetRoom(status.RoomId);
                 if (room != null)
                 {
-                    if (status.Status.Equals("Ready"))
-                    {
-                        SetOpponentReady();
-                        MaybeStartCountdown();
-                    }
-                    else if (status.Status.Equals("NotReady"))
-                    {
-                        StopCountdown();
-                        SetPlayers(room);
-                        SetOpponentUnready();
-                    }
-                    else if (status.Status.Equals("Escaped"))
-                    {
-                        SetPlayersEscaped(room, status);
-                        StopCountdown();
-                    }
-                    else
-                    {
-                        SetPlayers(room);
-                    }
+                    ApplyPlayerStatus(status, room);
                 }
             });
+        }
+
+        private void ApplyPlayerStatus(PlayerStatus status, Room room)
+        {
+            if (status.Status.Equals("Ready"))
+            {
+                SetOpponentReady();
+                MaybeStartCountdown();
+            }
+            else if (status.Status.Equals("NotReady"))
+            {
+                StopCountdown();
+                SetPlayers(room);
+                SetOpponentUnready();
+            }
+            else if (status.Status.Equals("Escaped"))
+            {
+                SetPlayersEscaped(room, status);
+                StopCountdown();
+            }
+            else
+            {
+                SetPlayers(room);
+            }
+        }
+
+        private Room TryGetRoom(int roomId)
+        {
+            try
+            {
+                return ServiceClientFactory.CreateRoomClient().GetRoomById(roomId);
+            }
+            catch (Exception exception) when (IsConnectionFailure(exception))
+            {
+                logger.Error("Communication failure while refreshing the room", exception);
+                HandleServerDisconnected();
+                return null;
+            }
+        }
+
+        private void LobbyChannel_Faulted(object sender, EventArgs e)
+        {
+            logger.Warn("The lobby channel faulted while the player was in a room.");
+            Application.Current.Dispatcher.BeginInvoke((Action)HandleServerDisconnected);
+        }
+
+        private void HandleServerDisconnected()
+        {
+            if (isLeaving)
+            {
+                return;
+            }
+
+            isLeaving = true;
+            StopCountdown();
+            dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+            NavigateTo(RoomsPageRoute);
+        }
+
+        private static bool IsConnectionFailure(Exception exception)
+        {
+            return exception is TimeoutException
+                || (exception is CommunicationException && !(exception is FaultException));
         }
 
         private void CountdownTimer_Tick(object sender, EventArgs e)
@@ -509,7 +580,7 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
 
         private void MaybeStartCountdown()
         {
-            if (PlayerOne.IsReady && PlayerTwo.IsReady && !IsCountdownActive)
+            if (!isLeaving && PlayerOne.IsReady && PlayerTwo.IsReady && !IsCountdownActive)
             {
                 MessageText = string.Empty;
                 CountdownTime = CountdownDuration;
@@ -530,7 +601,11 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
             bool isPlayerOne = CurrentPlayer.Instance.Username.Equals(PlayerOne?.Username);
             if (isPlayerOne && !PrepareSecretCode())
             {
-                SetUnready();
+                if (!isLeaving)
+                {
+                    SetUnready();
+                }
+
                 return;
             }
 
@@ -559,10 +634,10 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
                 logger.Error("Server fault while creating the secret code", faultException);
                 dialogService.ShowServerError(faultException.Message);
             }
-            catch (CommunicationException communicationException)
+            catch (Exception exception) when (IsConnectionFailure(exception))
             {
-                logger.Error("Communication failure while creating the secret code", communicationException);
-                dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+                logger.Error("Communication failure while creating the secret code", exception);
+                HandleServerDisconnected();
             }
 
             return false;
@@ -572,6 +647,7 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
         {
             countdownTimer.Stop();
             countdownTimer.Tick -= CountdownTimer_Tick;
+            lobbyService.InnerChannel.Faulted -= LobbyChannel_Faulted;
             matchService.Abort();
         }
 
