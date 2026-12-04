@@ -15,7 +15,6 @@ namespace MasterMind_Server.Services
     internal class RoomService : IRoomService
     {
         private static readonly ILog logger = LogManager.GetLogger(typeof(RoomService));
-        private readonly ErrorMessage clientMessage = new ErrorMessage();
         private readonly RoomRepository roomRepository = new RoomRepository();
 
         public List<Room> GetPublicRooms()
@@ -38,6 +37,7 @@ namespace MasterMind_Server.Services
 
         public RoomCreationResult CreateRoom(Room room)
         {
+            RequireNotNull(room, nameof(room));
             try
             {
                 return roomRepository.CreateRoom(room);
@@ -56,6 +56,8 @@ namespace MasterMind_Server.Services
 
         public string JoinRoom(Room room, string username)
         {
+            RequireNotNull(room, nameof(room));
+            RequireNotNull(username, nameof(username));
             try
             {
                 return roomRepository.JoinRoom(room, username);
@@ -74,6 +76,9 @@ namespace MasterMind_Server.Services
 
         public string JoinRoomWithCode(Room room, string username, string code)
         {
+            RequireNotNull(room, nameof(room));
+            RequireNotNull(username, nameof(username));
+            RequireNotNull(code, nameof(code));
             try
             {
                 return roomRepository.JoinRoomWithCode(room, username, code);
@@ -92,6 +97,7 @@ namespace MasterMind_Server.Services
 
         public Room GetRoomByName(string roomName)
         {
+            RequireNotNull(roomName, nameof(roomName));
             try
             {
                 return roomRepository.GetRoomByName(roomName);
@@ -128,6 +134,7 @@ namespace MasterMind_Server.Services
 
         public Room GetRoomByCode(string code)
         {
+            RequireNotNull(code, nameof(code));
             try
             {
                 return roomRepository.GetRoomByCode(code);
@@ -146,6 +153,8 @@ namespace MasterMind_Server.Services
 
         public void InviteFriendToRoom(int roomId, string inviterUsername, string friendUsername)
         {
+            RequireNotNull(inviterUsername, nameof(inviterUsername));
+            RequireNotNull(friendUsername, nameof(friendUsername));
             try
             {
                 var invitation = roomRepository.GetRoomInvitation(roomId, inviterUsername, friendUsername);
@@ -156,8 +165,7 @@ namespace MasterMind_Server.Services
             catch (InvalidOperationException ex)
             {
                 logger.Warn(ex);
-                clientMessage.Message = ex.Message;
-                throw new FaultException<ErrorMessage>(clientMessage);
+                throw BuildFault(ex.Message);
             }
             catch (EntityException ex)
             {
@@ -166,10 +174,22 @@ namespace MasterMind_Server.Services
             }
         }
 
-        private FaultException<ErrorMessage> BuildDatabaseFault(Exception ex)
+        private static void RequireNotNull(object argument, string paramName)
         {
-            clientMessage.Message = DbFaultClassifier.Classify(ex).ToString();
-            return new FaultException<ErrorMessage>(clientMessage);
+            if (argument == null)
+            {
+                throw new ArgumentNullException(paramName);
+            }
+        }
+
+        private static FaultException<ErrorMessage> BuildDatabaseFault(Exception ex)
+        {
+            return BuildFault(DbFaultClassifier.Classify(ex).ToString());
+        }
+
+        private static FaultException<ErrorMessage> BuildFault(string message)
+        {
+            return new FaultException<ErrorMessage>(new ErrorMessage { Message = message });
         }
     }
 }

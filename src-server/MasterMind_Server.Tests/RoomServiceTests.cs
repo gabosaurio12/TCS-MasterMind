@@ -16,6 +16,11 @@ namespace MasterMind_Server.Tests
     public class RoomServiceTests
     {
         private const int MaxReports = 5;
+        private const int InvalidRoomId = 0;
+        private const int NegativeRoomId = -1;
+        private const string MalformedRoomCode = "12A";
+        private const string UnknownRoomCode = "000000";
+        private const string SixDigitsPattern = "^[0-9]{6}$";
         private RoomService roomService;
         private PlayerEntity roomOwner;
 
@@ -416,6 +421,173 @@ namespace MasterMind_Server.Tests
             PlayerEntity friend = CreateFriendOf(roomOwner);
 
             AssertInviteFault(created.Room.RoomId, roomOwner.username, friend.username, ErrorMessages.SmtpServerError);
+        }
+
+        [Test]
+        public void TestCreateRoomDuplicateNameLeavesSingleRoom()
+        {
+            Room firstRoom = BuildRoom(roomOwner, TestDataFactory.PublicPrivacy);
+            roomService.CreateRoom(firstRoom);
+            Room duplicateRoom = BuildRoom(roomOwner, TestDataFactory.PublicPrivacy);
+            duplicateRoom.Name = firstRoom.Name;
+
+            roomService.CreateRoom(duplicateRoom);
+
+            Assert.That(TestDatabase.CountRoomsNamed(firstRoom.Name), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TestCreateRoomPersistsOwnerAsPlayerOne()
+        {
+            RoomCreationResult created = roomService.CreateRoom(BuildRoom(roomOwner, TestDataFactory.PublicPrivacy));
+
+            Assert.That(TestDatabase.GetRoomPlayerOneId(created.Room.RoomId), Is.EqualTo(roomOwner.player_id));
+        }
+
+        [Test]
+        public void TestJoinRoomTwiceKeepsSinglePlayerTwo()
+        {
+            Room room = BuildRoom(roomOwner, TestDataFactory.PublicPrivacy);
+            RoomCreationResult created = roomService.CreateRoom(room);
+            PlayerEntity joiningPlayer = TestDataFactory.CreatePlayer();
+            roomService.JoinRoom(room, joiningPlayer.username);
+
+            roomService.JoinRoom(room, joiningPlayer.username);
+
+            Assert.That(TestDatabase.GetRoomPlayerTwoId(created.Room.RoomId), Is.EqualTo(joiningPlayer.player_id));
+        }
+
+        [Test]
+        public void TestJoinRoomSuccessSetsPlayerTwo()
+        {
+            Room room = BuildRoom(roomOwner, TestDataFactory.PublicPrivacy);
+            RoomCreationResult created = roomService.CreateRoom(room);
+            PlayerEntity joiningPlayer = TestDataFactory.CreatePlayer();
+
+            roomService.JoinRoom(room, joiningPlayer.username);
+
+            Assert.That(TestDatabase.GetRoomPlayerTwoId(created.Room.RoomId), Is.EqualTo(joiningPlayer.player_id));
+        }
+
+        [Test]
+        public void TestGetRoomByNameDoesNotChangeRoomSlots()
+        {
+            Room room = BuildRoom(roomOwner, TestDataFactory.PublicPrivacy);
+            RoomCreationResult created = roomService.CreateRoom(room);
+
+            roomService.GetRoomByName(room.Name);
+
+            Assert.That(TestDatabase.GetRoomPlayerTwoId(created.Room.RoomId), Is.Null);
+        }
+
+        [Test]
+        public void TestGetRoomByIdSuccessReturnsRoom()
+        {
+            RoomCreationResult created = roomService.CreateRoom(BuildRoom(roomOwner, TestDataFactory.PublicPrivacy));
+
+            Room result = roomService.GetRoomById(created.Room.RoomId);
+
+            Assert.That(result.RoomId, Is.EqualTo(created.Room.RoomId));
+        }
+
+        [Test]
+        public void TestGetRoomByIdZeroReturnsEmptyRoom()
+        {
+            Room result = roomService.GetRoomById(InvalidRoomId);
+
+            Assert.That(result.RoomId, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void TestGetRoomByCodeMalformedReturnsEmptyRoom()
+        {
+            Room result = roomService.GetRoomByCode(MalformedRoomCode);
+
+            Assert.That(result.RoomId, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void TestCreatePrivateRoomCodeHasSixDigits()
+        {
+            RoomCreationResult result = roomService.CreateRoom(BuildRoom(roomOwner, TestDataFactory.PrivatePrivacy));
+
+            Assert.That(result.Room.RoomCode, Does.Match(SixDigitsPattern));
+        }
+
+        [Test]
+        public void TestCreateRoomNullRoomThrowsArgumentNull()
+        {
+            Assert.Throws<ArgumentNullException>(() => roomService.CreateRoom(null));
+        }
+
+        [Test]
+        public void TestJoinRoomNullRoomThrowsArgumentNull()
+        {
+            Assert.Throws<ArgumentNullException>(() => roomService.JoinRoom(null, roomOwner.username));
+        }
+
+        [Test]
+        public void TestJoinRoomNullUsernameThrowsArgumentNull()
+        {
+            Room room = BuildRoom(roomOwner, TestDataFactory.PublicPrivacy);
+
+            Assert.Throws<ArgumentNullException>(() => roomService.JoinRoom(room, null));
+        }
+
+        [Test]
+        public void TestJoinRoomWithCodeNullRoomThrowsArgumentNull()
+        {
+            Assert.Throws<ArgumentNullException>(
+                () => roomService.JoinRoomWithCode(null, roomOwner.username, UnknownRoomCode));
+        }
+
+        [Test]
+        public void TestJoinRoomWithCodeNullCodeThrowsArgumentNull()
+        {
+            Room room = BuildRoom(roomOwner, TestDataFactory.PrivatePrivacy);
+
+            Assert.Throws<ArgumentNullException>(() => roomService.JoinRoomWithCode(room, roomOwner.username, null));
+        }
+
+        [Test]
+        public void TestGetRoomByNameNullThrowsArgumentNull()
+        {
+            Assert.Throws<ArgumentNullException>(() => roomService.GetRoomByName(null));
+        }
+
+        [Test]
+        public void TestGetRoomByCodeNullThrowsArgumentNull()
+        {
+            Assert.Throws<ArgumentNullException>(() => roomService.GetRoomByCode(null));
+        }
+
+        [Test]
+        public void TestInviteFriendToRoomNullFriendThrowsArgumentNull()
+        {
+            RoomCreationResult created = roomService.CreateRoom(BuildRoom(roomOwner, TestDataFactory.PublicPrivacy));
+
+            Assert.Throws<ArgumentNullException>(
+                () => roomService.InviteFriendToRoom(created.Room.RoomId, roomOwner.username, null));
+        }
+
+        [Test]
+        public void TestInviteFriendToRoomNegativeRoomIdThrowsRoomNotFound()
+        {
+            PlayerEntity friend = CreateFriendOf(roomOwner);
+
+            AssertInviteFault(NegativeRoomId, roomOwner.username, friend.username, ErrorMessages.RoomNotFound);
+        }
+
+        [Test]
+        public void TestInviteFriendToRoomSmtpUnreachableLeavesRoomUnchanged()
+        {
+            RoomCreationResult created = roomService.CreateRoom(BuildRoom(roomOwner, TestDataFactory.PublicPrivacy));
+            PlayerEntity friend = CreateFriendOf(roomOwner);
+
+            Assert.Throws<FaultException<ErrorMessage>>(
+                () => roomService.InviteFriendToRoom(created.Room.RoomId, roomOwner.username, friend.username));
+
+            Assert.That(TestDatabase.GetRoomPlayerTwoId(created.Room.RoomId), Is.Null);
         }
 
         private void AssertInviteFault(int roomId, string inviter, string friend, ErrorMessages expected)
