@@ -20,7 +20,7 @@ namespace MasterMind_Server.Services.ClassHelpers
 
         private readonly static ILog logger = LogManager.GetLogger(typeof(AvatarImageProcessor));
 
-        public byte[] Compress(byte[] sourceContent)
+        public static byte[] Compress(byte[] sourceContent)
         {
             try
             {
