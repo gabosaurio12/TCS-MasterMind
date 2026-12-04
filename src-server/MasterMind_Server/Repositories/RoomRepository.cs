@@ -353,7 +353,7 @@ namespace MasterMind_Server.Repositories
             changeContext.Db.SaveChanges();
         }
 
-        private void DeleteRoom(MasterMindEntities dbContext, MatchRoom room)
+        private static void DeleteRoom(MasterMindEntities dbContext, MatchRoom room)
         {
             var playerInMatchIds = GetPlayerByUsernameInMatchIds(dbContext, room.match_room_id);
             dbContext.MatchRoom.Remove(room);

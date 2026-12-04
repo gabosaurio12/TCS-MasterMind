@@ -86,7 +86,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             throw new InvalidOperationException(ErrorMessages.ImageProcessingError.ToString());
         }
 
-        private byte[] EncodeWithFallingQuality(Image image, Size targetSize)
+        private static byte[] EncodeWithFallingQuality(Image image, Size targetSize)
         {
             byte[] smallest = null;
 

@@ -4,7 +4,7 @@ using System.IO;
 
 namespace MasterMind_Server.Services.ClassHelpers
 {
-    internal class AvatarStorage
+    internal static class AvatarStorage
     {
         private const string AvatarDirectoryName = "Avatars";
         private const string AvatarFileNameFormat = "avatar_{0}_{1}_{2}.jpg";

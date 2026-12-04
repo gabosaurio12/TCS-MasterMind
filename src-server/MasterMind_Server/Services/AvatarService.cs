@@ -25,14 +25,13 @@ namespace MasterMind_Server.Services
         private readonly IPlayerRepository playerRepository;
         private readonly AvatarImageProcessor imageProcessor;
 
-        public AvatarService() : this(new PlayerRepository(), new AvatarImageProcessor(), new AvatarStorage())
+        public AvatarService() : this(new PlayerRepository(), new AvatarImageProcessor())
         {
         }
 
         public AvatarService(
             IPlayerRepository playerRepository,
-            AvatarImageProcessor imageProcessor,
-            AvatarStorage avatarStorage)
+            AvatarImageProcessor imageProcessor)
         {
             this.playerRepository = playerRepository;
             this.imageProcessor = imageProcessor;
