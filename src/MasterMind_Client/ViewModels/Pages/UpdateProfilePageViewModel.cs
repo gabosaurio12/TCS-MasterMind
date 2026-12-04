@@ -141,7 +141,7 @@ namespace MasterMind_Client.ViewModels.Pages
             {
                 ReportInvalidImage(ex);
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
                 ReportInvalidImage(ex);
             }

@@ -5,7 +5,7 @@ using System.Windows.Threading;
 
 namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
 {
-    public class MatchClockViewModel : ViewModelBase, IDisposable
+    public class MatchClockViewModel : ViewModelBase
     {
         private const int TickMilliseconds = 100;
         private const int MillisecondsPerSecond = 1000;
