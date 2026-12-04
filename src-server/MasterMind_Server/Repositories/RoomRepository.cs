@@ -374,7 +374,7 @@ namespace MasterMind_Server.Repositories
                 .ToList();
         }
 
-        private void DeleteOrphanedPlayerInMatch(MasterMindEntities dbContext, List<int> playerInMatchIds)
+        private static void DeleteOrphanedPlayerInMatch(MasterMindEntities dbContext, List<int> playerInMatchIds)
         {
             if (playerInMatchIds.Count == 0)
             {

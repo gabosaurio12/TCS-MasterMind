@@ -24,7 +24,6 @@ namespace MasterMind_Server.Services
 
         private readonly IPlayerRepository playerRepository;
         private readonly AvatarImageProcessor imageProcessor;
-        private readonly AvatarStorage avatarStorage;
 
         public AvatarService() : this(new PlayerRepository(), new AvatarImageProcessor(), new AvatarStorage())
         {
@@ -37,7 +36,6 @@ namespace MasterMind_Server.Services
         {
             this.playerRepository = playerRepository;
             this.imageProcessor = imageProcessor;
-            this.avatarStorage = avatarStorage;
         }
 
         public async Task<AvatarImage> GetAvatar(int playerId)
@@ -135,7 +133,7 @@ namespace MasterMind_Server.Services
                 return new AvatarImage { FileName = string.Empty, Content = new byte[0] };
             }
 
-            byte[] content = avatarStorage.Read(fileName);
+            byte[] content = AvatarStorage.Read(fileName);
 
             if (content == null || content.Length == 0)
             {
@@ -148,19 +146,19 @@ namespace MasterMind_Server.Services
         private string StoreAvatar(PlayerEntity player, byte[] content)
         {
             string previousFileName = player.avatar_path;
-            string fileName = avatarStorage.BuildFileName(player.player_id, player.username);
+            string fileName = AvatarStorage.BuildFileName(player.player_id, player.username);
 
-            avatarStorage.Save(content, fileName);
+            AvatarStorage.Save(content, fileName);
 
             string result = playerRepository.UpdateAvatarPath(player.player_id, fileName);
 
             if (!result.Equals(RepositoriesMessages.Success.ToString()))
             {
-                avatarStorage.Delete(fileName);
+                AvatarStorage.Delete(fileName);
                 throw new InvalidOperationException(ErrorMessages.DataBaseError.ToString());
             }
 
-            avatarStorage.Delete(previousFileName);
+            AvatarStorage.Delete(previousFileName);
 
             return fileName;
         }

@@ -24,7 +24,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             return directory;
         }
 
-        public string BuildFileName(int playerId, string username)
+        public static string BuildFileName(int playerId, string username)
         {
             string safeUsername = SanitizeUsername(username);
             string timestamp = DateTime.Now.ToString(TimestampFormat);
@@ -32,7 +32,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             return string.Format(AvatarFileNameFormat, playerId, safeUsername, timestamp);
         }
 
-        public void Save(byte[] content, string fileName)
+        public static void Save(byte[] content, string fileName)
         {
             string path = Path.Combine(GetAvatarDirectory(), fileName);
 
@@ -41,7 +41,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             logger.InfoFormat("Avatar stored: {0}", fileName);
         }
 
-        public byte[] Read(string fileName)
+        public static byte[] Read(string fileName)
         {
             string path = Path.Combine(GetAvatarDirectory(), fileName);
 
@@ -54,7 +54,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             return File.ReadAllBytes(path);
         }
 
-        public void Delete(string fileName)
+        public static void Delete(string fileName)
         {
             if (string.IsNullOrEmpty(fileName))
             {

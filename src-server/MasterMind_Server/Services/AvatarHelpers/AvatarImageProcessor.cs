@@ -141,7 +141,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             return bitmap;
         }
 
-        private byte[] EncodeJpeg(Bitmap bitmap, int quality)
+        private static byte[] EncodeJpeg(Bitmap bitmap, int quality)
         {
             ImageCodecInfo codec = GetJpegCodec();
 

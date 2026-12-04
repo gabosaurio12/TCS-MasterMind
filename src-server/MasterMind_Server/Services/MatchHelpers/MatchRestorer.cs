@@ -45,7 +45,7 @@ namespace MasterMind_Server.Services.MatchHelpers
             Register(record, info);
         }
 
-        private void Register(MatchRoundRecord record, MatchRoomInfo info)
+        private static void Register(MatchRoundRecord record, MatchRoomInfo info)
         {
             var points = new Dictionary<string, int>
             {

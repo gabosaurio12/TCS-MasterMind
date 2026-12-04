@@ -316,7 +316,7 @@ namespace MasterMind_Server.Services
             {
                 string result = playerRepository.DeletePlayer(playerId, out string avatarPath);
                 ThrowIfPlayerDeleteRejected(result);
-                new AvatarStorage().Delete(avatarPath);
+                AvatarStorage.Delete(avatarPath);
 
                 return result;
             }
