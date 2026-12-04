@@ -16,7 +16,7 @@ using System.Windows.Input;
 
 namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
 {
-    public class MatchTimeTrialViewModel : ViewModelBase, IDisposable
+    public class MatchTimeTrialViewModel : ViewModelBase
     {
         private const string RoomsPageRoute = "Pages/RoomsPages/RoomsPage.xaml";
         private const string RoundNotStartedResult = "RoundNotStarted";
@@ -255,14 +255,14 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
             }
         }
 
-        private async Task<bool> TryCallAsync(Func<Task> call, Action<string> onFailure)
+        private static async Task<bool> TryCallAsync(Func<Task> call, Action<string> onFailure)
         {
             try
             {
                 await call();
                 return true;
             }
-            catch (FaultException<MatchService.ErrorMessage> faultException)
+            catch (FaultException<ErrorMessage> faultException)
             {
                 logger.WarnFormat(faultException.Detail.Message);
                 onFailure(faultException.Detail.Message);

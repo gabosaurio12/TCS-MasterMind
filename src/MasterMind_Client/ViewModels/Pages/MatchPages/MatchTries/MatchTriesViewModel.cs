@@ -16,7 +16,7 @@ using System.Windows.Input;
 
 namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
 {
-    public class MatchTriesViewModel : ViewModelBase, IDisposable
+    public class MatchTriesViewModel : ViewModelBase
     {
         private const string RoomsPageRoute = "Pages/RoomsPages/RoomsPage.xaml";
         private const string TriesExhaustedResult = "TriesExhausted";
@@ -437,7 +437,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             IsWaitingForOpponent = true;
         }
 
-        private void OnOpponentFinished(object sender, OpponentProgress progress)
+        private static void OnOpponentFinished(object sender, OpponentProgress progress)
         {
             logger.InfoFormat("Opponent {0} finished (solved: {1}, tries: {2})",
                 progress.Username, progress.Solved, progress.TriesUsed);

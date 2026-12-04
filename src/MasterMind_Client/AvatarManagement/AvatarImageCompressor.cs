@@ -22,7 +22,7 @@ namespace MasterMind_Client.AvatarManagement
         {
             if (sourceContent == null || sourceContent.Length == 0)
             {
-                throw new Exception("The selected image is empty.");
+                throw new ArgumentException("The selected image is empty.");
             }
 
             try
@@ -32,10 +32,10 @@ namespace MasterMind_Client.AvatarManagement
 
                 return EncodeWithinLimit(frame, targetSize);
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
                 logger.Error(ex);
-                throw new Exception("The selected file is not a valid image.");
+                throw new ArgumentException("The selected file is not a valid image.");
             }
         }
 
@@ -50,7 +50,7 @@ namespace MasterMind_Client.AvatarManagement
 
                 if (decoder.Frames.Count == 0)
                 {
-                    throw new Exception("The selected file has no readable frames.");
+                    throw new ArgumentException("The selected file has no readable frames.");
                 }
 
                 return decoder.Frames[0];
@@ -80,7 +80,7 @@ namespace MasterMind_Client.AvatarManagement
                 currentSize = reducedSize;
             }
 
-            throw new Exception("The image could not be compressed below 100 KB.");
+            throw new ArgumentException("The image could not be compressed below 100 KB.");
         }
 
         private static byte[] EncodeWithFallingQuality(BitmapFrame frame, Size targetSize)

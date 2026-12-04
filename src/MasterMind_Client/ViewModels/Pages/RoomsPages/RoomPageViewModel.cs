@@ -18,7 +18,7 @@ using System.Windows.Threading;
 
 namespace MasterMind_Client.ViewModels.Pages.RoomsPages
 {
-    public class RoomPageViewModel : ViewModelBase, ILobbyServiceCallback, IDisposable
+    public class RoomPageViewModel : ViewModelBase, ILobbyServiceCallback
     {
         private const string MessageSentResult = "MessageSent";
         private const string InappropriateVocabularyResult = "InappropriateVocabulary";
@@ -122,7 +122,7 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
         private bool isCountdownActive;
         private int countdownTime;
         private string countdownText = string.Empty;
-        private DispatcherTimer countdownTimer;
+        private readonly DispatcherTimer countdownTimer;
 
         private readonly RoomServiceClient roomService = ServiceClientFactory.CreateRoomClient();
         private readonly MatchServiceClient matchService =
@@ -139,7 +139,7 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
 
             ReadyCommand = new RelayCommand(_ => { SetReady(); MaybeStartCountdown(); });
             UnreadyCommand = new RelayCommand(_ => { SetUnready(); StopCountdown(); });
-            EscapeCommand = new RelayCommand(_ => ExecuteEscapeCommand());
+            EscapeCommand = new RelayCommand(async _ => await ExecuteEscapeCommand());
             InviteCommand = new RelayCommand(
                 _ => dialogService.ShowFriends(currentRoomId), _ => !CurrentPlayer.Instance.IsGuest);
             SendCommand = new RelayCommand(_ => SendMessage(), _ => HasMessageText() && !IsCountdownActive);

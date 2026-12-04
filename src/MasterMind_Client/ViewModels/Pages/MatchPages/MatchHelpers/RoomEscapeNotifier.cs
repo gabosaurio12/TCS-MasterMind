@@ -72,17 +72,5 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
                 client.Abort();
             }
         }
-
-        [CallbackBehavior(UseSynchronizationContext = false)]
-        private class NoOpLobbyCallback : ILobbyServiceCallback
-        {
-            public void OnMessageReceivedCallback(ChatMessage message)
-            {
-            }
-
-            public void OnChangePlayerStatusCallback(PlayerStatus status)
-            {
-            }
-        }
     }
 }
