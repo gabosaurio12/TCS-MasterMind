@@ -8,7 +8,7 @@ using System.IO;
 
 namespace MasterMind_Server.Services.ClassHelpers
 {
-    internal class AvatarImageProcessor
+    internal static class AvatarImageProcessor
     {
         private const int MaximumAvatarBytes = 102400;
         private const int MaximumAvatarDimension = 512;

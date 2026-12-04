@@ -23,18 +23,15 @@ namespace MasterMind_Server.Services
         private readonly static SemaphoreSlim uploadSemaphore = new SemaphoreSlim(1, 1);
 
         private readonly IPlayerRepository playerRepository;
-        private readonly AvatarImageProcessor imageProcessor;
 
-        public AvatarService() : this(new PlayerRepository(), new AvatarImageProcessor())
+        public AvatarService() : this(new PlayerRepository())
         {
         }
 
         public AvatarService(
-            IPlayerRepository playerRepository,
-            AvatarImageProcessor imageProcessor)
+            IPlayerRepository playerRepository)
         {
             this.playerRepository = playerRepository;
-            this.imageProcessor = imageProcessor;
         }
 
         public async Task<AvatarImage> GetAvatar(int playerId)
@@ -74,7 +71,7 @@ namespace MasterMind_Server.Services
 
                 try
                 {
-                    byte[] compressed = await Task.Run(() => imageProcessor.Compress(imageContent));
+                    byte[] compressed = await Task.Run(() => AvatarImageProcessor.Compress(imageContent));
 
                     return StoreAvatar(player, compressed);
                 }

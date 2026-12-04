@@ -106,7 +106,7 @@ namespace MasterMind_Server.Tests
             {
                 UpdateAvatarPathResult = RepositoriesMessages.Error.ToString()
             };
-            var service = new AvatarService(stubRepository, new AvatarImageProcessor());
+            var service = new AvatarService(stubRepository);
 
             Assert.Throws<FaultException<ErrorMessage>>(
                 () => service.SaveAvatar(player.player_id, image).GetAwaiter().GetResult());
@@ -122,7 +122,7 @@ namespace MasterMind_Server.Tests
             {
                 UpdateAvatarPathResult = RepositoriesMessages.Error.ToString()
             };
-            var service = new AvatarService(stubRepository, new AvatarImageProcessor());
+            var service = new AvatarService(stubRepository);
 
             try
             {
