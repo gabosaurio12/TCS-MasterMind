@@ -9,7 +9,7 @@ using System.Windows;
 
 namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
 {
-    public class MatchConnectionGuard
+    public class MatchConnectionGuard : IDisposable
     {
         private static readonly ILog logger = LogManager.GetLogger(typeof(MatchConnectionGuard));
 
