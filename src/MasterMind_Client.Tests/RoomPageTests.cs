@@ -12,7 +12,7 @@ namespace MasterMind_Client.UITests
     {
         private const string TriesMode = "Tries";
         private const string TimeTrialMode = "TimeTrial";
-        private const string OwnerMessage = "hola desde el dueno";
+        private const string OwnerMessage = "hola desde el dueño";
         private const string GuestMessage = "respuesta del invitado";
         private const string SingleCharacterMessage = "x";
         private const string WhitespaceMessage = "   ";
@@ -255,25 +255,25 @@ namespace MasterMind_Client.UITests
         }
 
         [Test]
-        public void TestEscapeDuringCountdownDoesNotEnterMatch()
+        public async Task TestEscapeDuringCountdownDoesNotEnterMatch()
         {
             ArrangeRoomWithGuest(isPrivate: true, isTimeTrial: false);
             ReadyBoth();
             WaitForVisibleElement(ownerWindow, "CountdownLbl");
             Invoke(ownerWindow, "EscapeBtn");
-            System.Threading.Thread.Sleep(NoMatchObservationMilliseconds);
+            await Task.Delay(NoMatchObservationMilliseconds);
 
             Assert.That(DetectMatchMode(ownerWindow), Is.Null);
         }
 
         [Test]
-        public void TestGuestUnreadyDuringCountdownCancelsCountdown()
+        public async Task TestGuestUnreadyDuringCountdownCancelsCountdown()
         {
             ArrangeRoomWithGuest(isPrivate: true, isTimeTrial: false);
             ReadyBoth();
             WaitForVisibleElement(ownerWindow, "CountdownLbl");
             Invoke(guestWindow, "UnreadyBtn");
-            System.Threading.Thread.Sleep(NoMatchObservationMilliseconds);
+            await Task.Delay(NoMatchObservationMilliseconds);
 
             Assert.That(IsVisibleElement(ownerWindow, "CountdownLbl"), Is.False);
         }
