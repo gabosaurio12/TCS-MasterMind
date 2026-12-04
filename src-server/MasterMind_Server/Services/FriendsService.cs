@@ -14,25 +14,29 @@ namespace MasterMind_Server.Services
 {
     internal class FriendsService : IFriendsService
     {
+        private const int MinimumValidId = 1;
         private static readonly ILog logger = LogManager.GetLogger(typeof(FriendsService));
 
         private static readonly ConcurrentDictionary<string, IFriendsCallbackService> friendsClientsByModal =
             new ConcurrentDictionary<string, IFriendsCallbackService>();
 
-        private readonly ErrorMessage clientMessage = new ErrorMessage();
         private readonly FriendsRepository friendsRepository = new FriendsRepository();
         private readonly PlayerRepository playerRepository = new PlayerRepository();
 
         public string AcceptFriendRequest(int requestId)
         {
+            if (!IsValidId(requestId))
+            {
+                return RepositoriesMessages.Error.ToString();
+            }
+
             try
             {
                 var result = friendsRepository.AcceptFriendRequest(requestId);
 
                 if (IsSuccess(result))
                 {
-                    var requesterUsername = friendsRepository.GetRequesterUsernameByRequestId(requestId);
-                    NotifyFriendshipStatusChanged(requesterUsername);
+                    NotifyRequesterOf(requestId);
                 }
 
                 return result;
@@ -40,8 +44,20 @@ namespace MasterMind_Server.Services
             catch (EntityException ex)
             {
                 logger.Error(ex);
-                clientMessage.Message = DbFaultClassifier.Classify(ex).ToString();
-                throw new FaultException<ErrorMessage>(clientMessage);
+                throw BuildDatabaseFault(ex);
+            }
+        }
+
+        private void NotifyRequesterOf(int requestId)
+        {
+            try
+            {
+                var requesterUsername = friendsRepository.GetRequesterUsernameByRequestId(requestId);
+                NotifyFriendshipStatusChanged(requesterUsername);
+            }
+            catch (EntityException ex)
+            {
+                logger.Warn("The requester of an accepted request could not be looked up.", ex);
             }
         }
 
@@ -77,8 +93,9 @@ namespace MasterMind_Server.Services
 
         public void Subscribe(string username)
         {
+            RequireUsername(username);
             var callback = OperationContext.Current?.GetCallbackChannel<IFriendsCallbackService>();
-            if (callback == null || string.IsNullOrWhiteSpace(username))
+            if (callback == null)
             {
                 return;
             }
@@ -91,10 +108,23 @@ namespace MasterMind_Server.Services
 
         public void Unsubscribe(string username)
         {
+            RequireUsername(username);
             var callback = OperationContext.Current?.GetCallbackChannel<IFriendsCallbackService>();
-            if (callback != null && !string.IsNullOrWhiteSpace(username))
+            if (callback != null)
             {
                 RemoveSubscription(username, callback);
+            }
+        }
+
+        private static void RequireUsername(string username)
+        {
+            if (username == null)
+            {
+                throw new ArgumentNullException(nameof(username));
+            }
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                throw new ArgumentException("Username cannot be blank.");
             }
         }
 
@@ -102,14 +132,12 @@ namespace MasterMind_Server.Services
         {
             try
             {
-                var friendRequest = friendsRepository.GetFriendRequest(addresseeId, requesterId);
-                return friendRequest;
+                return friendsRepository.GetFriendRequest(addresseeId, requesterId);
             }
             catch (EntityException ex)
             {
                 logger.Error(ex);
-                clientMessage.Message = DbFaultClassifier.Classify(ex).ToString();
-                throw new FaultException<ErrorMessage>(clientMessage);
+                throw BuildDatabaseFault(ex);
             }
         }
 
@@ -117,14 +145,12 @@ namespace MasterMind_Server.Services
         {
             try
             {
-                var friendships = friendsRepository.GetFriendRequests(playerId);
-                return friendships;
+                return friendsRepository.GetFriendRequests(playerId);
             }
             catch (EntityException ex)
             {
                 logger.Error(ex);
-                clientMessage.Message = DbFaultClassifier.Classify(ex).ToString();
-                throw new FaultException<ErrorMessage>(clientMessage);
+                throw BuildDatabaseFault(ex);
             }
         }
 
@@ -132,14 +158,12 @@ namespace MasterMind_Server.Services
         {
             try
             {
-                var friendRequest = friendsRepository.GetFriendship(addresseeId, requesterId);
-                return friendRequest;
+                return friendsRepository.GetFriendship(addresseeId, requesterId);
             }
             catch (EntityException ex)
             {
                 logger.Error(ex);
-                clientMessage.Message = DbFaultClassifier.Classify(ex).ToString();
-                throw new FaultException<ErrorMessage>(clientMessage);
+                throw BuildDatabaseFault(ex);
             }
         }
 
@@ -147,34 +171,37 @@ namespace MasterMind_Server.Services
         {
             try
             {
-                var friendships = friendsRepository.GetFriendships(playerId);
-                return friendships;
+                return friendsRepository.GetFriendships(playerId);
             }
             catch (EntityException ex)
             {
                 logger.Error(ex);
-                clientMessage.Message = DbFaultClassifier.Classify(ex).ToString();
-                throw new FaultException<ErrorMessage>(clientMessage);
+                throw BuildDatabaseFault(ex);
             }
         }
 
         public string RejectFriendRequest(int requestId)
         {
+            if (!IsValidId(requestId))
+            {
+                return RepositoriesMessages.Error.ToString();
+            }
+
             try
             {
-                var result = friendsRepository.RejectFriendRequest(requestId);
-                return result;
+                return friendsRepository.RejectFriendRequest(requestId);
             }
             catch (EntityException ex)
             {
                 logger.Error(ex);
-                clientMessage.Message = DbFaultClassifier.Classify(ex).ToString();
-                throw new FaultException<ErrorMessage>(clientMessage);
+                throw BuildDatabaseFault(ex);
             }
         }
 
         public string RemoveFriendship(string addresseeUsername, string requesterUsername)
         {
+            RequireNotNull(addresseeUsername, nameof(addresseeUsername));
+            RequireNotNull(requesterUsername, nameof(requesterUsername));
             try
             {
                 var result = friendsRepository.RemoveFriendship(addresseeUsername, requesterUsername);
@@ -189,20 +216,24 @@ namespace MasterMind_Server.Services
             catch (EntityException ex)
             {
                 logger.Error(ex);
-                clientMessage.Message = DbFaultClassifier.Classify(ex).ToString();
-                throw new FaultException<ErrorMessage>(clientMessage);
+                throw BuildDatabaseFault(ex);
             }
         }
 
         public string SendFriendRequest(int addresseeId, int requesterId)
         {
+            if (!IsValidId(addresseeId) || !IsValidId(requesterId))
+            {
+                return RepositoriesMessages.Error.ToString();
+            }
+
             try
             {
                 var result = friendsRepository.SendFriendRequest(addresseeId, requesterId);
 
                 if (IsSuccess(result))
                 {
-                    NotifyFriendshipStatusChanged(playerRepository.GetPlayerById(addresseeId)?.username);
+                    NotifyAddresseeOf(addresseeId);
                 }
 
                 return result;
@@ -210,8 +241,19 @@ namespace MasterMind_Server.Services
             catch (EntityException ex)
             {
                 logger.Error(ex);
-                clientMessage.Message = DbFaultClassifier.Classify(ex).ToString();
-                throw new FaultException<ErrorMessage>(clientMessage);
+                throw BuildDatabaseFault(ex);
+            }
+        }
+
+        private void NotifyAddresseeOf(int addresseeId)
+        {
+            try
+            {
+                NotifyFriendshipStatusChanged(playerRepository.GetPlayerById(addresseeId)?.username);
+            }
+            catch (EntityException ex)
+            {
+                logger.Warn("The addressee of a saved friend request could not be looked up.", ex);
             }
         }
 
@@ -219,15 +261,32 @@ namespace MasterMind_Server.Services
         {
             try
             {
-                var friendships = friendsRepository.GetAllFriendshipsAndRequests(playerId);
-                return friendships;
+                return friendsRepository.GetAllFriendshipsAndRequests(playerId);
             }
             catch (EntityException ex)
             {
                 logger.Error(ex);
-                clientMessage.Message = DbFaultClassifier.Classify(ex).ToString();
-                throw new FaultException<ErrorMessage>(clientMessage);
+                throw BuildDatabaseFault(ex);
             }
+        }
+
+        private static bool IsValidId(int id)
+        {
+            return id >= MinimumValidId;
+        }
+
+        private static void RequireNotNull(string argument, string paramName)
+        {
+            if (argument == null)
+            {
+                throw new ArgumentNullException(paramName);
+            }
+        }
+
+        private static FaultException<ErrorMessage> BuildDatabaseFault(Exception ex)
+        {
+            return new FaultException<ErrorMessage>(
+                new ErrorMessage { Message = DbFaultClassifier.Classify(ex).ToString() });
         }
     }
 }

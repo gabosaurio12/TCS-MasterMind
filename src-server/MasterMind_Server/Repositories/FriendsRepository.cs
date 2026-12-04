@@ -164,7 +164,7 @@ namespace MasterMind_Server.Repositories
                     FriendshipId = friendship.friendship_id,
                     AddresseeUsername = playerRepository.GetPlayerById(friendship.addressee_id).username,
                     RequesterUsername = playerRepository.GetPlayerById(friendship.requester_id).username,
-                    Status = FriendshipStatus.Accepted.ToString()
+                    Status = friendship.RequestStatusCatalog.status
                 };
 
                 friendships.Add(friendShip);

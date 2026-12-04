@@ -3,6 +3,7 @@ using MasterMind_Server.Repositories.Enums;
 using MasterMind_Server.Services;
 using MasterMind_Server.Tests.TestSupport;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using PlayerContract = MasterMind_Server.Contracts.Player;
 using PlayerEntity = MasterMind_Server.Data.Player;
@@ -13,6 +14,8 @@ namespace MasterMind_Server.Tests
     [NonParallelizable]
     public class FriendsServiceTests
     {
+        private const int InvalidId = 0;
+        private const int NegativeId = -1;
         private FriendsService friendsService;
         private PlayerEntity requester;
         private PlayerEntity addressee;
@@ -214,6 +217,164 @@ namespace MasterMind_Server.Tests
             string result = friendsService.RemoveFriendship(addressee.username, requester.username);
 
             Assert.That(result, Is.EqualTo(RepositoriesMessages.Error.ToString()));
+        }
+
+        [Test]
+        public void TestSendFriendRequestZeroAddresseeIdReturnsError()
+        {
+            string result = friendsService.SendFriendRequest(InvalidId, requester.player_id);
+
+            Assert.That(result, Is.EqualTo(RepositoriesMessages.Error.ToString()));
+        }
+
+        [Test]
+        public void TestSendFriendRequestNegativeRequesterIdReturnsError()
+        {
+            string result = friendsService.SendFriendRequest(addressee.player_id, NegativeId);
+
+            Assert.That(result, Is.EqualTo(RepositoriesMessages.Error.ToString()));
+        }
+
+        [Test]
+        public void TestAcceptFriendRequestZeroIdReturnsError()
+        {
+            string result = friendsService.AcceptFriendRequest(InvalidId);
+
+            Assert.That(result, Is.EqualTo(RepositoriesMessages.Error.ToString()));
+        }
+
+        [Test]
+        public void TestRejectFriendRequestNegativeIdReturnsError()
+        {
+            string result = friendsService.RejectFriendRequest(NegativeId);
+
+            Assert.That(result, Is.EqualTo(RepositoriesMessages.Error.ToString()));
+        }
+
+        [Test]
+        public void TestGetFriendRequestZeroIdReturnsEmptyFriendship()
+        {
+            Friendship result = friendsService.GetFriendRequest(InvalidId, requester.player_id);
+
+            Assert.That(result.FriendshipId, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void TestGetFriendshipsZeroIdReturnsEmptyList()
+        {
+            List<PlayerContract> result = friendsService.GetFriendships(InvalidId);
+
+            Assert.That(result, Is.Empty);
+        }
+
+        [Test]
+        public void TestRemoveFriendshipNullAddresseeThrowsArgumentNull()
+        {
+            Assert.Throws<ArgumentNullException>(
+                () => friendsService.RemoveFriendship(null, requester.username));
+        }
+
+        [Test]
+        public void TestRemoveFriendshipNullRequesterThrowsArgumentNull()
+        {
+            Assert.Throws<ArgumentNullException>(
+                () => friendsService.RemoveFriendship(addressee.username, null));
+        }
+
+        [Test]
+        public void TestAcceptFriendRequestTwiceReturnsError()
+        {
+            friendsService.SendFriendRequest(addressee.player_id, requester.player_id);
+            int requestId = PendingRequestId();
+            friendsService.AcceptFriendRequest(requestId);
+
+            string result = friendsService.AcceptFriendRequest(requestId);
+
+            Assert.That(result, Is.EqualTo(RepositoriesMessages.Error.ToString()));
+        }
+
+        [Test]
+        public void TestAcceptFriendRequestTwiceKeepsSingleFriend()
+        {
+            friendsService.SendFriendRequest(addressee.player_id, requester.player_id);
+            int requestId = PendingRequestId();
+            friendsService.AcceptFriendRequest(requestId);
+
+            friendsService.AcceptFriendRequest(requestId);
+
+            Assert.That(friendsService.GetFriendships(requester.player_id).Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TestRejectFriendRequestRemovesItFromRequests()
+        {
+            friendsService.SendFriendRequest(addressee.player_id, requester.player_id);
+            friendsService.RejectFriendRequest(PendingRequestId());
+
+            List<PlayerContract> result = friendsService.GetFriendRequests(addressee.player_id);
+
+            Assert.That(result, Is.Empty);
+        }
+
+        [Test]
+        public void TestRejectFriendRequestDoesNotCreateFriendship()
+        {
+            friendsService.SendFriendRequest(addressee.player_id, requester.player_id);
+            friendsService.RejectFriendRequest(PendingRequestId());
+
+            List<PlayerContract> result = friendsService.GetFriendships(requester.player_id);
+
+            Assert.That(result, Is.Empty);
+        }
+
+        [Test]
+        public void TestSendFriendRequestDoesNotCreateFriendship()
+        {
+            friendsService.SendFriendRequest(addressee.player_id, requester.player_id);
+
+            List<PlayerContract> result = friendsService.GetFriendships(requester.player_id);
+
+            Assert.That(result, Is.Empty);
+        }
+
+        [Test]
+        public void TestRemoveFriendshipRemovesFriendFromList()
+        {
+            AcceptPendingRequest();
+            friendsService.RemoveFriendship(addressee.username, requester.username);
+
+            List<PlayerContract> result = friendsService.GetFriendships(requester.player_id);
+
+            Assert.That(result, Is.Empty);
+        }
+
+        [Test]
+        public void TestGetAllFriendshipsAndRequestsIncludesPendingRequest()
+        {
+            friendsService.SendFriendRequest(addressee.player_id, requester.player_id);
+
+            List<Friendship> result = friendsService.GetAllFriendshipsAndRequests(addressee.player_id);
+
+            Assert.That(result.Exists(item => item.Status == FriendshipStatus.Pending.ToString()), Is.True);
+        }
+
+        [Test]
+        public void TestGetAllFriendshipsAndRequestsWithoutRecordsReturnsEmptyList()
+        {
+            List<Friendship> result = friendsService.GetAllFriendshipsAndRequests(addressee.player_id);
+
+            Assert.That(result, Is.Empty);
+        }
+
+        private void AcceptPendingRequest()
+        {
+            friendsService.SendFriendRequest(addressee.player_id, requester.player_id);
+            friendsService.AcceptFriendRequest(PendingRequestId());
+        }
+
+        private int PendingRequestId()
+        {
+            return friendsService.GetFriendRequest(addressee.player_id, requester.player_id).FriendshipId;
         }
     }
 }

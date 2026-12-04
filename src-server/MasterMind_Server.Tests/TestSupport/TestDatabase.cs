@@ -210,6 +210,14 @@ namespace MasterMind_Server.Tests.TestSupport
             }
         }
 
+        public static int CountRoomsNamed(string roomName)
+        {
+            using (var context = new MasterMindEntities(true))
+            {
+                return context.MatchRoom.Count(room => room.match_room_name == roomName);
+            }
+        }
+
         public static bool DoesRoomExist(int roomId)
         {
             using (var context = new MasterMindEntities(true))
