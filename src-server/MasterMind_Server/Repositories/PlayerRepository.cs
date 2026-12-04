@@ -6,6 +6,7 @@ using MasterMind_Server.Repositories.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity;
 using System.Linq;
 
 namespace MasterMind_Server.Repositories
@@ -65,16 +66,22 @@ namespace MasterMind_Server.Repositories
 
         public Player GetPlayerByUsername(string username)
         {
-            var player = Context.Player.FirstOrDefault(p => p.username == username);
-
-            return player;
+            return Context.Player.AsNoTracking().FirstOrDefault(p => p.username == username);
         }
 
         public Player GetPlayerById(int playerId)
         {
-            var player = Context.Player.FirstOrDefault(p => p.player_id == playerId);
+            return Context.Player.AsNoTracking().FirstOrDefault(p => p.player_id == playerId);
+        }
 
-            return player;
+        private Player FindTrackedPlayerByUsername(string username)
+        {
+            return Context.Player.FirstOrDefault(p => p.username == username);
+        }
+
+        private Player FindTrackedPlayerById(int playerId)
+        {
+            return Context.Player.FirstOrDefault(p => p.player_id == playerId);
         }
 
         public PlayerRecordsDto GetPlayerRecords(string username)
@@ -106,7 +113,7 @@ namespace MasterMind_Server.Repositories
 
         public string UpdatePlayer(Player player)
         {
-            var formerPlayer = GetPlayerById(player.player_id);
+            var formerPlayer = FindTrackedPlayerById(player.player_id);
             string validationResult;
 
             if (formerPlayer != null)
@@ -131,7 +138,7 @@ namespace MasterMind_Server.Repositories
 
         public string UpdatePassword(string username, string password)
         {
-            var player = GetPlayerByUsername(username);
+            var player = FindTrackedPlayerByUsername(username);
             if (player != null)
             {
                 player.password = BCrypt.Net.BCrypt.HashPassword(password);
@@ -146,7 +153,7 @@ namespace MasterMind_Server.Repositories
 
         public string UpdateAvatarPath(int playerId, string fileName)
         {
-            var player = GetPlayerById(playerId);
+            var player = FindTrackedPlayerById(playerId);
 
             if (player == null)
             {
