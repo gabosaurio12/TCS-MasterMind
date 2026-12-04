@@ -20,9 +20,10 @@
 
         <Viewbox VerticalAlignment="Top" Stretch="Uniform" StretchDirection="DownOnly"
                  MaxHeight="120" Margin="0,36,0,0">
-            <Label x:Name="RoomTitleLbl" Content="{Binding RoomTitle}"
-                   Style="{StaticResource MetalTitleLbl}"
-                   FontFamily="{StaticResource Elite}" FontSize="104" />
+            <TextBlock x:Name="RoomTitleTxt" Text="{Binding RoomTitle}"
+                       Foreground="{StaticResource CreamBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       FontFamily="{StaticResource Elite}" FontSize="104" />
         </Viewbox>
 
         <!-- Chat panel -->

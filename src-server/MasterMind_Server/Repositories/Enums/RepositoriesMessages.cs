@@ -3,19 +3,20 @@
     public enum RepositoriesMessages
     {
         Success,
-        SuccessEmailFailed,
         ValidInfo,
         UsernameTaken,
         EmailTaken,
         Error,
         WrongCode,
         PlayerNotFound,
+        PlayerInRoom,
         DatabaseError,
         Pending,
         FriendshipAccepted,
         SelfReport,
         InvalidReportReason,
         AlreadyReported,
-        InvalidGuestName
+        InvalidGuestName,
+        PlayerAlreadyLoggedIn
     }
 }

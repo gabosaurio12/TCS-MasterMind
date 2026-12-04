@@ -43,7 +43,7 @@
 
                     <TextBox x:Name="RoomNameTxt"
                              Style="{StaticResource LongMetalTextBox}"
-                             Height="70" FontSize="36"
+                             Height="70" FontSize="36" MaxLength="100"
                              FontFamily="{StaticResource Elite}"
                              Text="{Binding RoomName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>

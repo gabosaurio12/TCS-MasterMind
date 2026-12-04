@@ -7,13 +7,13 @@ using log4net;
 using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
+using MasterMind_Client.Enums;
 
 namespace MasterMind_Client.ViewModels.Pages
 {
     public class LoginPageViewModel : ViewModelBase
     {
-        private const string SendEmailFault = "SendEmailError";
-        private const string SmtpServerFault = "SmtpServerError";
+        private readonly string PlayerAlreadyLoggedInFault = ServerMessages.PlayerAlreadyLoggedIn.ToString();
 
         private readonly static ILog logger = LogManager.GetLogger(typeof(LoginPageViewModel));
 
@@ -33,7 +33,6 @@ namespace MasterMind_Client.ViewModels.Pages
 
         private readonly INavigationService navigationService;
         private readonly IDialogService dialogService;
-        private string emailFaultMessage;
 
         public LoginPageViewModel(INavigationService navigationService, IDialogService dialogService)
         {
@@ -53,24 +52,10 @@ namespace MasterMind_Client.ViewModels.Pages
                 Password = Password
             };
 
-            emailFaultMessage = null;
-
             if (await ValidateFormsData(player))
             {
                 dialogService.ShowVerificationCode(player.Username, OnVerificationSucceded);
-                NotifyCodeDelivery();
-            }
-        }
-
-        private void NotifyCodeDelivery()
-        {
-            if (emailFaultMessage == null)
-            {
                 dialogService.ShowSuccess(Properties.Resources.VerificationCodeModal_CodeSent);
-            }
-            else
-            {
-                dialogService.ShowServerError(emailFaultMessage);
             }
         }
 
@@ -114,10 +99,10 @@ namespace MasterMind_Client.ViewModels.Pages
 
         private bool HandleLoginFault(string faultMessage)
         {
-            if (faultMessage == SendEmailFault || faultMessage == SmtpServerFault)
+            if (faultMessage.Equals(PlayerAlreadyLoggedInFault))
             {
-                emailFaultMessage = faultMessage;
-                return true;
+                dialogService.ShowError(Properties.Resources.ErrorNotification_PlayerAlreadyLoggedIn);
+                return false;
             }
 
             dialogService.ShowServerError(faultMessage);

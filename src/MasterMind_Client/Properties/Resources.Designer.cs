@@ -106,11 +106,47 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Ya reportaste a este jugador.
+        /// </summary>
+        public static string ErrorNotification_AlreadyReported {
+            get {
+                return ResourceManager.GetString("ErrorNotification_AlreadyReported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No se pudo guardar el avatar. Intenta de nuevo..
+        /// </summary>
+        public static string ErrorNotification_AvatarNotSaved {
+            get {
+                return ResourceManager.GetString("ErrorNotification_AvatarNotSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El código de verificación ha caducado, solicita uno nuevo..
+        /// </summary>
+        public static string ErrorNotification_CodeExpired {
+            get {
+                return ResourceManager.GetString("ErrorNotification_CodeExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Error de base de datos. Intenta de nuevo más tarde..
         /// </summary>
         public static string ErrorNotification_DatabaseError {
             get {
                 return ResourceManager.GetString("ErrorNotification_DatabaseError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El servidor de base de datos no está disponible. Intenta más tarde..
+        /// </summary>
+        public static string ErrorNotification_DbServerError {
+            get {
+                return ResourceManager.GetString("ErrorNotification_DbServerError", resourceCulture);
             }
         }
         
@@ -187,6 +223,15 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to La imagen es demasiado grande o no se pudo reducir a 100 KB..
+        /// </summary>
+        public static string ErrorNotification_ImageTooLarge {
+            get {
+                return ResourceManager.GetString("ErrorNotification_ImageTooLarge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Tu mensaje contiene lenguaje inapropiado.
         /// </summary>
         public static string ErrorNotification_InappropriateVocabulary {
@@ -201,6 +246,15 @@ namespace MasterMind_Client.Properties {
         public static string ErrorNotification_InvalidEmail {
             get {
                 return ResourceManager.GetString("ErrorNotification_InvalidEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El archivo seleccionado no es una imagen válida..
+        /// </summary>
+        public static string ErrorNotification_InvalidImage {
+            get {
+                return ResourceManager.GetString("ErrorNotification_InvalidImage", resourceCulture);
             }
         }
         
@@ -223,6 +277,15 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No se pudo enviar la invitación. Intenta de nuevo más tarde..
+        /// </summary>
+        public static string ErrorNotification_InvitationNotSent {
+            get {
+                return ResourceManager.GetString("ErrorNotification_InvitationNotSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Hubo un error al enviar el mensaje, intenta de nuevo más tarde.
         /// </summary>
         public static string ErrorNotification_MessageNotSent {
@@ -241,16 +304,34 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hubo un error inesperado al eliminar... Reportar al jugador. Lo sentimos..
+        ///   Looks up a localized string similar to Solo puedes invitar a tus amigos..
         /// </summary>
-        public static string ErrorNotification_PlayerReportedError {
+        public static string ErrorNotification_NotFriends {
             get {
-                return ResourceManager.GetString("ErrorNotification_PlayerReportedError", resourceCulture);
+                return ResourceManager.GetString("ErrorNotification_NotFriends", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tu cuenta tiene demasiados reportes y no puedes unirte a partidas por una hora.
+        ///   Looks up a localized string similar to El jugador ya se unió a la sala..
+        /// </summary>
+        public static string ErrorNotification_PlayerAlreadyJoined {
+            get {
+                return ResourceManager.GetString("ErrorNotification_PlayerAlreadyJoined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ya hay un usuario jugando con esta cuenta.
+        /// </summary>
+        public static string ErrorNotification_PlayerAlreadyLoggedIn {
+            get {
+                return ResourceManager.GetString("ErrorNotification_PlayerAlreadyLoggedIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tu cuenta tiene demasiados reportes y no puedes unirte a partidas por una hora. Podrás volver a unirte cuando pase ese tiempo..
         /// </summary>
         public static string ErrorNotification_PlayerBlocked {
             get {
@@ -259,7 +340,16 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a La sala está llena, no puedes unirte.
+        ///   Looks up a localized string similar to Hubo un error inesperado al reportar al jugador. Lo sentimos..
+        /// </summary>
+        public static string ErrorNotification_PlayerReportedError {
+            get {
+                return ResourceManager.GetString("ErrorNotification_PlayerReportedError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La sala está llena, no puedes unirte.
         /// </summary>
         public static string ErrorNotification_RoomFull {
             get {
@@ -277,56 +367,11 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to El archivo seleccionado no es una imagen válida..
+        ///   Looks up a localized string similar to No puedes reportarte a ti mismo.
         /// </summary>
-        public static string ErrorNotification_InvalidImage {
+        public static string ErrorNotification_SelfReport {
             get {
-                return ResourceManager.GetString("ErrorNotification_InvalidImage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to La imagen es demasiado grande o no se pudo reducir a 100 KB..
-        /// </summary>
-        public static string ErrorNotification_ImageTooLarge {
-            get {
-                return ResourceManager.GetString("ErrorNotification_ImageTooLarge", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to No se pudo guardar el avatar. Intenta de nuevo..
-        /// </summary>
-        public static string ErrorNotification_AvatarNotSaved {
-            get {
-                return ResourceManager.GetString("ErrorNotification_AvatarNotSaved", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Avatar actualizado correctamente..
-        /// </summary>
-        public static string SuccessNotification_AvatarUpdated {
-            get {
-                return ResourceManager.GetString("SuccessNotification_AvatarUpdated", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to El servidor está desconectado. Intenta de nuevo más tarde..
-        /// </summary>
-        public static string ErrorNotification_ServerDisconnected {
-            get {
-                return ResourceManager.GetString("ErrorNotification_ServerDisconnected", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to El servidor de base de datos no está disponible. Intenta más tarde..
-        /// </summary>
-        public static string ErrorNotification_DbServerError {
-            get {
-                return ResourceManager.GetString("ErrorNotification_DbServerError", resourceCulture);
+                return ResourceManager.GetString("ErrorNotification_SelfReport", resourceCulture);
             }
         }
         
@@ -336,6 +381,15 @@ namespace MasterMind_Client.Properties {
         public static string ErrorNotification_SendEmailError {
             get {
                 return ResourceManager.GetString("ErrorNotification_SendEmailError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El servidor está desconectado. Intenta de nuevo más tarde..
+        /// </summary>
+        public static string ErrorNotification_ServerDisconnected {
+            get {
+                return ResourceManager.GetString("ErrorNotification_ServerDisconnected", resourceCulture);
             }
         }
         
@@ -399,15 +453,6 @@ namespace MasterMind_Client.Properties {
         public static string ErrorNotification_WhiteInput {
             get {
                 return ResourceManager.GetString("ErrorNotification_WhiteInput", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to El código de verificación ha caducado, solicita uno nuevo..
-        /// </summary>
-        public static string ErrorNotification_CodeExpired {
-            get {
-                return ResourceManager.GetString("ErrorNotification_CodeExpired", resourceCulture);
             }
         }
         
@@ -538,11 +583,38 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Jugar.
+        /// </summary>
+        public static string GuestModal_Play {
+            get {
+                return ResourceManager.GetString("GuestModal_Play", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Entrar como invitado.
+        /// </summary>
+        public static string GuestModal_Title {
+            get {
+                return ResourceManager.GetString("GuestModal_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to ¿No tienes una cuenta?.
         /// </summary>
         public static string LoginPage_AccountQuestion {
             get {
                 return ResourceManager.GetString("LoginPage_AccountQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jugar como invitado.
+        /// </summary>
+        public static string LoginPage_Guest {
+            get {
+                return ResourceManager.GetString("LoginPage_Guest", resourceCulture);
             }
         }
         
@@ -561,33 +633,6 @@ namespace MasterMind_Client.Properties {
         public static string LoginPage_RememberLogin {
             get {
                 return ResourceManager.GetString("LoginPage_RememberLogin", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Jugar como invitado.
-        /// </summary>
-        public static string LoginPage_Guest {
-            get {
-                return ResourceManager.GetString("LoginPage_Guest", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Entrar como invitado.
-        /// </summary>
-        public static string GuestModal_Title {
-            get {
-                return ResourceManager.GetString("GuestModal_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Jugar.
-        /// </summary>
-        public static string GuestModal_Play {
-            get {
-                return ResourceManager.GetString("GuestModal_Play", resourceCulture);
             }
         }
         
@@ -664,47 +709,74 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Colores.
+        ///   Looks up a localized string similar to Salir del juego.
         /// </summary>
-        public static string MatchTries_PinColours {
+        public static string MatchMenu_ExitGame {
             get {
-                return ResourceManager.GetString("MatchTries_PinColours", resourceCulture);
+                return ResourceManager.GetString("MatchMenu_ExitGame", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Esperando al rival....
+        ///   Looks up a localized string similar to Música: ON.
         /// </summary>
-        public static string MatchTries_WaitingForOpponent {
+        public static string MatchMenu_Music {
             get {
-                return ResourceManager.GetString("MatchTries_WaitingForOpponent", resourceCulture);
+                return ResourceManager.GetString("MatchMenu_Music", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Empate.
+        ///   Looks up a localized string similar to Continuar.
         /// </summary>
-        public static string MatchTries_RoundTie {
+        public static string MatchMenu_Resume {
             get {
-                return ResourceManager.GetString("MatchTries_RoundTie", resourceCulture);
+                return ResourceManager.GetString("MatchMenu_Resume", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tu rival ganó la ronda.
+        ///   Looks up a localized string similar to Menú.
         /// </summary>
-        public static string MatchTries_RoundLost {
+        public static string MatchMenu_Title {
             get {
-                return ResourceManager.GetString("MatchTries_RoundLost", resourceCulture);
+                return ResourceManager.GetString("MatchMenu_Title", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tu rival abandonó la partida. ¡Ganas por defecto!.
+        ///   Looks up a localized string similar to The connection to the match was lost..
         /// </summary>
-        public static string MatchTries_OpponentAbandoned {
+        public static string MatchTimeTrial_ReconnectFailed {
             get {
-                return ResourceManager.GetString("MatchTries_OpponentAbandoned", resourceCulture);
+                return ResourceManager.GetString("MatchTimeTrial_ReconnectFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reconnecting to the server....
+        /// </summary>
+        public static string MatchTimeTrial_Reconnecting {
+            get {
+                return ResourceManager.GetString("MatchTimeTrial_Reconnecting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remaining Time:.
+        /// </summary>
+        public static string MatchTimeTrial_RemainingTime {
+            get {
+                return ResourceManager.GetString("MatchTimeTrial_RemainingTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Time is up!.
+        /// </summary>
+        public static string MatchTimeTrial_TimeIsUp {
+            get {
+                return ResourceManager.GetString("MatchTimeTrial_TimeIsUp", resourceCulture);
             }
         }
         
@@ -718,15 +790,6 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tú.
-        /// </summary>
-        public static string MatchTries_You {
-            get {
-                return ResourceManager.GetString("MatchTries_You", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Rival.
         /// </summary>
         public static string MatchTries_Opponent {
@@ -736,38 +799,20 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tiempo restante:.
+        ///   Looks up a localized string similar to Tu rival abandonó la partida. ¡Ganas por defecto!.
         /// </summary>
-        public static string MatchTimeTrial_RemainingTime {
+        public static string MatchTries_OpponentAbandoned {
             get {
-                return ResourceManager.GetString("MatchTimeTrial_RemainingTime", resourceCulture);
+                return ResourceManager.GetString("MatchTries_OpponentAbandoned", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Reconectando con el servidor....
+        ///   Looks up a localized string similar to Colores.
         /// </summary>
-        public static string MatchTimeTrial_Reconnecting {
+        public static string MatchTries_PinColours {
             get {
-                return ResourceManager.GetString("MatchTimeTrial_Reconnecting", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Se perdió la conexión con la partida..
-        /// </summary>
-        public static string MatchTimeTrial_ReconnectFailed {
-            get {
-                return ResourceManager.GetString("MatchTimeTrial_ReconnectFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to ¡Se acabó el tiempo!.
-        /// </summary>
-        public static string MatchTimeTrial_TimeIsUp {
-            get {
-                return ResourceManager.GetString("MatchTimeTrial_TimeIsUp", resourceCulture);
+                return ResourceManager.GetString("MatchTries_PinColours", resourceCulture);
             }
         }
         
@@ -777,6 +822,42 @@ namespace MasterMind_Client.Properties {
         public static string MatchTries_RemainingTries {
             get {
                 return ResourceManager.GetString("MatchTries_RemainingTries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tu rival ganó la ronda.
+        /// </summary>
+        public static string MatchTries_RoundLost {
+            get {
+                return ResourceManager.GetString("MatchTries_RoundLost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Empate.
+        /// </summary>
+        public static string MatchTries_RoundTie {
+            get {
+                return ResourceManager.GetString("MatchTries_RoundTie", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Esperando al rival....
+        /// </summary>
+        public static string MatchTries_WaitingForOpponent {
+            get {
+                return ResourceManager.GetString("MatchTries_WaitingForOpponent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tú.
+        /// </summary>
+        public static string MatchTries_You {
+            get {
+                return ResourceManager.GetString("MatchTries_You", resourceCulture);
             }
         }
         
@@ -889,6 +970,24 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Trampas.
+        /// </summary>
+        public static string ProfilePage_ReportReasonCheating {
+            get {
+                return ResourceManager.GetString("ProfilePage_ReportReasonCheating", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lenguaje inapropiado.
+        /// </summary>
+        public static string ProfilePage_ReportReasonInappropriateLanguage {
+            get {
+                return ResourceManager.GetString("ProfilePage_ReportReasonInappropriateLanguage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to  seg..
         /// </summary>
         public static string ProfilePage_Seconds {
@@ -966,42 +1065,6 @@ namespace MasterMind_Client.Properties {
         public static string RoomPage_RoomCode {
             get {
                 return ResourceManager.GetString("RoomPage_RoomCode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Menú.
-        /// </summary>
-        public static string MatchMenu_Title {
-            get {
-                return ResourceManager.GetString("MatchMenu_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Música: ON.
-        /// </summary>
-        public static string MatchMenu_Music {
-            get {
-                return ResourceManager.GetString("MatchMenu_Music", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Continuar.
-        /// </summary>
-        public static string MatchMenu_Resume {
-            get {
-                return ResourceManager.GetString("MatchMenu_Resume", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Salir del juego.
-        /// </summary>
-        public static string MatchMenu_ExitGame {
-            get {
-                return ResourceManager.GetString("MatchMenu_ExitGame", resourceCulture);
             }
         }
         
@@ -1114,6 +1177,15 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Avatar actualizado correctamente..
+        /// </summary>
+        public static string SuccessNotification_AvatarUpdated {
+            get {
+                return ResourceManager.GetString("SuccessNotification_AvatarUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to ¡Amigo eliminado con éxito!.
         /// </summary>
         public static string SuccessNotification_FriendRemoved {
@@ -1128,6 +1200,15 @@ namespace MasterMind_Client.Properties {
         public static string SuccessNotification_FriendRequestSent {
             get {
                 return ResourceManager.GetString("SuccessNotification_FriendRequestSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ¡Invitación enviada por correo con éxito!.
+        /// </summary>
+        public static string SuccessNotification_InvitationSent {
+            get {
+                return ResourceManager.GetString("SuccessNotification_InvitationSent", resourceCulture);
             }
         }
         
@@ -1150,7 +1231,7 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to ¡El jugador fue eliminado... Reportado con éxito!.
+        ///   Looks up a localized string similar to ¡El jugador fue reportado con éxito!.
         /// </summary>
         public static string SuccessNotification_PlayerReported {
             get {
@@ -1326,77 +1407,6 @@ namespace MasterMind_Client.Properties {
         public static string YouWonTriesModal_SecretCode {
             get {
                 return ResourceManager.GetString("YouWonTriesModal_SecretCode", resourceCulture);
-            }
-        }
-        /// <summary>
-        ///   Looks up a localized string similar to No puedes reportarte a ti mismo.
-        /// </summary>
-        public static string ErrorNotification_SelfReport {
-            get {
-                return ResourceManager.GetString("ErrorNotification_SelfReport", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ya reportaste a este jugador.
-        /// </summary>
-        public static string ErrorNotification_AlreadyReported {
-            get {
-                return ResourceManager.GetString("ErrorNotification_AlreadyReported", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Lenguaje inapropiado.
-        /// </summary>
-        public static string ProfilePage_ReportReasonInappropriateLanguage {
-            get {
-                return ResourceManager.GetString("ProfilePage_ReportReasonInappropriateLanguage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Trampas.
-        /// </summary>
-        public static string ProfilePage_ReportReasonCheating {
-            get {
-                return ResourceManager.GetString("ProfilePage_ReportReasonCheating", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Solo puedes invitar a tus amigos..
-        /// </summary>
-        public static string ErrorNotification_NotFriends {
-            get {
-                return ResourceManager.GetString("ErrorNotification_NotFriends", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to El jugador ya se unió a la sala..
-        /// </summary>
-        public static string ErrorNotification_PlayerAlreadyJoined {
-            get {
-                return ResourceManager.GetString("ErrorNotification_PlayerAlreadyJoined", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to No se pudo enviar la invitación. Intenta de nuevo más tarde..
-        /// </summary>
-        public static string ErrorNotification_InvitationNotSent {
-            get {
-                return ResourceManager.GetString("ErrorNotification_InvitationNotSent", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to ¡Invitación enviada por correo con éxito!.
-        /// </summary>
-        public static string SuccessNotification_InvitationSent {
-            get {
-                return ResourceManager.GetString("SuccessNotification_InvitationSent", resourceCulture);
             }
         }
     }

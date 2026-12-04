@@ -163,6 +163,7 @@ namespace MasterMind_Server.Repositories
         public string UpdateOnlineStatus(int playerId, bool isOnline)
         {
             using (var context = new MasterMindEntities(true))
+            using (var transaction = context.Database.BeginTransaction(IsolationLevel.Serializable))
             {
                 var player = context.Player.FirstOrDefault(p => p.player_id == playerId);
 
@@ -171,8 +172,14 @@ namespace MasterMind_Server.Repositories
                     return RepositoriesMessages.PlayerNotFound.ToString();
                 }
 
+                if (isOnline && player.is_online == OnlineValue)
+                {
+                    return RepositoriesMessages.PlayerAlreadyLoggedIn.ToString();
+                }
+
                 player.is_online = isOnline ? OnlineValue : OfflineValue;
                 context.SaveChanges();
+                transaction.Commit();
 
                 return RepositoriesMessages.Success.ToString();
             }
@@ -236,6 +243,83 @@ namespace MasterMind_Server.Repositories
 
                 return RepositoriesMessages.Success.ToString();
             }
+        }
+
+        public string DeletePlayer(int playerId, out string avatarPath)
+        {
+            avatarPath = null;
+
+            using (var context = new MasterMindEntities(true))
+            using (var transaction = context.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                var player = context.Player.FirstOrDefault(candidate => candidate.player_id == playerId);
+                if (player == null || player.is_guest)
+                {
+                    return RepositoriesMessages.PlayerNotFound.ToString();
+                }
+
+                if (IsPlayerInRoom(context, playerId))
+                {
+                    return RepositoriesMessages.PlayerInRoom.ToString();
+                }
+
+                DeletePlayerDependencies(context, playerId);
+                avatarPath = player.avatar_path;
+                context.Player.Remove(player);
+                context.SaveChanges();
+                transaction.Commit();
+
+                return RepositoriesMessages.Success.ToString();
+            }
+        }
+
+        private static bool IsPlayerInRoom(MasterMindEntities context, int playerId)
+        {
+            return context.MatchRoom.Any(
+                room => room.player_one_id == playerId || room.player_two_id == playerId);
+        }
+
+        private static void DeletePlayerDependencies(MasterMindEntities context, int playerId)
+        {
+            DeletePlayerAssociations(context, playerId);
+            DeletePlayerRecords(context, playerId);
+            DeletePlayerMatchHistory(context, playerId);
+        }
+
+        private static void DeletePlayerAssociations(MasterMindEntities context, int playerId)
+        {
+            context.VerificationCode.RemoveRange(
+                context.VerificationCode.Where(code => code.player_id == playerId));
+            context.Friendship.RemoveRange(context.Friendship.Where(friendship =>
+                friendship.requester_id == playerId || friendship.addressee_id == playerId));
+            context.GameInvitation.RemoveRange(context.GameInvitation.Where(invitation =>
+                invitation.requester_id == playerId || invitation.addressee_id == playerId));
+            context.PlayerReport.RemoveRange(context.PlayerReport.Where(report =>
+                report.reported_player_id == playerId || report.reported_by_player_id == playerId));
+        }
+
+        private static void DeletePlayerRecords(MasterMindEntities context, int playerId)
+        {
+            context.PlayerTriesRecords.RemoveRange(
+                context.PlayerTriesRecords.Where(record => record.player_id == playerId));
+            context.PlayerTimeTrialRecords.RemoveRange(
+                context.PlayerTimeTrialRecords.Where(record => record.player_id == playerId));
+        }
+
+        private static void DeletePlayerMatchHistory(MasterMindEntities context, int playerId)
+        {
+            var playerMatchIds = context.PlayerInMatch
+                .Where(match => match.player_id == playerId)
+                .Select(match => match.player_in_match_id)
+                .ToList();
+            context.MatchResults.RemoveRange(context.MatchResults.Where(result =>
+                playerMatchIds.Contains(result.player_one_results_id)
+                || playerMatchIds.Contains(result.player_two_results_id)));
+            context.RoundsTimeResults.RemoveRange(context.RoundsTimeResults.Where(result =>
+                playerMatchIds.Contains(result.player_in_match_id)));
+            context.RoundsTriesResults.RemoveRange(context.RoundsTriesResults.Where(result =>
+                playerMatchIds.Contains(result.player_in_match_id)));
+            context.PlayerInMatch.RemoveRange(context.PlayerInMatch.Where(match => match.player_id == playerId));
         }
 
         public bool IsGuest(string username)

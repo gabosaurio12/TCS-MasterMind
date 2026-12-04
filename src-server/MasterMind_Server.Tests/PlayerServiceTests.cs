@@ -7,7 +7,11 @@ using MasterMind_Server.Services;
 using MasterMind_Server.Tests.TestSupport;
 using NUnit.Framework;
 using System;
+using System.IO;
+using System.Linq;
 using System.ServiceModel;
+using System.Threading.Tasks;
+using FriendshipEntity = MasterMind_Server.Data.Friendship;
 using PlayerContract = MasterMind_Server.Contracts.Player;
 using PlayerEntity = MasterMind_Server.Data.Player;
 
@@ -17,6 +21,8 @@ namespace MasterMind_Server.Tests
     [NonParallelizable]
     public class PlayerServiceTests
     {
+        private const int ConcurrentLoginAttempts = 2;
+
         private PlayerService playerService;
 
         [SetUp]
@@ -33,13 +39,13 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
-        public void TestRegisterPlayerSmtpUnreachableReturnsSuccessEmailFailed()
+        public void TestRegisterPlayerSmtpUnreachableReturnsSuccess()
         {
             PlayerContract player = TestDataFactory.CreateContractPlayer();
 
             string result = playerService.RegisterPlayer(player);
 
-            Assert.That(result, Is.EqualTo(RepositoriesMessages.SuccessEmailFailed.ToString()));
+            Assert.That(result, Is.EqualTo(RepositoriesMessages.Success.ToString()));
         }
 
         [Test]
@@ -177,14 +183,13 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
-        public void TestLoginPlayerSmtpUnreachableThrowsSmtpServerError()
+        public void TestLoginPlayerSmtpUnreachableReturnsTrue()
         {
             PlayerEntity existingPlayer = TestDataFactory.CreatePlayer();
 
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => playerService.LoginPlayer(existingPlayer.username, TestDataFactory.DefaultPassword));
+            bool result = playerService.LoginPlayer(existingPlayer.username, TestDataFactory.DefaultPassword);
 
-            Assert.That(exception.Detail.Message, Is.EqualTo(ErrorMessages.SmtpServerError.ToString()));
+            Assert.That(result, Is.True);
         }
 
         [Test]
@@ -195,6 +200,68 @@ namespace MasterMind_Server.Tests
             bool result = playerService.LoginPlayer(existingPlayer.username, "WrongPassword123!");
 
             Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void TestLoginPlayerOnlineAccountCorrectPasswordThrowsAlreadyLoggedIn()
+        {
+            PlayerEntity existingPlayer = TestDataFactory.CreatePlayer();
+            TestDatabase.SetOnlineStatus(existingPlayer.player_id, PlayerRepository.OnlineValue);
+
+            var exception = Assert.Throws<FaultException<ErrorMessage>>(
+                () => playerService.LoginPlayer(existingPlayer.username, TestDataFactory.DefaultPassword));
+
+            Assert.That(exception.Detail.Message, Is.EqualTo(ErrorMessages.PlayerAlreadyLoggedIn.ToString()));
+        }
+
+        [Test]
+        public void TestLoginPlayerOnlineAccountWrongPasswordReturnsFalse()
+        {
+            PlayerEntity existingPlayer = TestDataFactory.CreatePlayer();
+            TestDatabase.SetOnlineStatus(existingPlayer.player_id, PlayerRepository.OnlineValue);
+
+            bool result = playerService.LoginPlayer(existingPlayer.username, "WrongPassword123!");
+
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void TestSetOnlineStatusAlreadyOnlineThrowsAlreadyLoggedIn()
+        {
+            PlayerEntity player = TestDataFactory.CreatePlayer();
+            playerService.SetOnlineStatus(player.player_id, true);
+
+            var exception = Assert.Throws<FaultException<ErrorMessage>>(
+                () => playerService.SetOnlineStatus(player.player_id, true));
+
+            Assert.That(exception.Detail.Message, Is.EqualTo(ErrorMessages.PlayerAlreadyLoggedIn.ToString()));
+        }
+
+        [Test]
+        public void TestSetOnlineStatusConcurrentCallsOnlyOneSucceeds()
+        {
+            PlayerEntity player = TestDataFactory.CreatePlayer();
+
+            var results = Enumerable.Range(0, ConcurrentLoginAttempts)
+                .Select(_ => Task.Run(() => TrySetOnline(player.player_id)))
+                .ToArray();
+            Task.WaitAll(results);
+
+            Assert.That(results.Count(task => task.Result), Is.EqualTo(1));
+        }
+
+        private bool TrySetOnline(int playerId)
+        {
+            try
+            {
+                playerService.SetOnlineStatus(playerId, true);
+
+                return true;
+            }
+            catch (FaultException<ErrorMessage>)
+            {
+                return false;
+            }
         }
 
         [Test]
@@ -218,7 +285,7 @@ namespace MasterMind_Server.Tests
                 context.SaveChanges();
             }
 
-            Assert.Throws<FaultException>(
+            Assert.Catch<FaultException>(
                 () => playerService.LoginPlayer(existingPlayer.username, TestDataFactory.DefaultPassword));
         }
 
@@ -534,6 +601,96 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
+        public void TestDeletePlayerRegisteredAccountReturnsSuccess()
+        {
+            PlayerEntity registeredPlayer = TestDataFactory.CreatePlayer();
+
+            string result = playerService.DeletePlayer(registeredPlayer.player_id);
+
+            Assert.That(result, Is.EqualTo(RepositoriesMessages.Success.ToString()));
+        }
+
+        [Test]
+        public void TestDeletePlayerRegisteredAccountRemovesAccount()
+        {
+            PlayerEntity registeredPlayer = TestDataFactory.CreatePlayer();
+
+            playerService.DeletePlayer(registeredPlayer.player_id);
+
+            Assert.That(TestDatabase.DoesPlayerExist(registeredPlayer.username), Is.False);
+        }
+
+        [Test]
+        public void TestDeletePlayerGuestThrowsPlayerNotFound()
+        {
+            PlayerEntity guest = CreateGuestPlayer();
+
+            Assert.That(
+                () => playerService.DeletePlayer(guest.player_id),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo(ErrorMessages.PlayerNotFound.ToString()));
+        }
+
+        [Test]
+        public void TestDeletePlayerUnknownIdThrowsPlayerNotFound()
+        {
+            Assert.That(
+                () => playerService.DeletePlayer(TestDataFactory.InvalidPlayerId),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo(ErrorMessages.PlayerNotFound.ToString()));
+        }
+
+        [Test]
+        public void TestDeletePlayerInRoomThrowsPlayerInRoom()
+        {
+            PlayerEntity registeredPlayer = TestDataFactory.CreatePlayer();
+            CreateRoomFor(registeredPlayer);
+
+            Assert.That(
+                () => playerService.DeletePlayer(registeredPlayer.player_id),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo(ErrorMessages.PlayerInRoom.ToString()));
+        }
+
+        [Test]
+        public void TestDeletePlayerRemovesAssociatedData()
+        {
+            PlayerEntity registeredPlayer = TestDataFactory.CreatePlayer();
+            PlayerEntity friend = TestDataFactory.CreatePlayer();
+            SeedPlayerData(registeredPlayer, friend);
+
+            playerService.DeletePlayer(registeredPlayer.player_id);
+
+            Assert.That(CountPlayerData(registeredPlayer.player_id), Is.Zero);
+        }
+
+        [Test]
+        public void TestDeletePlayerRemovesAvatarFile()
+        {
+            PlayerEntity registeredPlayer = TestDataFactory.CreatePlayer();
+            string avatarFileName = "avatar_" + registeredPlayer.player_id + "_server_test.jpg";
+            string avatarDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Avatars");
+            string avatarPath = Path.Combine(avatarDirectory, avatarFileName);
+            Directory.CreateDirectory(avatarDirectory);
+            File.WriteAllBytes(avatarPath, new byte[] { 1 });
+            SetAvatarPath(registeredPlayer.player_id, avatarFileName);
+
+            try
+            {
+                playerService.DeletePlayer(registeredPlayer.player_id);
+
+                Assert.That(File.Exists(avatarPath), Is.False);
+            }
+            finally
+            {
+                if (File.Exists(avatarPath))
+                {
+                    File.Delete(avatarPath);
+                }
+            }
+        }
+
+        [Test]
         public void TestLoginPlayerGuestUsernameReturnsFalse()
         {
             PlayerEntity guest = CreateGuestPlayer();
@@ -570,6 +727,119 @@ namespace MasterMind_Server.Tests
             playerService.CreateGuest(guestName);
 
             return TestDatabase.GetPlayerByUsername(guestName);
+        }
+
+        private static void SeedPlayerData(PlayerEntity player, PlayerEntity friend)
+        {
+            SeedVerificationAndFriendship(player, friend);
+            SeedPlayerRecords(player.player_id);
+            SeedPlayerMatchHistory(player, friend);
+            TestDatabase.SeedReports(player.player_id, friend.player_id, 1);
+        }
+
+        private static void SeedVerificationAndFriendship(PlayerEntity player, PlayerEntity friend)
+        {
+            using (var context = new MasterMindEntities(true))
+            {
+                context.VerificationCode.Add(new VerificationCode
+                {
+                    player_id = player.player_id,
+                    verification_code = "12345",
+                    created_at = DateTime.UtcNow
+                });
+                context.Friendship.Add(new FriendshipEntity
+                {
+                    requester_id = player.player_id,
+                    addressee_id = friend.player_id,
+                    status_id = context.RequestStatusCatalog.First().request_status_id
+                });
+                context.SaveChanges();
+            }
+        }
+
+        private static void SeedPlayerRecords(int playerId)
+        {
+            using (var context = new MasterMindEntities(true))
+            {
+                context.PlayerTriesRecords.Add(new PlayerTriesRecords
+                {
+                    player_id = playerId,
+                    tries_record = 4,
+                    rank = 1
+                });
+                context.PlayerTimeTrialRecords.Add(new PlayerTimeTrialRecords
+                {
+                    player_id = playerId,
+                    time_record = 10,
+                    rank = 1
+                });
+                context.SaveChanges();
+            }
+        }
+
+        private static void SeedPlayerMatchHistory(PlayerEntity player, PlayerEntity opponent)
+        {
+            using (var context = new MasterMindEntities(true))
+            {
+                var playerMatch = new PlayerInMatch { player_id = player.player_id };
+                var opponentMatch = new PlayerInMatch { player_id = opponent.player_id };
+                context.PlayerInMatch.Add(playerMatch);
+                context.PlayerInMatch.Add(opponentMatch);
+                context.SaveChanges();
+                context.MatchResults.Add(new MatchResults
+                {
+                    player_one_results_id = playerMatch.player_in_match_id,
+                    player_two_results_id = opponentMatch.player_in_match_id
+                });
+                context.RoundsTimeResults.Add(new RoundsTimeResults
+                {
+                    player_in_match_id = playerMatch.player_in_match_id,
+                    round = 1,
+                    time = 10
+                });
+                context.RoundsTriesResults.Add(new RoundsTriesResults
+                {
+                    player_in_match_id = playerMatch.player_in_match_id,
+                    round = 1,
+                    tries = 4
+                });
+                context.SaveChanges();
+            }
+        }
+
+        private static void SetAvatarPath(int playerId, string avatarPath)
+        {
+            using (var context = new MasterMindEntities(true))
+            {
+                context.Player.First(player => player.player_id == playerId).avatar_path = avatarPath;
+                context.SaveChanges();
+            }
+        }
+
+        private static int CountPlayerData(int playerId)
+        {
+            using (var context = new MasterMindEntities(true))
+            {
+                var playerMatchIds = context.PlayerInMatch
+                    .Where(match => match.player_id == playerId)
+                    .Select(match => match.player_in_match_id)
+                    .ToList();
+                return context.VerificationCode.Count(code => code.player_id == playerId)
+                    + context.Friendship.Count(friendship =>
+                        friendship.requester_id == playerId || friendship.addressee_id == playerId)
+                    + context.PlayerReport.Count(report =>
+                        report.reported_player_id == playerId || report.reported_by_player_id == playerId)
+                    + context.PlayerTriesRecords.Count(record => record.player_id == playerId)
+                    + context.PlayerTimeTrialRecords.Count(record => record.player_id == playerId)
+                    + context.MatchResults.Count(result =>
+                        playerMatchIds.Contains(result.player_one_results_id)
+                        || playerMatchIds.Contains(result.player_two_results_id))
+                    + context.RoundsTimeResults.Count(result =>
+                        playerMatchIds.Contains(result.player_in_match_id))
+                    + context.RoundsTriesResults.Count(result =>
+                        playerMatchIds.Contains(result.player_in_match_id))
+                    + playerMatchIds.Count;
+            }
         }
 
         private static int CreateRoomFor(PlayerEntity owner)

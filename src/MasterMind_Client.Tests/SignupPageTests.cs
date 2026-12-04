@@ -11,6 +11,7 @@ namespace MasterMind_Client.UITests
         private Application app;
         private UIA3Automation automation;
         private Window window;
+        private string? testUsername;
 
         [OneTimeSetUp]
         public void LaunchApp()
@@ -34,18 +35,7 @@ namespace MasterMind_Client.UITests
 
         private Window LaunchClient()
         {
-            var exePath = @"D:\mazin\Documents\Codigos\TCS-MasterMind\src\MasterMind_Client\bin\Debug\MasterMind_Client.exe";
-            var psi = new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = exePath,
-                WorkingDirectory = Path.GetDirectoryName(exePath)
-            };
-            app = Application.Launch(psi);
-            automation = new UIA3Automation();
-
-            var mainWindow = app.GetMainWindow(automation, TimeSpan.FromSeconds(15));
-            Assert.That(mainWindow, Is.Not.Null, "Can't get the main window of the project.");
-
+            app = ClientTestLauncher.Launch(out automation, out var mainWindow);
             return mainWindow;
         }
 
@@ -63,8 +53,24 @@ namespace MasterMind_Client.UITests
         [OneTimeTearDown]
         public void CloseApp()
         {
-            app.Close();
-            automation.Dispose();
+            try
+            {
+                app?.Close();
+            }
+            finally
+            {
+                try
+                {
+                    automation?.Dispose();
+                }
+                finally
+                {
+                    if (!string.IsNullOrWhiteSpace(testUsername))
+                    {
+                        ClientTestLauncher.DeleteTestPlayer(testUsername);
+                    }
+                }
+            }
         }
 
         [Test]
@@ -90,10 +96,12 @@ namespace MasterMind_Client.UITests
         [Test]
         public void TestRegisterSuccess()
         {
+            string testIdentity = Guid.NewGuid().ToString("N");
+            testUsername = ClientTestLauncher.TestSignupUsernamePrefix + testIdentity;
             var usernameBox = window.FindFirstDescendant(cf => cf.ByAutomationId("UsernameTxt")).AsTextBox();
-            usernameBox?.Text = "TestUser";
+            usernameBox?.Text = testUsername;
             var emailBox = window.FindFirstDescendant(cf => cf.ByAutomationId("EmailTxt")).AsTextBox();
-            emailBox?.Text = "test@email.com";
+            emailBox?.Text = $"uitest_{testIdentity}@example.invalid";
             var passwordBox = window.FindFirstDescendant(cf => cf.ByAutomationId("PasswordTxt")).AsTextBox();
             passwordBox?.Text = "TestUser123";
 
@@ -103,7 +111,8 @@ namespace MasterMind_Client.UITests
             Window successModal = Retry.WhileNull(() =>
             {
                 var allWindows = app.GetAllTopLevelWindows(automation);
-                return allWindows.FirstOrDefault(w => w.Title.Contains("Éxito"));
+                return allWindows.FirstOrDefault(w =>
+                    w.Title.Contains("Éxito") || w.Title.Contains("Success"));
             }, timeout: TimeSpan.FromSeconds(10)).Result!;
 
             Assert.That(successModal, Is.Not.Null, "The SuccessNotificationModal didn't appear.");            
