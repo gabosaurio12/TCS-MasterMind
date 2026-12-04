@@ -51,6 +51,7 @@
     <Compile Include="ViewModels\Modals\GameOverTriesViewModel.cs" />
     <Compile Include="ViewModels\Modals\YouWonTriesViewModel.cs" />
     <Compile Include="ViewModels\Modals\MatchMenuViewModel.cs" />
+    <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\NoOpLobbyCallback.cs" />
     <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\RoomEscapeNotifier.cs" />
     <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\ClueColour.cs" />
     <Compile Include="ViewModels\Pages\MatchPages\MatchHelpers\MatchClueSlotViewModel.cs" />

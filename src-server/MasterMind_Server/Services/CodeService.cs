@@ -15,6 +15,7 @@ namespace MasterMind_Server.Services
     internal class CodeService : ICodeService
     {
         private readonly static ILog logger = LogManager.GetLogger(typeof(CodeService));
+        private const string CodeCouldNotBeEmailedMessage = "The verification code could not be emailed.";
 
         public bool AuthVerificationCode(string username, string code)
         {
@@ -68,19 +69,19 @@ namespace MasterMind_Server.Services
             }
             catch (FaultException<ErrorMessage> ex)
             {
-                logger.Warn("The verification code could not be emailed.", ex);
+                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
             }
             catch (SmtpException ex)
             {
-                logger.Warn("The verification code could not be emailed.", ex);
+                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
             }
             catch (FormatException ex)
             {
-                logger.Warn("The verification code could not be emailed.", ex);
+                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
             }
             catch (InvalidOperationException ex)
             {
-                logger.Warn("The verification code could not be emailed.", ex);
+                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
             }
         }
 

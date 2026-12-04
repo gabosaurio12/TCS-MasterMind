@@ -8,7 +8,7 @@ using System.IO;
 
 namespace MasterMind_Server.Services.ClassHelpers
 {
-    internal class AvatarImageProcessor
+    internal static class AvatarImageProcessor
     {
         private const int MaximumAvatarBytes = 102400;
         private const int MaximumAvatarDimension = 512;
@@ -20,7 +20,7 @@ namespace MasterMind_Server.Services.ClassHelpers
 
         private readonly static ILog logger = LogManager.GetLogger(typeof(AvatarImageProcessor));
 
-        public byte[] Compress(byte[] sourceContent)
+        public static byte[] Compress(byte[] sourceContent)
         {
             try
             {
@@ -50,7 +50,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             }
         }
 
-        private void ValidateDimensions(Image image)
+        private static void ValidateDimensions(Image image)
         {
             if (image.Width > MaximumDecodedDimension || image.Height > MaximumDecodedDimension)
             {
@@ -59,7 +59,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             }
         }
 
-        private byte[] EncodeWithinLimit(Image image)
+        private static byte[] EncodeWithinLimit(Image image)
         {
             Size currentSize = CalculateTargetSize(image);
 
@@ -86,7 +86,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             throw new InvalidOperationException(ErrorMessages.ImageProcessingError.ToString());
         }
 
-        private byte[] EncodeWithFallingQuality(Image image, Size targetSize)
+        private static byte[] EncodeWithFallingQuality(Image image, Size targetSize)
         {
             byte[] smallest = null;
 
@@ -108,7 +108,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             return smallest;
         }
 
-        private Size CalculateTargetSize(Image image)
+        private static Size CalculateTargetSize(Image image)
         {
             int longestSide = Math.Max(image.Width, image.Height);
 
@@ -124,7 +124,7 @@ namespace MasterMind_Server.Services.ClassHelpers
                 Math.Max(1, (int)(image.Height * ratio)));
         }
 
-        private Bitmap RenderToBitmap(Image image, Size targetSize)
+        private static Bitmap RenderToBitmap(Image image, Size targetSize)
         {
             var bitmap = new Bitmap(targetSize.Width, targetSize.Height, PixelFormat.Format24bppRgb);
 
@@ -141,7 +141,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             return bitmap;
         }
 
-        private byte[] EncodeJpeg(Bitmap bitmap, int quality)
+        private static byte[] EncodeJpeg(Bitmap bitmap, int quality)
         {
             ImageCodecInfo codec = GetJpegCodec();
 
@@ -158,7 +158,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             }
         }
 
-        private ImageCodecInfo GetJpegCodec()
+        private static ImageCodecInfo GetJpegCodec()
         {
             foreach (ImageCodecInfo codec in ImageCodecInfo.GetImageEncoders())
             {
@@ -177,7 +177,7 @@ namespace MasterMind_Server.Services.ClassHelpers
                 Enum.IsDefined(typeof(ErrorMessages), reason);
         }
 
-        private Size ReduceSize(Size currentSize)
+        private static Size ReduceSize(Size currentSize)
         {
             int width = Math.Max(1, (int)(currentSize.Width * ResizeRatio));
             int height = Math.Max(1, (int)(currentSize.Height * ResizeRatio));

@@ -353,7 +353,7 @@ namespace MasterMind_Server.Repositories
             changeContext.Db.SaveChanges();
         }
 
-        private void DeleteRoom(MasterMindEntities dbContext, MatchRoom room)
+        private static void DeleteRoom(MasterMindEntities dbContext, MatchRoom room)
         {
             var playerInMatchIds = GetPlayerByUsernameInMatchIds(dbContext, room.match_room_id);
             dbContext.MatchRoom.Remove(room);
@@ -361,7 +361,7 @@ namespace MasterMind_Server.Repositories
             DeleteOrphanedPlayerInMatch(dbContext, playerInMatchIds);
         }
 
-        private List<int> GetPlayerByUsernameInMatchIds(MasterMindEntities dbContext, int roomId)
+        private static List<int> GetPlayerByUsernameInMatchIds(MasterMindEntities dbContext, int roomId)
         {
             var results = dbContext.MatchResults
                 .Where(result => result.match_room_id == roomId)
@@ -374,7 +374,7 @@ namespace MasterMind_Server.Repositories
                 .ToList();
         }
 
-        private void DeleteOrphanedPlayerInMatch(MasterMindEntities dbContext, List<int> playerInMatchIds)
+        private static void DeleteOrphanedPlayerInMatch(MasterMindEntities dbContext, List<int> playerInMatchIds)
         {
             if (playerInMatchIds.Count == 0)
             {
@@ -394,7 +394,7 @@ namespace MasterMind_Server.Repositories
             dbContext.SaveChanges();
         }
 
-        private List<int> GetReferencedPlayerInMatchIds(MasterMindEntities dbContext, List<int> playerInMatchIds)
+        private static List<int> GetReferencedPlayerInMatchIds(MasterMindEntities dbContext, List<int> playerInMatchIds)
         {
             var results = dbContext.MatchResults
                 .Where(result => playerInMatchIds.Contains(result.player_one_results_id)
@@ -578,7 +578,7 @@ namespace MasterMind_Server.Repositories
             return null;
         }
 
-        private int? FindPrivacyId(MasterMindEntities dbContext, RoomPrivacy privacy)
+        private static int? FindPrivacyId(MasterMindEntities dbContext, RoomPrivacy privacy)
         {
             var catalog = dbContext.PrivacyCatalog
                 .FirstOrDefault(entity => entity.privacy == privacy.ToString());
@@ -592,7 +592,7 @@ namespace MasterMind_Server.Repositories
             return id;
         }
 
-        private int? FindGameModeId(MasterMindEntities dbContext, string gamemode)
+        private static int? FindGameModeId(MasterMindEntities dbContext, string gamemode)
         {
             if (string.IsNullOrWhiteSpace(gamemode))
             {
@@ -616,7 +616,7 @@ namespace MasterMind_Server.Repositories
             return id;
         }
 
-        private int? FindDifficultyId(MasterMindEntities dbContext, string difficulty)
+        private static int? FindDifficultyId(MasterMindEntities dbContext, string difficulty)
         {
             if (string.IsNullOrWhiteSpace(difficulty))
             {
