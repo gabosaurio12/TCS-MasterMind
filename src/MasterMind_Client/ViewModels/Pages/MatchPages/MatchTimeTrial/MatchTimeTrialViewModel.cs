@@ -110,7 +110,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
             DetachEvents();
             Clock.Dispose();
             Unsubscribe();
-            connection.Dispose();
+            connection.DisposeResources();
         }
 
         private MatchRowViewModel CurrentRow => TriesRows[currentRowIndex];

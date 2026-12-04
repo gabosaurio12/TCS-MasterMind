@@ -122,7 +122,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             callbackHandler.OpponentAbandoned -= OnOpponentAbandoned;
             callbackHandler.OpponentConnectionLost -= OnOpponentConnectionLost;
             Unsubscribe();
-            connection.Dispose();
+            connection.DisposeResources();
         }
 
         private MatchRowViewModel CurrentRow => TriesRows[currentRowIndex];
