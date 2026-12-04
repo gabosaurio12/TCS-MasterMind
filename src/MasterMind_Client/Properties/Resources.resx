@@ -564,4 +564,7 @@
   <data name="GuestModal_Play" xml:space="preserve">
     <value>Jugar</value>
   </data>
+  <data name="ErrorNotification_PlayerAlreadyLoggedIn" xml:space="preserve">
+    <value>Ya hay un usuario jugando con esta cuenta</value>
+  </data>
 </root>

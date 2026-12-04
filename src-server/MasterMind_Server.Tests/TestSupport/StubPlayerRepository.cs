@@ -73,6 +73,11 @@ namespace MasterMind_Server.Tests.TestSupport
             return innerRepository.DeleteGuest(playerId);
         }
 
+        public string DeletePlayer(int playerId, out string avatarPath)
+        {
+            return innerRepository.DeletePlayer(playerId, out avatarPath);
+        }
+
         public bool IsGuest(string username)
         {
             return innerRepository.IsGuest(username);

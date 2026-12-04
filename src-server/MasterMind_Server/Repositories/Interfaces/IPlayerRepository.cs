@@ -34,6 +34,8 @@ namespace MasterMind_Server.Repositories.Interfaces
 
         string DeleteGuest(int playerId);
 
+        string DeletePlayer(int playerId, out string avatarPath);
+
         bool IsGuest(string username);
 
         string GetGuestUsername(int playerId);

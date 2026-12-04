@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using MasterMind_Client.Helpers;
 using MasterMind_Client.ViewModels.Base;
 using MasterMind_Client.ViewModels.Services;
@@ -20,16 +21,27 @@ namespace MasterMind_Client.ViewModels.Pages
         public RelayCommand LanguageCommand { get; }
 
         private readonly INavigationService navigationService;
+        private readonly IDialogService dialogService;
 
         public MainPageViewModel(INavigationService navigationService, IDialogService dialogService)
         {
             this.navigationService = navigationService;
+            this.dialogService = dialogService;
             PlayCommand = new RelayCommand(_ => NavigateTo("Pages/RoomsPages/RoomsPage.xaml"));
             ProfileCommand = new RelayCommand(_ => NavigateTo("Pages/ProfilePage.xaml"));
             FriendsCommand = new RelayCommand(_ => dialogService.ShowFriends());
             ExitCommand = new RelayCommand(_ => dialogService.ShowLogOut());
             LanguageCommand = new RelayCommand(_ => ChangeLanguage());
-            _ = CurrentPlayer.Instance.RegisterOnlineAsync();
+            _ = RegisterOnline();
+        }
+
+        private async Task RegisterOnline()
+        {
+            if (!await CurrentPlayer.Instance.RegisterOnlineAsync())
+            {
+                dialogService.ShowError(Properties.Resources.ErrorNotification_PlayerAlreadyLoggedIn);
+                NavigateTo("Pages/LoginPage.xaml");
+            }
         }
 
         private void NavigateTo(string uri)
