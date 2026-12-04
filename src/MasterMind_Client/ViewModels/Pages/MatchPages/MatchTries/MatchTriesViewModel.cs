@@ -127,9 +127,9 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
 
         private MatchRowViewModel CurrentRow => TriesRows[currentRowIndex];
 
-        public void OnReconnectingChanged(bool isReconnectingNow)
+        public void OnReconnectingChanged(bool isReconnecting)
         {
-            IsReconnecting = isReconnectingNow;
+            IsReconnecting = isReconnecting;
         }
 
         public Task OnReconnected(MatchSession session)

@@ -47,9 +47,9 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
                     logger.Warn("Reconnection attempt failed.");
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException ex)
             {
-                logger.Warn("Reconnection window closed without a session.");
+                logger.Warn("Reconnection window closed without a session.", ex);
                 return null;
             }
         }

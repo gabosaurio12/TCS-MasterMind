@@ -472,9 +472,9 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
             CommandManager.InvalidateRequerySuggested();
         }
 
-        public void OnReconnectingChanged(bool isReconnectingNow)
+        public void OnReconnectingChanged(bool isReconnecting)
         {
-            IsReconnecting = isReconnectingNow;
+            IsReconnecting = isReconnecting;
         }
 
         public async Task OnReconnected(MatchSession session)
