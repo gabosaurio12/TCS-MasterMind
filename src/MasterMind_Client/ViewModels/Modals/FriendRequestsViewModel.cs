@@ -137,10 +137,10 @@ namespace MasterMind_Client.ViewModels.Modals
         {
             var playerService = ServiceClientFactory.CreatePlayerClient();
             var username = AddresseeUsername.Trim();
-            var addressee = playerService.GetPlayerByUsername(username);
-            if (addressee.PlayerId > 0)
+            try
             {
-                try
+                var addressee = playerService.GetPlayerByUsername(username);
+                if (addressee.PlayerId > 0)
                 {
                     var result = friendService.SendFriendRequest(addressee.PlayerId, CurrentPlayer.Instance.Id);
 
@@ -161,25 +161,25 @@ namespace MasterMind_Client.ViewModels.Modals
                         dialogService.ShowError(Properties.Resources.ErrorNotification_ErrorSendingFriendRequest);
                     }
                 }
-                catch (FaultException<FriendsService.ErrorMessage> faultException)
+                else
                 {
-                    logger.Error(faultException);
-                    dialogService.ShowServerError(faultException.Detail.Message);
-                }
-                catch (FaultException faultException)
-                {
-                    logger.Error(faultException);
-                    dialogService.ShowServerError(faultException.Message);
-                }
-                catch (CommunicationException communicationException)
-                {
-                    logger.Error(communicationException);
-                    dialogService.ShowServerError(Properties.Resources.ErrorNotification_ServerDisconnected);
+                    dialogService.ShowError(Properties.Resources.ErrorNotification_UsernameNotFound);
                 }
             }
-            else
+            catch (FaultException<FriendsService.ErrorMessage> faultException)
             {
-                dialogService.ShowError(Properties.Resources.ErrorNotification_UsernameNotFound);
+                logger.Error(faultException);
+                dialogService.ShowServerError(faultException.Detail.Message);
+            }
+            catch (FaultException faultException)
+            {
+                logger.Error(faultException);
+                dialogService.ShowServerError(faultException.Message);
+            }
+            catch (CommunicationException communicationException)
+            {
+                logger.Error(communicationException);
+                dialogService.ShowServerError(Properties.Resources.ErrorNotification_ServerDisconnected);
             }
         }
 
