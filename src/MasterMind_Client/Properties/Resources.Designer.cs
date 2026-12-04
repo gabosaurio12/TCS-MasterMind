@@ -745,7 +745,7 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The connection to the match was lost..
+        ///   Looks up a localized string similar to The connection to the match was lost. The match was not recorded..
         /// </summary>
         public static string MatchTimeTrial_ReconnectFailed {
             get {
@@ -795,6 +795,15 @@ namespace MasterMind_Client.Properties {
         public static string MatchTries_Opponent {
             get {
                 return ResourceManager.GetString("MatchTries_Opponent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your opponent lost the connection and the match was not recorded. You win by default!.
+        /// </summary>
+        public static string MatchTries_OpponentConnectionLost {
+            get {
+                return ResourceManager.GetString("MatchTries_OpponentConnectionLost", resourceCulture);
             }
         }
         

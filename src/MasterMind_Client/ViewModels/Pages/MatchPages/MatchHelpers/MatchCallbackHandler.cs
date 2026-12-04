@@ -14,6 +14,8 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
 
         public event EventHandler<string> OpponentAbandoned;
 
+        public event EventHandler<string> OpponentConnectionLost;
+
         public event EventHandler<int> TimeTrialStarted;
 
         public void OnOpponentFinishedCallback(OpponentProgress progress)
@@ -29,6 +31,11 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
         public void OnOpponentAbandonedCallback(string username)
         {
             RaiseOnUiThread(OpponentAbandoned, username);
+        }
+
+        public void OnOpponentConnectionLostCallback(string username)
+        {
+            RaiseOnUiThread(OpponentConnectionLost, username);
         }
 
         public void OnTimeTrialStartedCallback(int remainingMs)

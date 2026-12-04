@@ -1,4 +1,3 @@
-using MasterMind_Client.ServerEndpoints;
 using log4net;
 using MasterMind_Client.Helpers;
 using MasterMind_Client.MatchService;
@@ -11,14 +10,14 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.ServiceModel;
 using System.Threading.Tasks;
-using System.Windows;
 using System.Windows.Input;
 
 namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
 {
-    public class MatchTriesViewModel : ViewModelBase
+    public class MatchTriesViewModel : ViewModelBase, MatchConnectionGuard.IListener
     {
         private const string RoomsPageRoute = "Pages/RoomsPages/RoomsPage.xaml";
+        private const string MainPageRoute = "Pages/MainPage.xaml";
         private const string TriesExhaustedResult = "TriesExhausted";
 
         private static readonly ILog logger = LogManager.GetLogger(typeof(MatchTriesViewModel));
@@ -27,8 +26,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
         private readonly INavigationService navigationService;
         private readonly IDialogService dialogService;
         private readonly MatchCallbackHandler callbackHandler = new MatchCallbackHandler();
-        private readonly MatchReconnector reconnector;
-        private MatchServiceClient matchService;
+        private readonly MatchConnectionGuard connection;
 
         private int remainingTries;
         private int maxTries;
@@ -88,14 +86,12 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             this.navigationService = navigationService;
             this.dialogService = dialogService;
             roomId = RouteQuery.GetInt(uri, "roomId");
-            
-            reconnector = new MatchReconnector(callbackHandler);
-            matchService = ServiceClientFactory.CreateMatchClient(new InstanceContext(callbackHandler));
-            AttachChannelEvents();
+            connection = new MatchConnectionGuard(callbackHandler, CurrentPlayer.Instance.Username, this);
 
             callbackHandler.OpponentFinished += OnOpponentFinished;
             callbackHandler.RoundResolved += OnRoundResolved;
             callbackHandler.OpponentAbandoned += OnOpponentAbandoned;
+            callbackHandler.OpponentConnectionLost += OnOpponentConnectionLost;
 
             CreateBoard();
             CreatePalette();
@@ -124,58 +120,45 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             callbackHandler.OpponentFinished -= OnOpponentFinished;
             callbackHandler.RoundResolved -= OnRoundResolved;
             callbackHandler.OpponentAbandoned -= OnOpponentAbandoned;
-            DetachChannelEvents();
+            callbackHandler.OpponentConnectionLost -= OnOpponentConnectionLost;
             Unsubscribe();
-            CloseClient(matchService);
+            connection.Dispose();
         }
 
         private MatchRowViewModel CurrentRow => TriesRows[currentRowIndex];
 
-        private void AttachChannelEvents()
+        public void OnReconnectingChanged(bool isReconnecting)
         {
-            matchService.InnerChannel.Faulted += OnChannelLost;
-            matchService.InnerChannel.Closed += OnChannelLost;
+            IsReconnecting = isReconnecting;
         }
 
-        private void DetachChannelEvents()
+        public Task OnReconnected(MatchSession session)
         {
-            matchService.InnerChannel.Faulted -= OnChannelLost;
-            matchService.InnerChannel.Closed -= OnChannelLost;
-        }
-
-        private void OnChannelLost(object sender, EventArgs e)
-        {
-            Application.Current?.Dispatcher.BeginInvoke((Action)(async () => await ReconnectAsync()));
-        }
-
-        private async Task ReconnectAsync()
-        {
-            if (disposed || IsReconnecting)
+            if (!session.Snapshot.IsActive)
             {
-                return;
+                LeaveAfterConnectionLost(ReturnToRoom);
+                return Task.CompletedTask;
             }
 
-            IsReconnecting = true;
-            DetachChannelEvents();
-            matchService.Abort();
-            var session = await reconnector.ReconnectAsync(CurrentPlayer.Instance.Username);
-            IsReconnecting = false;
-            if (session == null || disposed || !session.Snapshot.IsActive)
-            {
-                session?.Client.Abort();
-                LeaveAfterConnectionLost();
-                return;
-            }
-
-            matchService = session.Client;
-            AttachChannelEvents();
             Score.Update(session.Snapshot.Scores, CurrentPlayer.Instance.Username);
+            return Task.CompletedTask;
         }
 
-        private void LeaveAfterConnectionLost()
+        public void OnConnectionLost()
         {
+            LeaveAfterConnectionLost(NavigateToMainPage);
+        }
+
+        private void LeaveAfterConnectionLost(Action destination)
+        {
+            CloseRound();
             dialogService.ShowError(Properties.Resources.MatchTimeTrial_ReconnectFailed);
-            ReturnToRoom();
+            destination();
+        }
+
+        private void NavigateToMainPage()
+        {
+            NavigateTo(MainPageRoute);
         }
 
         private void CreateBoard()
@@ -247,14 +230,15 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
 
         private bool CanSubmitTry()
         {
-            return RemainingTries > 0 && !isSending && !isFinished && !IsMenuOpen && CurrentRow.IsComplete;
+            return RemainingTries > 0 && !isSending && !isFinished && !IsMenuOpen && !IsReconnecting
+                && CurrentRow.IsComplete;
         }
 
         private async Task<bool> SubscribeAsync()
         {
             try
             {
-                await matchService.SubscribeAsync(CurrentPlayer.Instance.Username);
+                await connection.Client.SubscribeAsync(CurrentPlayer.Instance.Username);
                 isSubscribed = true;
             }
             catch (FaultException<MatchService.ErrorMessage> faultException)
@@ -286,7 +270,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             isSubscribed = false;
             try
             {
-                matchService.Unsubscribe(CurrentPlayer.Instance.Username);
+                connection.Client.Unsubscribe(CurrentPlayer.Instance.Username);
             }
             catch (Exception exception) when (exception is CommunicationException
                 || exception is TimeoutException)
@@ -299,7 +283,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
         {
             try
             {
-                maxTries = await matchService.GetMaxTriesAsync(CurrentPlayer.Instance.Username);
+                maxTries = await connection.Client.GetMaxTriesAsync(CurrentPlayer.Instance.Username);
                 RemainingTries = maxTries;
             }
             catch (FaultException<ErrorMessage> faultException)
@@ -338,7 +322,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
         {
             try
             {
-                var clues = await matchService.ValidateTryAsync(
+                var clues = await connection.Client.ValidateTryAsync(
                     CurrentPlayer.Instance.Username, MatchColourMapper.ToCodeTry(code));
                 HandleClues(clues, code);
             }
@@ -461,6 +445,16 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
 
         private void OnOpponentAbandoned(object sender, string username)
         {
+            EndRoundForOpponent(Properties.Resources.MatchTries_OpponentAbandoned);
+        }
+
+        private void OnOpponentConnectionLost(object sender, string username)
+        {
+            EndRoundForOpponent(Properties.Resources.MatchTries_OpponentConnectionLost);
+        }
+
+        private void EndRoundForOpponent(string message)
+        {
             if (disposed || isRoundClosed)
             {
                 return;
@@ -468,7 +462,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
 
             CloseRound();
             dialogService.CloseMatchMenu();
-            dialogService.ShowSuccess(Properties.Resources.MatchTries_OpponentAbandoned, ReturnToRoom);
+            dialogService.ShowSuccess(message, ReturnToRoom);
         }
 
         private void CloseRound()
@@ -540,24 +534,6 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
         private void NavigateTo(string route)
         {
             navigationService.Navigate(new Uri(route, UriKind.Relative));
-        }
-
-        private static void CloseClient(ICommunicationObject client)
-        {
-            try
-            {
-                client.Close();
-            }
-            catch (CommunicationException communicationException)
-            {
-                logger.Warn(communicationException);
-                client.Abort();
-            }
-            catch (TimeoutException timeoutException)
-            {
-                logger.Warn(timeoutException);
-                client.Abort();
-            }
         }
     }
 }
