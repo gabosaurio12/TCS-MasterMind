@@ -59,7 +59,7 @@ namespace MasterMind_Server.Services.ClassHelpers
             }
         }
 
-        private byte[] EncodeWithinLimit(Image image)
+        private static byte[] EncodeWithinLimit(Image image)
         {
             Size currentSize = CalculateTargetSize(image);
 
