@@ -3,10 +3,12 @@ using MasterMind_Server.Repositories.ClassHelpers;
 using MasterMind_Server.Repositories.Dtos;
 using MasterMind_Server.Repositories.Enums;
 using MasterMind_Server.Repositories.Interfaces;
+using MasterMind_Server.Services.ErrorHelpers;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
 using System.Linq;
 
 namespace MasterMind_Server.Repositories
@@ -28,7 +30,15 @@ namespace MasterMind_Server.Repositories
                 player.password = BCrypt.Net.BCrypt.HashPassword(player.password);
 
                 Context.Player.Add(player);
-                Context.SaveChanges();
+                try
+                {
+                    Context.SaveChanges();
+                }
+                catch (DbUpdateException ex) when (DbFaultClassifier.IsUniqueViolation(ex))
+                {
+                    Context.Entry(player).State = EntityState.Detached;
+                    return ValidateData(player);
+                }
 
                 validationResult = RepositoriesMessages.Success.ToString();
             }

@@ -745,7 +745,7 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The connection to the match was lost. The match was not recorded..
+        ///   Looks up a localized string similar to Se perdió la conexión con la partida. La partida no se registró..
         /// </summary>
         public static string MatchTimeTrial_ReconnectFailed {
             get {
@@ -754,7 +754,7 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Reconnecting to the server....
+        ///   Looks up a localized string similar to Reconectando con el servidor....
         /// </summary>
         public static string MatchTimeTrial_Reconnecting {
             get {
@@ -763,7 +763,7 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Remaining Time:.
+        ///   Looks up a localized string similar to Tiempo restante:.
         /// </summary>
         public static string MatchTimeTrial_RemainingTime {
             get {
@@ -772,7 +772,7 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Time is up!.
+        ///   Looks up a localized string similar to ¡Se acabó el tiempo!.
         /// </summary>
         public static string MatchTimeTrial_TimeIsUp {
             get {
@@ -799,20 +799,20 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your opponent lost the connection and the match was not recorded. You win by default!.
-        /// </summary>
-        public static string MatchTries_OpponentConnectionLost {
-            get {
-                return ResourceManager.GetString("MatchTries_OpponentConnectionLost", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Tu rival abandonó la partida. ¡Ganas por defecto!.
         /// </summary>
         public static string MatchTries_OpponentAbandoned {
             get {
                 return ResourceManager.GetString("MatchTries_OpponentAbandoned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tu rival perdió la conexión y la partida no se registró. ¡Ganas por defecto!.
+        /// </summary>
+        public static string MatchTries_OpponentConnectionLost {
+            get {
+                return ResourceManager.GetString("MatchTries_OpponentConnectionLost", resourceCulture);
             }
         }
         

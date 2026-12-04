@@ -291,6 +291,16 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
                 PlayerTwo = CreateCurrentPlayerSlot();
                 PlayerOne = CreateOpponentSlot(room.PlayerOneUsername);
             }
+
+            if (PlayerOne.IsReady)
+            {
+                PlayerOne.SetReady();
+            }
+
+            if (PlayerTwo.IsReady)
+            {
+                PlayerTwo.SetReady();
+            }
         }
 
         private void SetPlayersEscaped(Room room, PlayerStatus status)

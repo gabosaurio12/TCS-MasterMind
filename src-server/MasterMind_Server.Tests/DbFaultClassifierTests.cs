@@ -18,5 +18,15 @@ namespace MasterMind_Server.Tests
 
             Assert.That(result.ToString(), Is.EqualTo(ErrorMessages.DataBaseError.ToString()));
         }
+
+        [Test]
+        public void TestIsUniqueViolationWithoutSqlErrorReturnsFalse()
+        {
+            var exception = new EntityException("failure", new InvalidOperationException());
+
+            bool result = DbFaultClassifier.IsUniqueViolation(exception);
+
+            Assert.That(result, Is.False);
+        }
     }
 }

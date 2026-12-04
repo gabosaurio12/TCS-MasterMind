@@ -472,16 +472,16 @@
     <value>Hubo un error al tratar de unirte directamente a la sala, intenta unirte con este código:</value>
   </data>
   <data name="MatchTimeTrial_RemainingTime" xml:space="preserve">
-    <value>Remaining Time:</value>
+    <value>Tiempo restante:</value>
   </data>
   <data name="MatchTimeTrial_Reconnecting" xml:space="preserve">
-    <value>Reconnecting to the server...</value>
+    <value>Reconectando con el servidor...</value>
   </data>
   <data name="MatchTimeTrial_ReconnectFailed" xml:space="preserve">
-    <value>The connection to the match was lost. The match was not recorded.</value>
+    <value>Se perdió la conexión con la partida. La partida no se registró.</value>
   </data>
   <data name="MatchTimeTrial_TimeIsUp" xml:space="preserve">
-    <value>Time is up!</value>
+    <value>¡Se acabó el tiempo!</value>
   </data>
   <data name="MatchTries_RemainingTries" xml:space="preserve">
     <value>Intentos restantes:</value>
@@ -499,7 +499,7 @@
     <value>Tu rival ganó la ronda</value>
   </data>
   <data name="MatchTries_OpponentConnectionLost" xml:space="preserve">
-    <value>Your opponent lost the connection and the match was not recorded. You win by default!</value>
+    <value>Tu rival perdió la conexión y la partida no se registró. ¡Ganas por defecto!</value>
   </data>
   <data name="MatchTries_OpponentAbandoned" xml:space="preserve">
     <value>Tu rival abandonó la partida. ¡Ganas por defecto!</value>
