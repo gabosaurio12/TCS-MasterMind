@@ -12,6 +12,7 @@ using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using System.ServiceModel;
 using MasterMind_Server.Services.ClassHelpers;
+using MasterMind_Server.Services.PlayerHelpers;
 
 namespace MasterMind_Server.Services
 {
@@ -269,6 +270,8 @@ namespace MasterMind_Server.Services
                     throw BuildFault(ErrorMessages.PlayerAlreadyLoggedIn);
                 }
 
+                UpdateRoomPresence(playerId, isOnline);
+
                 return result;
             }
             catch (EntityException ex)
@@ -278,11 +281,24 @@ namespace MasterMind_Server.Services
             }
         }
 
+        private void UpdateRoomPresence(int playerId, bool isOnline)
+        {
+            var username = playerRepository.GetPlayerById(playerId).username;
+            if (isOnline)
+            {
+                LobbyService.LostConnections.Cancel(username);
+            }
+            else
+            {
+                new PlayerExitHandler().LeaveRoom(username);
+            }
+        }
+
         public string CreateGuest(string username)
         {
             try
             {
-                new GuestRemover().PurgeOffline();
+                new GuestDeleter().PurgeOffline();
 
                 return playerRepository.CreateGuest(username?.Trim());
             }
@@ -297,7 +313,7 @@ namespace MasterMind_Server.Services
         {
             try
             {
-                var result = new GuestRemover().Remove(playerId);
+                var result = new GuestDeleter().Remove(playerId);
                 if (result == RepositoriesMessages.PlayerNotFound.ToString())
                 {
                     throw BuildFault(ErrorMessages.PlayerNotFound);

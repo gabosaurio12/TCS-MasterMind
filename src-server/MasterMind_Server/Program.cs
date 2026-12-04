@@ -74,7 +74,7 @@ namespace MasterMind_Server
         {
             try
             {
-                new GuestRemover().PurgeOffline();
+                new GuestDeleter().PurgeOffline();
             }
             catch (EntityException ex)
             {

@@ -317,7 +317,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Repositories\ClassHelpers\GuestNamePolicy.cs" />
     <Compile Include="Repositories\ClassHelpers\RoomCreationData.cs" />
-    <Compile Include="Services\GuestHelpers\GuestRemover.cs" />
+    <Compile Include="Services\GuestHelpers\GuestDeleter.cs" />
     <Compile Include="Repositories\ClassHelpers\ReportBlockPolicy.cs" />
     <Compile Include="Repositories\ClassHelpers\RoomMember.cs" />
     <Compile Include="Repositories\ClassHelpers\MatchParticipation.cs" />
@@ -366,11 +366,13 @@
     <Compile Include="Services\EmailHelpers\EmailTemplateReader.cs" />
     <Compile Include="Services\EmailHelpers\InvitationEmailBuilder.cs" />
     <Compile Include="Services\EmailHelpers\VerificationEmailBuilder.cs" />
+    <Compile Include="Services\ConnectionHelpers\ConnectionGrace.cs" />
     <Compile Include="Services\ErrorHelpers\DbFaultClassifier.cs" />
     <Compile Include="Services\Network\ServerAddressProvider.cs" />
     <Compile Include="Services\Network\ServicePorts.cs" />
     <Compile Include="Services\FriendsService.cs" />
     <Compile Include="Services\LobbyService.cs" />
+    <Compile Include="Services\PlayerHelpers\PlayerExitHandler.cs" />
     <Compile Include="Services\MatchHelpers\ClueCalculator.cs" />
     <Compile Include="Services\MatchHelpers\MatchCallbackRegistry.cs" />
     <Compile Include="Services\MatchHelpers\MatchState.cs" />

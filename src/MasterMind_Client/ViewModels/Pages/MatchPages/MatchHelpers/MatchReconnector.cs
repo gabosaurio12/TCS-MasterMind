@@ -3,14 +3,15 @@ using MasterMind_Client.MatchService;
 using MasterMind_Client.ServerEndpoints;
 using System;
 using System.ServiceModel;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
 {
     public class MatchReconnector
     {
-        private const int RetryDelayMilliseconds = 3000;
-        private const int MaxAttempts = 20;
+        private const int ReconnectWindowMilliseconds = 10000;
+        private const int RetryIntervalMilliseconds = 1000;
 
         private static readonly ILog logger = LogManager.GetLogger(typeof(MatchReconnector));
 
@@ -21,43 +22,61 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
             this.callbackHandler = callbackHandler;
         }
 
-        public async Task<MatchSession> ReconnectAsync(string username)
+        public async Task<MatchSession> ReconnectAsync(string username, CancellationToken cancellation)
         {
-            for (int attempt = 1; attempt <= MaxAttempts; attempt++)
+            using (var window = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
             {
-                await Task.Delay(RetryDelayMilliseconds);
-                var session = await TryConnectAsync(username);
-                if (session != null)
-                {
-                    return session;
-                }
-
-                logger.WarnFormat("Reconnection attempt {0} of {1} failed.", attempt, MaxAttempts);
+                window.CancelAfter(ReconnectWindowMilliseconds);
+                return await RetryUntilConnectedAsync(username, window.Token);
             }
-
-            return null;
         }
 
-        private async Task<MatchSession> TryConnectAsync(string username)
+        private async Task<MatchSession> RetryUntilConnectedAsync(string username, CancellationToken token)
         {
-            var client = ServiceClientFactory.CreateMatchClient(new InstanceContext(callbackHandler));
             try
             {
-                await client.SubscribeAsync(username);
-                var snapshot = await client.GetMatchSnapshotAsync(username);
-                return new MatchSession(client, snapshot);
+                while (true)
+                {
+                    await Task.Delay(RetryIntervalMilliseconds, token);
+                    var session = await TryConnectAsync(username, token);
+                    if (session != null)
+                    {
+                        return session;
+                    }
+
+                    logger.Warn("Reconnection attempt failed.");
+                }
             }
-            catch (FaultException faultException)
+            catch (OperationCanceledException)
             {
-                logger.Warn(faultException);
+                logger.Warn("Reconnection window closed without a session.");
+                return null;
             }
-            catch (CommunicationException communicationException)
+        }
+
+        private async Task<MatchSession> TryConnectAsync(string username, CancellationToken token)
+        {
+            var client = ServiceClientFactory.CreateMatchClient(new InstanceContext(callbackHandler));
+            using (token.Register(client.Abort))
             {
-                logger.Warn(communicationException);
-            }
-            catch (TimeoutException timeoutException)
-            {
-                logger.Warn(timeoutException);
+                try
+                {
+                    await client.SubscribeAsync(username);
+                    var snapshot = await client.GetMatchSnapshotAsync(username);
+                    return new MatchSession(client, snapshot);
+                }
+                catch (FaultException faultException)
+                {
+                    logger.Warn(faultException);
+                }
+                catch (CommunicationException communicationException)
+                {
+                    logger.Warn(communicationException);
+                }
+                catch (TimeoutException timeoutException)
+                {
+                    logger.Warn(timeoutException);
+                }
             }
 
             client.Abort();

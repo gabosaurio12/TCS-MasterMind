@@ -602,6 +602,9 @@ namespace MasterMind_Client.MatchService {
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IMatchService/OnOpponentAbandonedCallback")]
         void OnOpponentAbandonedCallback(string username);
         
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IMatchService/OnOpponentConnectionLostCallback")]
+        void OnOpponentConnectionLostCallback(string username);
+        
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IMatchService/OnTimeTrialStartedCallback")]
         void OnTimeTrialStartedCallback(int remainingMs);
     }

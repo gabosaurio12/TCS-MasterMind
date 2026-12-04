@@ -16,6 +16,9 @@ namespace MasterMind_Server.Contracts
         void OnOpponentAbandonedCallback(string username);
 
         [OperationContract(IsOneWay = true)]
+        void OnOpponentConnectionLostCallback(string username);
+
+        [OperationContract(IsOneWay = true)]
         void OnTimeTrialStartedCallback(int remainingMs);
     }
 

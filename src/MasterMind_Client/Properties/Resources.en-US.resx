@@ -478,7 +478,7 @@
     <value>Reconnecting to the server...</value>
   </data>
   <data name="MatchTimeTrial_ReconnectFailed" xml:space="preserve">
-    <value>The connection to the match was lost.</value>
+    <value>The connection to the match was lost. The match was not recorded.</value>
   </data>
   <data name="MatchTimeTrial_TimeIsUp" xml:space="preserve">
     <value>Time is up!</value>
@@ -497,6 +497,9 @@
   </data>
   <data name="MatchTries_RoundLost" xml:space="preserve">
     <value>Your opponent won the round</value>
+  </data>
+  <data name="MatchTries_OpponentConnectionLost" xml:space="preserve">
+    <value>Your opponent lost the connection and the match was not recorded. You win by default!</value>
   </data>
   <data name="MatchTries_OpponentAbandoned" xml:space="preserve">
     <value>Your opponent left the match. You win by default!</value>

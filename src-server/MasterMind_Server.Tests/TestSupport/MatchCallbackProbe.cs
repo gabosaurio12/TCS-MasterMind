@@ -19,6 +19,8 @@ namespace MasterMind_Server.Tests.TestSupport
 
         public string LastAbandonedUsername { get; private set; }
 
+        public string LastConnectionLostUsername { get; private set; }
+
         public int LastRemainingMs { get; private set; }
 
         public void OnOpponentFinishedCallback(OpponentProgress progress)
@@ -37,6 +39,11 @@ namespace MasterMind_Server.Tests.TestSupport
         {
             LastAbandonedUsername = username;
             abandonedEvent.Set();
+        }
+
+        public void OnOpponentConnectionLostCallback(string username)
+        {
+            LastConnectionLostUsername = username;
         }
 
         public void OnTimeTrialStartedCallback(int remainingMs)

@@ -18,6 +18,10 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
         {
         }
 
+        public void OnOpponentConnectionLostCallback(string username)
+        {
+        }
+
         public void OnTimeTrialStartedCallback(int remainingMs)
         {
         }

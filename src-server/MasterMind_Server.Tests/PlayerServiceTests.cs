@@ -601,6 +601,41 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
+        public void TestSetOnlineStatusOfflineAloneInRoomDeletesRoom()
+        {
+            PlayerEntity player = TestDataFactory.CreatePlayer();
+            int roomId = CreateRoomFor(player);
+
+            playerService.SetOnlineStatus(player.player_id, false);
+
+            Assert.That(TestDatabase.DoesRoomExist(roomId), Is.False);
+        }
+
+        [Test]
+        public void TestSetOnlineStatusOfflineHostWithCompanionPromotesCompanion()
+        {
+            PlayerEntity player = TestDataFactory.CreatePlayer();
+            PlayerEntity companion = TestDataFactory.CreatePlayer();
+            int roomId = CreateRoomFor(player);
+            new RoomService().JoinRoom(new Room { Name = GetRoomName(roomId) }, companion.username);
+
+            playerService.SetOnlineStatus(player.player_id, false);
+
+            Assert.That(TestDatabase.GetRoomPlayerOneId(roomId), Is.EqualTo(companion.player_id));
+        }
+
+        [Test]
+        public void TestSetOnlineStatusOfflineKeepsRegisteredAccount()
+        {
+            PlayerEntity player = TestDataFactory.CreatePlayer();
+            CreateRoomFor(player);
+
+            playerService.SetOnlineStatus(player.player_id, false);
+
+            Assert.That(TestDatabase.DoesPlayerExist(player.username), Is.True);
+        }
+
+        [Test]
         public void TestDeletePlayerRegisteredAccountReturnsSuccess()
         {
             PlayerEntity registeredPlayer = TestDataFactory.CreatePlayer();
