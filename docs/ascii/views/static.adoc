@@ -1,10 +1,100 @@
 
 == Vista Estática
 
-image::../imgs/views/DomainModel2.png[width=650]
+La vista estática muestra los elementos que componen MasterMind y las relaciones entre ellos. El sistema se divide en un cliente WPF, responsable de la presentación y la interacción con el usuario, y un servidor WCF, responsable de la lógica de negocio, la comunicación remota y el acceso a datos.
 
-En el modelo de dominio se identifican los principales términos del dominio y se relacionan.
+=== Modelo de dominio
 
-image::../imgs/views/ClassesView3.png[width=650]
+image::../imgs/views/DomainModel2.png[width=650, title="Modelo de dominio de MasterMind", align="center"]
 
-En la primera versión del modelo de clases se identificaron algunos atributos de las clases y se cambiaron los tipos de relación de otras.
+El modelo de dominio representa los conceptos principales del juego: el jugador, las salas, las partidas, las rondas, el código secreto, los intentos y las pistas. También contempla las funciones sociales y de administración, como las amistades, las invitaciones, los reportes, los códigos de verificación y los récords.
+
+Un jugador puede ser una cuenta registrada o un invitado. Una sala define el modo de juego, la dificultad, la privacidad y los jugadores que participan. Cuando comienza una partida, el servidor administra las rondas, el código secreto, los intentos, el tiempo disponible y el resultado, manteniendo la autoridad sobre las reglas del juego.
+
+=== Modelo de clases
+
+image::../imgs/views/ClassesView3.png[width=650, title="Modelo de clases del sistema", align="center"]
+
+El modelo de clases muestra cómo los conceptos del dominio se distribuyen en la implementación. En el servidor, las entidades de Entity Framework representan las tablas de la base de datos, mientras que los contratos y servicios exponen las operaciones WCF. Los repositorios aíslan el acceso a datos y las clases auxiliares concentran reglas específicas, como la validación de salas, las reglas de partidas y el procesamiento de avatares.
+
+En el cliente, las páginas y ventanas modales representan la interfaz; sus ViewModels contienen el estado y las acciones de cada pantalla. La navegación, los diálogos, la música, los efectos de sonido y la creación de proxies WCF se centralizan mediante servicios de aplicación para evitar que la lógica de presentación dependa directamente de detalles de infraestructura.
+
+=== Estructura estática del servidor
+
+[cols="1,3,4",options="header"]
+|===
+|Carpeta |Contenido principal |Responsabilidad
+
+|`Contracts`
+|Interfaces de los servicios WCF, como `IPlayerService`, `IRoomService`, `IMatchService` y sus contratos de callback.
+|Define las operaciones remotas, los DTOs intercambiados y la comunicación duplex con el cliente.
+
+|`Services`
+|Implementaciones de `PlayerService`, `FriendsService`, `RoomService`, `LobbyService`, `CodeService`, `AvatarService` y `MatchService`.
+|Contiene la lógica de negocio y coordina repositorios, validaciones, callbacks y manejo de errores.
+
+|`Services/*Helpers`
+|Reglas de partidas, callbacks, tiempo, chat, correo, avatares, conexiones, invitados y desconexiones.
+|Separa políticas y procesos especializados de las clases principales de servicio.
+
+|`Repositories`
+|Repositorios de jugadores, amistades, salas, lobby, partidas, códigos de verificación y récords.
+|Abstrae el acceso a Entity Framework y concentra las operaciones de persistencia.
+
+|`Repositories/Interfaces`, `Dtos`, `Enums` y `ClassHelpers`
+|Contratos de repositorio, objetos de transferencia, enumeraciones y tipos auxiliares.
+|Evita acoplar los servicios a detalles concretos y mantiene consistentes los valores del dominio.
+
+|`Data`
+|`MasterMindModel.edmx`, entidades generadas por T4 y el contexto personalizado.
+|Representa el modelo de Entity Framework y la conexión configurada mediante variables de entorno.
+
+|`ErrorMessages`
+|Códigos y objetos de error compartidos por los servicios.
+|Permite devolver fallos WCF con mensajes de dominio controlados.
+
+|`Program.cs` y `App.config`
+|Punto de entrada, autoalojamiento de servicios, bindings y endpoints `net.tcp`.
+|Inicializa el servidor, resuelve su dirección de red y publica los siete servicios WCF.
+|===
+
+=== Estructura estática del cliente
+
+[cols="1,3,4",options="header"]
+|===
+|Carpeta |Contenido principal |Responsabilidad
+
+|`Pages`
+|Páginas XAML de login, registro, perfil, salas y partidas, además de sus controles de página.
+|Presenta los flujos principales de la aplicación.
+
+|`ViewModels`
+|ViewModels de páginas, modales, controles de usuario, servicios y clases base MVVM.
+|Mantiene el estado de la interfaz, comandos, validaciones y navegación.
+
+|`Modals`
+|Ventanas XAML para notificaciones, amigos, verificación, contraseña, código de sala y resultados.
+|Muestra operaciones secundarias sin abandonar la página actual.
+
+|`ServerEndpoints` y `Connected Services`
+|`ServiceClientFactory` y proxies de los servicios WCF.
+|Centraliza la creación de clientes remotos y el acceso del cliente al servidor.
+
+|`Helpers`, `AvatarManagement`, `Controls` y `Enums`
+|Validadores, conversores, carga y caché de avatares, controles visuales y enumeraciones.
+|Agrupa funcionalidad reutilizable y evita duplicación entre páginas.
+
+|`Assets`, `Properties` y `App.xaml`
+|Paleta, estilos, imágenes, audio, fuentes y recursos localizados.
+|Define la apariencia, los recursos compartidos, la internacionalización y la composición de la aplicación.
+|===
+
+=== Dependencias entre capas
+
+El cliente sigue un enfoque MVVM. Las páginas y modales enlazan sus controles con ViewModels; estos utilizan servicios de navegación, diálogos, música y sonido, y acceden al servidor mediante los proxies creados por `ServiceClientFactory`. El cliente no consulta directamente la base de datos.
+
+En el servidor, los contratos definen la frontera WCF, los servicios aplican las reglas de negocio y los repositorios realizan las operaciones de persistencia sobre el modelo Entity Framework. El flujo principal es:
+
+`Cliente WPF -> Proxy WCF -> Contrato -> Servicio -> Repositorio -> Entity Framework -> SQL Server`
+
+Esta separación permite que la interfaz evolucione sin duplicar las reglas del servidor y que el acceso a datos permanezca aislado de los contratos de comunicación.

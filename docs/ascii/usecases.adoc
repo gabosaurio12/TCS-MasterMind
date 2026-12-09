@@ -1,7 +1,44 @@
 
 == Descripciones de Caso de Uso
 
+=== Índice de casos de uso
 
+[cols="1,4",options="header"]
+|===
+|ID |Nombre del caso de uso
+
+|<<cu01,CU01>> |Crear Cuenta
+|<<cu02,CU02>> |Iniciar Sesión
+|<<cu03,CU03>> |Verificar cuenta con código
+|<<cu04,CU04>> |Personalizar Perfil
+|<<cu05,CU05>> |Cambiar Contraseña
+|<<cu06,CU06>> |Cambiar Idioma
+|<<cu07,CU07>> |Enviar Solicitud de Amistad
+|<<cu08,CU08>> |Invitar Amigo a una Sala
+|<<cu09,CU09>> |Eliminar Amigo
+|<<cu10,CU10>> |Aceptar Solicitud de Amistad
+|<<cu11,CU11>> |Rechazar Solicitud de Amistad
+|<<cu12,CU12>> |Iniciar sesión como invitado
+|<<cu13,CU13>> |Consultar salas públicas
+|<<cu14,CU14>> |Crear sala
+|<<cu15,CU15>> |Unirse a una sala pública
+|<<cu16,CU16>> |Unirse a una sala mediante código
+|<<cu17,CU17>> |Comunicarse en el lobby
+|<<cu18,CU18>> |Preparar la partida desde el lobby
+|<<cu19,CU19>> |Jugar una partida en modo Intentos
+|<<cu20,CU20>> |Jugar una partida en modo Contrarreloj
+|<<cu21,CU21>> |Consultar perfil y récords
+|<<cu22,CU22>> |Reportar a un jugador
+|<<cu23,CU23>> |Cerrar sesión o salir del juego
+|<<cu24,CU24>> |Configurar música y efectos de sonido
+|<<cu25,CU25>> |Consultar amigos y solicitudes
+|===
+
+Los enlaces llevan directamente a la descripción correspondiente. El índice se contrastó con las páginas, los ViewModels y los contratos del cliente y del servidor. Los casos CU12–CU25 cubren flujos de usuario implementados que no tenían descripción; las operaciones disponibles solo en el servidor, sin una acción accesible desde la interfaz, no se presentan como casos de uso del jugador.
+
+=== Descripciones
+
+[[cu01]]
 *CU01 Crear Cuenta*
 
 *ID:* CU01 +
@@ -24,8 +61,8 @@
 9. El CLIENTE envía _Username_, _Email_ y _Password_ al SERVIDOR para que registre al PLAYER (ver EX01). +
 10. El SERVIDOR registra al PLAYER. (ver EX02). +
 11. El SERVIDOR crea un código de verificación único y lo registra en la Base de Datos (ver EX02). +
-12. El SERVIDOR envía el correo de verificación al _Email_ de PLAYER (ver EX03). +
-13. El CLIENTE muestra *SuccessModal* informando a PLAYER que se registró su cuenta con éxito y que se envió un código de verificación a su correo electrónico. +
+12. El SERVIDOR solicita el envío del correo de verificación en segundo plano. Un fallo de correo se registra en la bitácora y no cancela el registro. +
+13. El CLIENTE informa a PLAYER que la cuenta se registró y que puede continuar con la verificación. +
 14. El PLAYER selecciona "Continuar" y el CLIENTE cierra *SuccessModal*. +
 15. Incluye CU03. +
 16. EL CLIENTE muestra *MainPage*. +
@@ -60,14 +97,6 @@
 5. El CLIENTE cierra *ErrorModal*. +
 6. Termina el caso de uso.
 
-*EX03 - Error al enviar correo electrónico*
-1. El CLIENTE recibe un FaultException. +
-2. El CLIENTE registra en el Log la excepción. +
-3. El CLIENTE abre *ErrorModal* informando al PLAYER que hubo un error al enviar el código de verificación y que debe comunicarse con el servicio técnico. +
-4. El PLAYER selecciona "Continuar". +
-5. El CLIENTE cierra *ErrorModal*. +
-6. Termina el caso de uso.
-
 *Postcondiciones:*
 POST01: Se registró la cuenta del PLAYER en la base de datos +
 *Reglas de negocio:* N/A +
@@ -76,6 +105,7 @@ POST01: Se registró la cuenta del PLAYER en la base de datos +
 
 ---
 
+[[cu02]]
 *CU02 Iniciar Sesión*
 
 *ID:* CU02 +
@@ -94,11 +124,10 @@ POST01: Se registró la cuenta del PLAYER en la base de datos +
 5. El CLIENTE valida que ninguno de los datos esté vacío (ver FA01). +
 6. El CLIENTE envía al SERVIDOR el _Username_ y _Password_ para que se verifique si coinciden con los de un PLAYER (ver EX01). +
 7. El SERVIDOR regresa si _Username_ y _Password_ coinciden con un PLAYER (ver FA01, FA02)(ver EX01, EX02). +
-8. El SERVIDOR crea un código de verificación único y lo registra en la Base de Datos (ver EX02). +
-9. El SERVIDOR envía el correo de verificación al _Email_ de PLAYER (ver EX03). +
-10. Incluye CU03. +
-11. El CLIENTE muestra MainPage. +
-12 Termina caso de uso.
+8. El SERVIDOR crea y guarda un código de verificación, y solicita el envío del correo en segundo plano (ver EX02). Un fallo de correo se registra en la bitácora y no cancela el inicio de sesión. +
+9. Incluye CU03. +
+10. El CLIENTE muestra *MainPage*. +
+11. Termina el caso de uso.
 
 *Flujos Alternos*
 
@@ -120,7 +149,7 @@ POST01: Se registró la cuenta del PLAYER en la base de datos +
 6. El PLAYER selecciona "Iniciar Sesión". +
 7. Regresa al flujo normal 4.
 
-*FA02 - Código de verificación incorrecto* +
+*FA03 - Código de verificación incorrecto* +
 1. El CLIENTE muestra *ErrorModal* informando a PLAYER que su código es incorrecto. +
 2. El PLAYER selecciona "Continuar". +
 3. El CLIENTE cierra *ErrorModal*. +
@@ -144,14 +173,6 @@ POST01: Se registró la cuenta del PLAYER en la base de datos +
 5. El CLIENTE cierra *ErrorModal*. +
 6. Termina el caso de uso.
 
-*EX03 - Error al enviar correo electrónico*
-1. El CLIENTE recibe un FaultException. +
-2. El CLIENTE registra en el Log la excepción. +
-3. El CLIENTE abre *ErrorModal* informando al PLAYER que hubo un error al enviar el código de verificación y que debe comunicarse con el servicio técnico. +
-4. El PLAYER selecciona "Continuar". +
-5. El CLIENTE cierra *ErrorModal*. +
-6. Termina el caso de uso.
-
 *Postcondiciones:*
 POST01: Se inició sesión con la cuenta del PLAYER. +
 *Reglas de negocio:* N/A +
@@ -160,6 +181,7 @@ POST01: Se inició sesión con la cuenta del PLAYER. +
 
 ---
 
+[[cu03]]
 *CU03 Verificar cuenta con código*
 
 *ID:* CU03 +
@@ -185,12 +207,9 @@ POST01: Se inició sesión con la cuenta del PLAYER. +
 
 *FA01 - Reenviar código de verificación*
 1. El CLIENTE solicita al SERVIDOR que envíe un nuevo código de verificación (ver EX01). +
-2. El SERVIDOR elimina de la Base de Datos el código de verificación anterior (ver EX02). +
-3. El SERVIDOR crea un código de verificación único y lo registra en la Base de Datos (ver EX02). +
-4. El SERVIDOR envía el correo de verificación al _Email_ de PLAYER (ver EX03). +
-5. El CLIENTE muestra *SuccesModal* a PLAYER informando que se envió un nuevo código de verificación. +
-6. El PLAYER selecciona "Continuar". +
-6. Regresa a flujo normal 2.
+2. El SERVIDOR reemplaza el código anterior, guarda uno nuevo y solicita el envío del correo en segundo plano (ver EX02). +
+3. El CLIENTE informa a PLAYER que se solicitó el reenvío. +
+4. Regresa al flujo normal 2.
 
 *FA02 - Código de verificación incorrecto* +
 1. El CLIENTE muestra *ErrorModal* informando a PLAYER que su código es incorrecto. +
@@ -216,14 +235,6 @@ POST01: Se inició sesión con la cuenta del PLAYER. +
 5. El CLIENTE cierra *ErrorModal*. +
 6. Termina el caso de uso.
 
-*EX03 - Error al enviar correo electrónico*
-1. El CLIENTE recibe un FaultException. +
-2. El CLIENTE registra en el Log la excepción. +
-3. El CLIENTE abre *ErrorModal* informando al PLAYER que hubo un error al enviar el código de verificación y que debe comunicarse con el servicio técnico. +
-4. El PLAYER selecciona "Continuar". +
-5. El CLIENTE cierra *ErrorModal*. +
-6. Termina el caso de uso.
-
 *Postcondiciones:*
 POST01: Se verificó el código de verificación enviado al correo del PLAYER. +
 *Reglas de negocio:* N/A +
@@ -232,38 +243,27 @@ POST01: Se verificó el código de verificación enviado al correo del PLAYER. +
 
 ---
 
+[[cu04]]
 *CU04 Personalizar Perfil*
 
 *ID:* CU04 +
 *Nombre:* Personalizar Perfil +
 *Actor principal:* PLAYER +
 *Actores secundarios:* SERVIDOR, CLIENTE (Juego WPF MasterMind) +
-*Descripción:* Este caso de uso permite a PLAYER *personalizar su perfil de usuario* que incluye cambiar _Username_ y _Email_. El resultado es que *personaliza sus datos*. +
+*Descripción:* Este caso de uso permite a PLAYER *actualizar su nombre de usuario, correo electrónico y avatar*. +
 *Disparador:* Selecciona "Actualizar" en *ProfilePage*. +
 *Precondiciones:* PLAYER debe haber iniciado sesión con su cuenta.
 
 *Flujo Normal* +
 1. El CLIENTE muestra *UpdateProfilePage*. +
 2. El PLAYER puede seleccionar "Cancelar" (ver FA01). +
-3. El PLAYER puede cambiar su _Username_ en el UsernameTxt. +
-4. El PLAYER puede cambiar su _Email_ en el EmailTxt. +
-5. El PLAYER selecciona "Guardar". +
-6. El CLIENTE recupera el nuevo _Username_ y _Email_ de UsernameTxt y EmailTxt. +
-7. El CLIENTE valida que ninguno de los dos esté vacío (ver FA02). +
-8. SI PLAYER ingresó un nuevo _Username_ ENTONCES: +
-8.1. El CLIENTE agrega el nuevo _Username_ al objeto que se enviará al SERVIDOR para validar disponibilidad. +
-9. SI PLAYER ingresó un nuevo _Email_ ENTONCES: +
-9.1. El CLIENTE agrega el nuevo _Email_ al objeto que se enviará al SERVIDOR para validar disponibilidad. +
-10. El CLIENTE envía el objeto con los cambios para validar su disponibilidad al SERVIDOR (ver EX01). +
-11. El SERVIDOR regresa si _Username_ y/o _Email_ están disponibles (ver FA01)(ver EX02). +
-12. El CLIENTE envía _Username_ y/o _Email_ al SERVIDOR para actualizar los datos de PLAYER en la base de datos (ver EX01).
-13. El SERVIDOR actualiza los cambios de PLAYER. (ver EX02). +
-14. El SERVIDOR crea un código de verificación único y lo registra en la Base de Datos (ver EX02). +
-15. El SERVIDOR envía el correo de verificación al nuevo _Email_ de PLAYER (ver EX03). +
-16. El CLIENTE muestra SuccessModal informando a PLAYER que los cambios se realizaron con éxito y que se envió un correo de verificación a su nuevo correo. +
-17. Incluye CU03.
-18. El CLIENTE muestra ProfilePage.
-19. Termina el caso de uso.
+3. PLAYER puede modificar el _Username_ o _Email_ y seleccionar una imagen nueva para el avatar. +
+4. PLAYER selecciona "Guardar". +
+5. El CLIENTE valida que el _Username_ y el _Email_ no estén vacíos y que la imagen sea válida (ver FA02). +
+6. Si cambian los datos del perfil, el CLIENTE envía la actualización al SERVIDOR; este valida que el _Username_ y el _Email_ estén disponibles y guarda los cambios (ver EX01). +
+7. Si PLAYER seleccionó un avatar, el CLIENTE lo comprime y lo envía al servicio de avatares después de actualizar el perfil (ver EX01). +
+8. El CLIENTE muestra una notificación de éxito y vuelve a *ProfilePage*. +
+9. Termina el caso de uso.
 
 *Flujos Alternos*
 
@@ -298,22 +298,15 @@ POST01: Se verificó el código de verificación enviado al correo del PLAYER. +
 5. El CLIENTE cierra *ErrorModal*. +
 6. Termina el caso de uso.
 
-*EX03 - Error al enviar correo electrónico*
-1. El CLIENTE recibe un FaultException. +
-2. El CLIENTE registra en el Log la excepción. +
-3. El CLIENTE abre *ErrorModal* informando al PLAYER que hubo un error al enviar el código de verificación y que debe comunicarse con el servicio técnico. +
-4. El PLAYER selecciona "Continuar". +
-5. El CLIENTE cierra *ErrorModal*. +
-6. Termina el caso de uso.
-
 *Postcondiciones:*
-POST01: Se actualizaron los datos de la cuenta de PLAYER en la base de datos. +
+POST01: Se actualizaron los campos de perfil y, si se seleccionó, el archivo de avatar de PLAYER. +
 *Reglas de negocio:* N/A +
-*Incluye:* CU03 +
+*Incluye:* N/A +
 *Extiende:* N/A
 
 ---
 
+[[cu05]]
 *CU05 Cambiar Contraseña*
 
 *ID:* CU05 +
@@ -332,14 +325,11 @@ POST01: Se actualizaron los datos de la cuenta de PLAYER en la base de datos. +
 5. El CLIENTE recupera la nueva _Password_ de PasswordPwd. +
 6. El CLIENTE valida que _Password_ no esté vacía (ver FA02). +
 7. El CLIENTE valida que _Password_ cumpla con los requisitos de seguridad (ver FA03). +
-8. El CLIENTE envía la nueva _Password_ al SERVIDOR para que realice los cambios (ver EX01). +
-9. El SERVIDOR actualiza la nueva _Password_ de PLAYER (ver EX02). +
-10. El SERVIDOR crea un código de verificación único y lo registra en la Base de Datos (ver EX02). +
-11. El SERVIDOR envía un correo de verificación al _Email_ de PLAYER (ver EX03). +
-12. El CLIENTE muestra SuccessModal informando a PLAYER que su contraseña fue cambiada con éxito y que se envió un correo de verificación a su nuevo correo. +
-13. Incluye CU03. +
-14. El CLIENTE muestra ProfilePage. +
-15. Termina el caso de uso.
+8. El CLIENTE solicita al SERVIDOR un código de verificación y lo muestra a PLAYER para confirmar el cambio (ver EX01). +
+9. PLAYER ingresa el código recibido; el SERVIDOR valida el código (ver FA04). +
+10. Solo después de validar el código, el CLIENTE envía la nueva contraseña al SERVIDOR para que se actualice (ver EX01). +
+11. El CLIENTE informa el resultado y cierra el modal. +
+12. Termina el caso de uso.
 
 *Flujos Alternos*
 
@@ -365,6 +355,11 @@ POST01: Se actualizaron los datos de la cuenta de PLAYER en la base de datos. +
 6. El PLAYER selecciona "Aceptar". +
 7. Regresa al flujo normal 4.
 
+*FA04 - Código incorrecto o expirado* +
+1. El SERVIDOR rechaza el código y no modifica la contraseña. +
+2. El CLIENTE informa a PLAYER y mantiene abierto el modal de verificación para volver a intentar o cancelar. +
+3. Si PLAYER vuelve a intentar, regresa al paso 9 del flujo normal; si cancela, termina el caso de uso.
+
 *Excepciones*
 
 *EX01 - Error al conectarse con el Servidor* +
@@ -383,48 +378,33 @@ POST01: Se actualizaron los datos de la cuenta de PLAYER en la base de datos. +
 5. El CLIENTE cierra *ErrorModal*. +
 6. Termina el caso de uso.
 
-*EX03 - Error al enviar correo electrónico*
-1. El CLIENTE recibe un FaultException. +
-2. El CLIENTE registra en el Log la excepción. +
-3. El CLIENTE abre *ErrorModal* informando al PLAYER que hubo un error al enviar el código de verificación y que debe comunicarse con el servicio técnico. +
-4. El PLAYER selecciona "Continuar". +
-5. El CLIENTE cierra *ErrorModal*. +
-6. Termina el caso de uso.
-
 *Postcondiciones:*
-POST01: Se actualizaron la contraseña de la cuenta de PLAYER en la base de datos. +
+POST01: La contraseña solo se actualiza después de validar el código de verificación. +
 *Reglas de negocio:* N/A +
-*Incluye:* CU03 +
+*Incluye:* N/A +
 *Extiende:* N/A
 
 ---
 
+[[cu06]]
 *CU06 Cambiar Idioma*
 
 *ID:* CU06 +
 *Nombre:* Cambiar Idioma +
 *Actor principal:* PLAYER +
 *Actores secundarios:* CLIENTE (Juego WPF MasterMind) +
-*Descripción:* Este caso de uso permite a PLAYER *cambiar el idioma* de la interfaz de usuario del juego seleccionando el botón "Cambiar Idioma". El resultado es que *cambia de idioma la interfaz de usuario*. +
-*Disparador:* Player selecciona "Cambiar Idioma" en *MainPage*. +
+*Descripción:* Este caso de uso permite a PLAYER alternar entre los idiomas disponibles y ver la interfaz actualizada sin reiniciar la aplicación. +
+*Disparador:* PLAYER selecciona el control de idioma en una página que lo ofrece. +
 *Precondiciones:* N/A
 
 *Flujo Normal* +
-1. El CLIENTE cambia el idioma de la interfaz al que no se está usando (ver EX01). +
-2. El CLIENTE muestra *SuccessModal* informando a PLAYER que el idioma se cambió con éxito y que para que se reflejen los cambios debe reiniciar la aplicación. +
-3. El PLAYER selecciona "Continuar". +
-4. El CLIENTE cierra *SuccessModal*. +
-5. Termina el caso de uso.
+1. El CLIENTE alterna la cultura entre los idiomas disponibles. +
+2. El CLIENTE actualiza la página actual para aplicar los recursos localizados. +
+3. Termina el caso de uso.
 
 *Flujos Alternos*
 
 *Excepciones*
-
-*EX01 - Error al cargar el archivo de Recursos* +
-1. El CLIENTE muestra *ErrorModal* informando al PLAYER que hubo un error al cargar el archivo de recursos y que no se cambiará el idioma. +
-2. El PLAYER selecciona "Continuar". +
-3. El CLIENTE cierra *ErrorModal*. +
-4. Termina el caso de uso. +
 
 *Postcondiciones:*
 POST01: Se cambió el idioma de la interfaz gráfica del CLIENTE. +
@@ -434,6 +414,7 @@ POST01: Se cambió el idioma de la interfaz gráfica del CLIENTE. +
 
 ---
 
+[[cu07]]
 *CU07 Enviar Solicitud de Amistad*
 
 *ID:* CU07 +
@@ -498,34 +479,31 @@ POST01: Se registró en la base de datos la _Amistad_ con el PLAYER que envió l
 
 ---
 
-*CU08 Invitar Amigo a Jugar*
+[[cu08]]
+*CU08 Invitar Amigo a una Sala*
 
 *ID:* CU08 +
-*Nombre:* Invitar Amigo a Jugar +
+*Nombre:* Invitar Amigo a una Sala +
 *Actor principal:* PLAYER +
 *Actores secundarios:* SERVIDOR, CLIENTE (Juego WPF MasterMind) +
-*Descripción:* Este caso de uso permite a PLAYER *enviar una invitación a jugar* a otro PLAYER desde el menú de Amigos. El resultado es que *se envía una invitación a jugar a otro PLAYER*. +
-*Disparador:* Selecciona "Amigos" en *MainPage*. +
-*Precondiciones:* PLAYER debe haber iniciado sesión con su cuenta.
+*Descripción:* Este caso permite al anfitrión invitar por correo a un amigo para que se una a la sala actual mediante su código de acceso. +
+*Disparador:* PLAYER selecciona la invitación de un espacio libre en *RoomPage*. +
+*Precondiciones:* PLAYER tiene una cuenta registrada, pertenece a la sala y tiene un amigo aceptado; la sala dispone de un espacio.
 
 *Flujo Normal* +
-1. El CLIENTE muestra *FriendsModal*.
-2. El PLAYER puede seleccionar "Cerrar". (ver FA01) +
-3. El PLAYER selecciona "Invitar a Jugar" en el perfil del PLAYER al que quiere invitar. +
-4. El CLIENTE recupera el _Username_ de PlayerUsernameTxt del Stack que PLAYER seleccionó. +
-5. El CLIENTE valida que _Username_ no esté vacía (ver EX03). +
-6. El CLIENTE envía _Username_ al SERVIDOR para que envíe la invitación a jugar (ver EX01). +
-7. El SERVIDOR registra la _Invitación_ con el _Sender_ (el que envía la invitación), _Receiver_ (al que va dirigida) y el _Status_ (en este caso Pendiente) en la base de datos(ver EX02). +
-8. El CLIENTE muestra *SuccessModal* informando a PLAYER que la invitación a jugar se envió con éxito. +
-9. El PLAYER selecciona "Continuar". +
-10. El CLIENTE cierra *SuccessModal*.
-11. Termina el caso de uso.
+1. El CLIENTE muestra la lista de amigos disponibles para invitar. +
+2. PLAYER selecciona un amigo. +
+3. El CLIENTE envía al SERVIDOR el identificador de la sala y los nombres del anfitrión y del amigo (ver EX01). +
+4. El SERVIDOR valida la sala, la membresía del anfitrión, la amistad y el espacio disponible; obtiene el correo del amigo y el código de la sala. +
+5. El SERVIDOR envía el correo de invitación. +
+6. El CLIENTE informa a PLAYER que se envió la invitación. +
+7. Termina el caso de uso.
 
 *Flujos Alternos*
 
-*FA01 - Cerrar*
-1. El CLIENTE cierra *FriendsModal*. +
-2. Termina el caso de uso.
+*FA01 - Cancelar invitación*
+1. PLAYER cierra el selector de amigos. +
+2. La sala permanece sin cambios y termina el caso de uso.
 
 *Excepciones*
 
@@ -545,20 +523,15 @@ POST01: Se registró en la base de datos la _Amistad_ con el PLAYER que envió l
 5. El CLIENTE cierra *ErrorModal*. +
 6. Termina el caso de uso.
 
-*EX03 - Username vacío* +
-1. El CLIENTE muestra *ErrorModal* informando al PLAYER que hubo un error al recuperar el usuario al que está tratando de invitar y que debe contactar al servicio técnico. +
-2. El PLAYER selecciona "Continuar". +
-3. El CLIENTE cierra *ErrorModal*. +
-4. Termina el caso de uso.
-
 *Postcondiciones:*
-POST01: Se registró en la base de datos la _Invitación_ con el PLAYER que envió la solicitud (_Sender_), el PLAYER que la recibió (_Receiver_) y el estado Pendiente (_Status_). +
+POST01: El servidor envió al correo del amigo una invitación que incluye el código de la sala. +
 *Reglas de negocio:* N/A +
 *Incluye:* N/A +
 *Extiende:* N/A
 
 ---
 
+[[cu09]]
 *CU09 Eliminar Amigo*
 
 *ID:* CU09 +
@@ -620,6 +593,7 @@ POST01: Se eliminó en la base de datos la _Amistad_ de los PLAYER. +
 
 ---
 
+[[cu10]]
 *CU10 Aceptar Solicitud de Amistad*
 
 *ID:* CU10 +
@@ -681,6 +655,7 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Aceptada
 
 ---
 
+[[cu11]]
 *CU11 Rechazar Solicitud de Amistad*
 
 *ID:* CU11 +
@@ -742,22 +717,367 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 
 ---
 
-casos de uso
+[[cu12]]
+*CU12 Iniciar sesión como invitado*
 
-PENDIENTES:
+*ID:* CU12 +
+*Nombre:* Iniciar sesión como invitado +
+*Actor principal:* PLAYER +
+*Actores secundarios:* CLIENTE, SERVIDOR +
+*Descripción:* Permite ingresar al juego con un nombre temporal sin crear una cuenta registrada. +
+*Disparador:* PLAYER elige la opción de invitado en *LoginPage*. +
+*Precondiciones:* El SERVIDOR está disponible y el nombre elegido cumple las reglas de nombres de invitado.
 
-- Configuración
-** Encender/apagar música
+*Flujo Normal* +
+. El CLIENTE solicita un nombre de invitado.
+. PLAYER ingresa el nombre y confirma.
+. El CLIENTE solicita al SERVIDOR crear al invitado.
+. El SERVIDOR valida que el nombre no esté vacío, no contenga espacios y no esté en uso; crea al jugador invitado en línea.
+. El CLIENTE establece al invitado como jugador actual y muestra *MainPage*.
 
-SE PUEDEN ADELANTAR:
+*Flujos Alternos* +
+*FA01 - Nombre inválido o ocupado:* el CLIENTE informa el error y permite intentar con otro nombre.
+*FA02 - Cancelar:* PLAYER cierra el diálogo y permanece en *LoginPage*.
 
-- Crear sala
-- Unirse a sala
-- Unirse a sala con código
+*Postcondiciones:* Existe una sesión de invitado activa; no se crea una cuenta registrada ni se habilitan perfil y amigos.
 
-AÚN NO:
+---
 
-- Jugar
-- Chatear en sal1a
-** Marcar como "Listo"
-** Jugar la partida
+[[cu13]]
+*CU13 Consultar salas públicas*
+
+*ID:* CU13 +
+*Nombre:* Consultar salas públicas +
+*Actor principal:* PLAYER +
+*Actores secundarios:* CLIENTE, SERVIDOR +
+*Descripción:* Permite consultar y actualizar la lista de salas públicas disponibles para jugar. +
+*Disparador:* PLAYER elige jugar en *MainPage* o solicita actualizar la lista en *RoomsPage*. +
+*Precondiciones:* PLAYER inició sesión como cuenta registrada o invitado.
+
+*Flujo Normal* +
+. El CLIENTE solicita al SERVIDOR las salas públicas.
+. El SERVIDOR devuelve las salas que admiten jugadores.
+. El CLIENTE muestra la lista en *RoomsPage*.
+. Si PLAYER selecciona actualizar, el CLIENTE limpia la selección y vuelve a solicitar la lista.
+
+*Excepciones:* Si falla la comunicación, el CLIENTE informa que el servidor no está disponible.
+*Postcondiciones:* La lista visible refleja el resultado de la consulta más reciente.
+
+---
+
+[[cu14]]
+*CU14 Crear sala*
+
+*ID:* CU14 +
+*Nombre:* Crear sala +
+*Actor principal:* PLAYER +
+*Actores secundarios:* CLIENTE, SERVIDOR +
+*Descripción:* Permite crear una sala pública o privada y configurar nombre, modo de juego y dificultad. +
+*Disparador:* PLAYER selecciona crear sala desde *RoomsPage*. +
+*Precondiciones:* PLAYER inició sesión y no está bloqueado para crear salas.
+
+*Flujo Normal* +
+. El CLIENTE muestra *CreateRoomPage*.
+. PLAYER ingresa el nombre y selecciona privacidad, modo y dificultad.
+. El CLIENTE valida el nombre y solicita al SERVIDOR crear la sala.
+. El SERVIDOR valida al jugador y la unicidad del nombre; crea la sala y asigna a PLAYER como primer jugador.
+. El SERVIDOR genera el código de sala.
+. El CLIENTE muestra confirmación y navega a *RoomPage*.
+
+*Flujos Alternos* +
+*FA01 - Datos inválidos o nombre duplicado:* el CLIENTE muestra el error y permite corregir el nombre.
+*FA02 - Jugador bloqueado:* el SERVIDOR rechaza la creación y el CLIENTE muestra el aviso correspondiente.
+
+*Postcondiciones:* La sala está creada y PLAYER ocupa el primer espacio.
+
+---
+
+[[cu15]]
+*CU15 Unirse a una sala pública*
+
+*ID:* CU15 +
+*Nombre:* Unirse a una sala pública +
+*Actor principal:* PLAYER +
+*Actores secundarios:* CLIENTE, SERVIDOR +
+*Descripción:* Permite entrar a una sala pública seleccionada en la lista. +
+*Disparador:* PLAYER selecciona una sala pública y elige unirse. +
+*Precondiciones:* La sala existe, es pública, tiene espacio disponible y PLAYER puede unirse.
+
+*Flujo Normal* +
+. El CLIENTE envía al SERVIDOR la sala seleccionada y el nombre de PLAYER.
+. El SERVIDOR valida la sala, el espacio disponible y el estado de bloqueo del jugador.
+. El SERVIDOR asigna a PLAYER al segundo espacio de la sala.
+. El CLIENTE navega a *RoomPage*.
+
+*Flujos Alternos* +
+*FA01 - Sala llena, inaccesible o jugador bloqueado:* el SERVIDOR rechaza la operación y el CLIENTE muestra el mensaje correspondiente.
+*FA02 - Sin selección:* el CLIENTE permanece en la lista de salas.
+
+*Postcondiciones:* PLAYER es miembro de la sala seleccionada.
+
+---
+
+[[cu16]]
+*CU16 Unirse a una sala mediante código*
+
+*ID:* CU16 +
+*Nombre:* Unirse a una sala mediante código +
+*Actor principal:* PLAYER +
+*Actores secundarios:* CLIENTE, SERVIDOR +
+*Descripción:* Permite localizar una sala con su código de seis dígitos y solicitar acceso a ella. +
+*Disparador:* PLAYER elige ingresar un código en *RoomsPage*. +
+*Precondiciones:* PLAYER inició sesión y conoce el código de la sala.
+
+*Flujo Normal* +
+. El CLIENTE muestra el diálogo para ingresar el código.
+. PLAYER ingresa seis dígitos y confirma.
+. El CLIENTE solicita al SERVIDOR la sala asociada al código.
+. El SERVIDOR resuelve la sala y valida el código al procesar la unión.
+. Si la unión tiene éxito, el CLIENTE navega a *RoomPage*.
+
+*Flujos Alternos* +
+*FA01 - Código incompleto o con caracteres no numéricos:* el CLIENTE deshabilita la acción de unirse.
+*FA02 - Código inexistente o incorrecto:* el CLIENTE muestra el error y mantiene abierto el diálogo.
+*FA03 - Sala llena o jugador bloqueado:* la solicitud se rechaza y el CLIENTE informa el motivo.
+
+*Postcondiciones:* PLAYER es miembro de la sala resuelta por el código.
+
+---
+
+[[cu17]]
+*CU17 Comunicarse en el lobby*
+
+*ID:* CU17 +
+*Nombre:* Comunicarse en el lobby +
+*Actor principal:* PLAYER +
+*Actores secundarios:* otro jugador de la sala, CLIENTE, SERVIDOR +
+*Descripción:* Permite intercambiar mensajes en el chat de la sala antes y durante la preparación de la partida. +
+*Disparador:* PLAYER envía un mensaje desde *RoomPage*. +
+*Precondiciones:* PLAYER pertenece a la sala y el canal del lobby está disponible.
+
+*Flujo Normal* +
+. PLAYER escribe un mensaje y selecciona enviar.
+. El CLIENTE valida que el mensaje no esté vacío y lo envía al SERVIDOR.
+. El SERVIDOR valida la membresía, filtra el texto y censura las palabras detectadas.
+. El SERVIDOR distribuye el mensaje resultante a los clientes de la sala.
+. El CLIENTE muestra el texto devuelto por el SERVIDOR en el chat.
+
+*Flujos Alternos* +
+*FA01 - Texto vacío o demasiado largo:* el CLIENTE impide el envío o muestra el error de validación.
+*FA02 - Mensaje con lenguaje prohibido:* el SERVIDOR censura el texto y puede generar el reporte automático previsto para ese mensaje.
+*FA03 - PLAYER no pertenece a la sala:* el SERVIDOR rechaza el envío.
+
+*Postcondiciones:* El mensaje enviado, ya filtrado cuando corresponde, aparece en los clientes conectados a la sala.
+
+---
+
+[[cu18]]
+*CU18 Preparar la partida desde el lobby*
+
+*ID:* CU18 +
+*Nombre:* Preparar la partida desde el lobby +
+*Actor principal:* PLAYER +
+*Actores secundarios:* otro jugador de la sala, CLIENTE, SERVIDOR +
+*Descripción:* Permite cambiar el estado de disponibilidad y comenzar la partida cuando ambos jugadores están listos. +
+*Disparador:* PLAYER selecciona "Listo" en *RoomPage*. +
+*Precondiciones:* Hay dos jugadores en la sala y el SERVIDOR mantiene la sala activa.
+
+*Flujo Normal* +
+. PLAYER cambia su estado a listo.
+. El SERVIDOR actualiza el estado y notifica al otro cliente.
+. Si ambos jugadores están listos, el CLIENTE muestra la cuenta regresiva.
+. Al terminar la cuenta, el servidor inicia la ronda y los clientes navegan a la página del modo de juego.
+
+*Flujos Alternos* +
+*FA01 - PLAYER cambia a no listo:* el CLIENTE actualiza el estado y cancela la cuenta regresiva activa.
+*FA02 - PLAYER abandona la sala:* el SERVIDOR procesa la salida y actualiza o elimina la sala según sus miembros.
+*FA03 - Desconexión:* el CLIENTE detiene la cuenta y vuelve a la lista de salas si no puede mantener la conexión.
+
+*Postcondiciones:* La partida inicia cuando ambos jugadores están listos; de lo contrario, la sala permanece en el lobby.
+
+---
+
+[[cu19]]
+*CU19 Jugar una partida en modo Intentos*
+
+*ID:* CU19 +
+*Nombre:* Jugar una partida en modo Intentos +
+*Actor principal:* PLAYER +
+*Actores secundarios:* oponente, CLIENTE, SERVIDOR +
+*Descripción:* Permite adivinar el código secreto mediante intentos y recibir pistas por posición y color. +
+*Disparador:* El SERVIDOR inicia una ronda de una sala configurada en modo `Tries`. +
+*Precondiciones:* Dos jugadores iniciaron la partida; el servidor tiene el código secreto y la ronda activa.
+
+*Flujo Normal* +
+. El CLIENTE muestra el tablero y obtiene del SERVIDOR el máximo de intentos según la dificultad.
+. PLAYER compone y envía un intento.
+. El SERVIDOR valida el intento sin revelar el código secreto y devuelve las pistas.
+. El CLIENTE muestra las pistas y el progreso de la ronda.
+. La ronda termina cuando se determina el ganador o ambos jugadores terminan sus intentos; el SERVIDOR resuelve el resultado.
+. Si la partida continúa, el SERVIDOR abre otra ronda; la partida termina cuando un jugador alcanza dos puntos.
+
+*Flujos Alternos* +
+*FA01 - Código inválido:* el SERVIDOR rechaza el intento y el CLIENTE informa el error.
+*FA02 - Empate:* no se suma un punto y la ronda se repite.
+*FA03 - Abandono o desconexión vencida:* el servidor comunica el resultado por abandono, sin guardar récords de finalización normal.
+
+*Postcondiciones:* Se actualiza el marcador; al terminar normalmente, el servidor guarda los récords de intentos que correspondan.
+
+---
+
+[[cu20]]
+*CU20 Jugar una partida en modo Contrarreloj*
+
+*ID:* CU20 +
+*Nombre:* Jugar una partida en modo Contrarreloj +
+*Actor principal:* PLAYER +
+*Actores secundarios:* oponente, CLIENTE, SERVIDOR +
+*Descripción:* Permite competir por adivinar primero el código secreto dentro del tiempo definido por la dificultad. +
+*Disparador:* El SERVIDOR inicia una ronda de una sala configurada en modo `TimeTrial`. +
+*Precondiciones:* Dos jugadores iniciaron la partida y ambos notificaron que sus tableros están listos.
+
+*Flujo Normal* +
+. El CLIENTE se suscribe a la partida y notifica que está listo para la ronda.
+. Cuando ambos clientes están listos, el SERVIDOR fija la duración y comunica el tiempo restante.
+. PLAYER envía intentos; el SERVIDOR valida cada intento y resuelve la ronda al primer acierto.
+. El CLIENTE muestra el reloj y los resultados comunicados por el SERVIDOR.
+. La partida continúa con nuevas rondas hasta que un jugador obtiene dos puntos.
+
+*Flujos Alternos* +
+*FA01 - El tiempo expira sin aciertos:* el SERVIDOR declara empate y abre otra ronda sin sumar puntos.
+*FA02 - Reconexión:* el CLIENTE intenta suscribirse de nuevo y recupera el estado y el tiempo restante desde el SERVIDOR.
+*FA03 - Abandono o pérdida definitiva de conexión:* el SERVIDOR comunica el resultado por abandono; no registra récord de una partida incompleta.
+
+*Postcondiciones:* Se actualiza el marcador y, al finalizar normalmente, se guarda el mejor récord de tiempo que corresponda.
+
+---
+
+[[cu21]]
+*CU21 Consultar perfil y récords*
+
+*ID:* CU21 +
+*Nombre:* Consultar perfil y récords +
+*Actor principal:* PLAYER +
+*Actores secundarios:* CLIENTE, SERVIDOR +
+*Descripción:* Permite consultar el perfil propio y los mejores récords almacenados para los modos Intentos y Contrarreloj. +
+*Disparador:* PLAYER selecciona perfil desde *MainPage*. +
+*Precondiciones:* PLAYER inició sesión con una cuenta registrada.
+
+*Flujo Normal* +
+. El CLIENTE solicita los récords del jugador al SERVIDOR.
+. El SERVIDOR devuelve los valores ordenados por posición.
+. El CLIENTE muestra nombre, correo, avatar y listas de récords en *ProfilePage*.
+. Si PLAYER elige actualizar, el caso continúa en CU04.
+
+*Flujos Alternos* +
+*FA01 - No hay récords:* el CLIENTE muestra las listas vacías.
+*FA02 - Error de conexión:* el CLIENTE informa que no pudo cargar la información.
+
+*Postcondiciones:* El perfil y los récords quedan visibles; no se modifican datos.
+
+---
+
+[[cu22]]
+*CU22 Reportar a un jugador*
+
+*ID:* CU22 +
+*Nombre:* Reportar a un jugador +
+*Actor principal:* PLAYER +
+*Actores secundarios:* jugador reportado, CLIENTE, SERVIDOR +
+*Descripción:* Permite enviar un reporte con una de las razones admitidas por el sistema. +
+*Disparador:* PLAYER completa el formulario de reporte en *ProfilePage*. +
+*Precondiciones:* PLAYER tiene una cuenta registrada; el jugador reportado existe y es otro jugador.
+
+*Flujo Normal* +
+. PLAYER ingresa el nombre del jugador y selecciona una razón válida.
+. El CLIENTE envía el reporte al SERVIDOR.
+. El SERVIDOR valida que no sea autorreporte ni duplicado y guarda el reporte.
+. El CLIENTE confirma el envío.
+
+*Flujos Alternos* +
+*FA01 - Reporte duplicado, razón inválida o autorreporte:* el SERVIDOR rechaza la operación y el CLIENTE informa el motivo.
+*FA02 - PLAYER es invitado:* el reporte manual no está disponible para invitados.
+*FA03 - Bloqueo temporal:* al alcanzar cinco reportes, el jugador reportado queda impedido de crear o unirse a salas durante el periodo de bloqueo.
+
+*Postcondiciones:* El reporte válido se registra y se actualiza el contador del jugador reportado.
+
+---
+
+[[cu23]]
+*CU23 Cerrar sesión o salir del juego*
+
+*ID:* CU23 +
+*Nombre:* Cerrar sesión o salir del juego +
+*Actor principal:* PLAYER +
+*Actores secundarios:* CLIENTE, SERVIDOR +
+*Descripción:* Permite terminar la sesión desde la opción de salida de la aplicación. +
+*Disparador:* PLAYER elige salir desde *MainPage* y confirma el diálogo de cierre. +
+*Precondiciones:* Existe una sesión activa.
+
+*Flujo Normal* +
+. El CLIENTE solicita confirmación para salir.
+. PLAYER confirma.
+. El CLIENTE registra la salida del jugador en el SERVIDOR y cierra la aplicación.
+. El SERVIDOR marca offline al jugador registrado y procesa su salida de sala/partida; si es invitado, limpia su sesión y sus datos temporales.
+
+*Flujos Alternos* +
+*FA01 - Cancelar:* PLAYER cierra el diálogo y conserva la sesión.
+*FA02 - SERVIDOR no disponible:* el CLIENTE registra el fallo; la aplicación termina igualmente.
+
+*Postcondiciones:* La aplicación se cierra y el servidor procesa la salida de la sesión cuando puede comunicarse con el cliente.
+
+---
+
+[[cu24]]
+*CU24 Configurar música y efectos de sonido*
+
+*ID:* CU24 +
+*Nombre:* Configurar música y efectos de sonido +
+*Actor principal:* PLAYER +
+*Actores secundarios:* CLIENTE +
+*Descripción:* Permite activar o silenciar por separado la música de fondo y los efectos de sonido. +
+*Disparador:* PLAYER utiliza los controles de música o sonido disponibles en la interfaz. +
+*Precondiciones:* La aplicación está en ejecución.
+
+*Flujo Normal* +
+. PLAYER activa o silencia uno de los controles de audio.
+. El CLIENTE inicia/detiene la música o habilita/deshabilita los efectos según el control seleccionado.
+. El CLIENTE guarda la preferencia para la próxima sesión.
+
+*Flujos Alternos* +
+*FA01 - Recurso de audio no disponible:* el CLIENTE registra el problema; la interfaz sigue operativa.
+
+*Postcondiciones:* La preferencia de música y la de efectos de sonido quedan guardadas independientemente.
+
+---
+
+[[cu25]]
+*CU25 Consultar amigos y solicitudes*
+
+*ID:* CU25 +
+*Nombre:* Consultar amigos y solicitudes +
+*Actor principal:* PLAYER +
+*Actores secundarios:* amigos, solicitantes, CLIENTE, SERVIDOR +
+*Descripción:* Permite consultar la lista de amistades, solicitudes recibidas y el estado en línea disponible al abrir el modal. +
+*Disparador:* PLAYER abre el modal de amigos desde *MainPage*. +
+*Precondiciones:* PLAYER inició sesión con una cuenta registrada.
+
+*Flujo Normal* +
+. El CLIENTE solicita al SERVIDOR la lista de amistades y solicitudes.
+. El SERVIDOR devuelve los registros correspondientes.
+. El CLIENTE muestra amigos y solicitudes; al abrir la lista, presenta el estado en línea conocido.
+. PLAYER puede iniciar una solicitud (CU07), aceptar (CU10), rechazar (CU11) o eliminar una amistad (CU09).
+
+*Flujos Alternos* +
+*FA01 - No hay amistades ni solicitudes:* el CLIENTE muestra las listas vacías.
+*FA02 - PLAYER es invitado:* no puede abrir las funciones de amigos.
+
+*Postcondiciones:* No se modifica información si PLAYER solo consulta las listas.
+
+---
+
+=== Revisión de correspondencia con el juego
+
+El código del servidor expone `DeletePlayer`, pero no se encontró una acción de interfaz para que PLAYER elimine su cuenta; por eso no se añadió como caso de uso de usuario. La operación de limpieza de cuentas de prueba no forma parte del flujo normal del juego.
+
+El diagrama `UseCasesView.png` incluye algunos flujos que ahora están descritos aquí, pero no representa el conjunto completo (por ejemplo, registro, verificación, idioma, sala por código, rondas, récords y audio). El diagrama se conserva sin cambios y deberá actualizarse para reflejar el índice CU01–CU25.

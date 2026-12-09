@@ -1,3 +1,28 @@
 
-== Problema
+== Definición del problema
 
+=== Contexto
+
+MasterMind es un juego de mesa de deducción lógica en el que un jugador oculta un _código secreto_ formado por una secuencia de fichas de colores y el otro intenta descubrirlo mediante intentos sucesivos. Tras cada intento se revelan pistas que indican cuántas fichas acertaron en color y posición y cuántas acertaron solo en color. Tradicionalmente la partida se juega de forma presencial, sobre un tablero físico y con los jugadores alternando los roles de codificador y decodificador.
+
+=== Situación actual
+
+La versión de mesa limita la experiencia a las personas que comparten un mismo espacio físico. No ofrece emparejamiento remoto, comunicación entre jugadores, registro de puntuaciones ni una forma objetiva de conservar records. Además, organizar una partida exige coordinación presencial y no existe un mecanismo para moderar el comportamiento de los jugadores ni para sancionar el lenguaje inapropiado.
+
+=== Problema
+
+Se requiere adaptar MasterMind a un videojuego multijugador en red local (LAN) para dos jugadores, conservando la esencia de deducción del juego original y transformándolo en una carrera por descifrar el _código secreto_ antes que el rival. La solución debe resolver, como mínimo, los siguientes aspectos:
+
+* Gestión de cuentas: registro, verificación por correo electrónico, inicio de sesión, cambio de contraseña y acceso como invitado.
+* Personalización del perfil: nombre de usuario, avatares con disponibilidad para otros jugadores y presencia en línea.
+* Funciones sociales: lista de amigos, solicitudes de amistad e invitación de amigos a una sala.
+* Salas y emparejamiento: creación de salas públicas y privadas, unión por código y arranque de la partida cuando ambos jugadores están listos.
+* Comunicación en tiempo real: chat colaborativo en la sala y sincronización de la partida entre los dos clientes.
+* Jugabilidad: generación aleatoria del _código secreto_, validación de intentos con pistas, modos contrarreloj y número de intentos, dificultades y marcador de rondas.
+* Registro de resultados: historial de partidas y tabla de records por jugador.
+* Moderación: reportes de jugadores y bloqueo temporal tras acumular cinco reportes.
+* Internacionalización: interfaz en inglés y español, con selección manual y detección del idioma del sistema operativo.
+
+=== Necesidad y justificación
+
+Los jugadores buscan una experiencia multijugador que no dependa de compartir un espacio físico y que agregue valor respecto al juego de mesa: partidas en tiempo real, progreso persistente, comunidad y moderación. Por ello la solución se plantea como una arquitectura cliente-servidor, con un servidor central que actúa como autoridad de las partidas y de la persistencia, y un cliente de escritorio que concentra la interfaz y la interacción del jugador. El servidor será el único responsable de generar y resguardar el _código secreto_, de validar los intentos y de resolver cada ronda, de modo que el cliente nunca pueda conocer la solución de forma anticipada.
