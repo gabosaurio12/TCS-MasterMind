@@ -1,28 +1,35 @@
 
 == Justificación de Frameworks
 
-En esta sección se justifica la elección de los frameworks que se utilizaron en el proyecto.
+La selección tecnológica responde a los requisitos del curso y al tipo de producto: un juego de escritorio para Windows, multijugador en LAN, con lógica de partidas en un servidor y persistencia relacional.
 
-=== Frameworks
+=== Plataforma .NET Framework 4.7.2
 
-==== Entity Framework
+Se eligió .NET Framework 4.7.2 como plataforma común de los proyectos cliente y servidor. Esta versión ofrece las APIs que usan WPF y WCF en esta aplicación de escritorio para Windows.
 
-Entity Framework (EF) es un framework de mapeo objeto-relacional (ORM) que permite trabajar con bases de datos utilizando objetos .NET, eliminando la necesidad de la mayor parte del código de acceso a datos que normalmente se necesita escribir. EF permite trabajar a un nivel más alto de abstracción, lo que facilita el desarrollo y mantenimiento de aplicaciones.
-
-EF es una gran herramienta porque permite hacer cambios constantes en la base de datos (si es necesario) y actualizar el código de forma rápida y segura, inmediateamente se podía encontrar si había un error o faltaba algo.
-
-Al utilizar un enfoque DatabaseFirst, solo hacía falta actualizar el EDMX para que el código y clases de la base de datos se actualizaran automáticamente, lo que me permitió ahorrar mucho tiempo y esfuerzo en el desarrollo del proyecto.
-
-==== WCF (Windows Communication Foundation)
-
-WCF es un framework para construir aplicaciones orientadas a servicios. Permite la comunicación entre aplicaciones a través de diferentes protocolos y formatos de datos, lo que facilita la creación de aplicaciones distribuidas y escalables.
-
-En este proyecto, se utilizó para comunicar el cliente con el servidor, utilizando un puerto distinto para cada servicio. WCF es un framework muy poderoso, tiene herramientas bastante útiles y completas, pero considero que no trabaja a un nivel tan alto de abstracción lo que me permitió aprender más sobre cómo funcionaba y qué estaba configurando y haciendo para cada servicio.
-
-==== WPF (Windows Presentation Foundation)
+=== WPF (Windows Presentation Foundation)
 
 WPF es un framework para construir interfaces de usuario en aplicaciones de escritorio. Permite crear interfaces gráficas utilizando XAML para definir la apariencia y el comportamiento de los controles.
 
-Es muy flexible y personalizable mediante el uso de Styles, los cuales me ayudaron mucho para definir elementos que usaba constantemente que tenían un estilo distinto al predeterminado.
+WPF se eligió para crear la interfaz de escritorio para Windows. XAML y los estilos permiten definir pantallas reutilizables; el patrón MVVM separa la presentación de las acciones y el estado de cada pantalla. El proyecto también aprovecha los recursos gráficos y controles personalizados de WPF.
 
-Como utilicé sprites para los elementos visuales, WPF me permitió adaptar los tamaños, atributos y configurar cada elemento con el estilo que necesitaba.
+WPF me permitió utilizar sprites para los elementos visuales, así como adaptar los tamaños, atributos y configurar cada elemento con el estilo que necesitaba.
+
+=== WCF (Windows Communication Foundation)
+
+WCF es un framework para construir aplicaciones orientadas a servicios. Permite la comunicación entre aplicaciones a través de diferentes protocolos y formatos de datos, lo que facilita la creación de aplicaciones distribuidas y escalables.
+
+WCF me permitió exponer las operaciones del servidor como servicios. Se eligió para separar cliente y lógica de juego, usar `net.tcp` en la LAN y enviar callbacks duplex durante partidas, chat y funciones de amigos.
+
+En este proyecto, se utilizó un puerto distinto para cada servicio. WCF es un framework muy poderoso, tiene herramientas bastante útiles y completas, pero considero que no trabaja a un nivel tan alto de abstracción (como algunos frameworks más recientes) lo que me permitió aprender más sobre cómo funcionaba y qué estaba configurando y haciendo para cada servicio.
+
+=== Entity Framework 6
+
+Entity Framework 6 se usa como ORM para consultar y actualizar SQL Server desde C#. Se eligió Database First porque el esquema relacional se representa en `MasterMindModel.edmx`; el código generado enlaza las entidades con el modelo, mientras que las consultas y cambios se realizan con LINQ. Esto reduce el mapeo manual y mantiene el acceso a datos en el servidor.
+=== Herramientas de pruebas y análisis
+
+NUnit 4.3.2 se utiliza para las pruebas de servidor, incluidas pruebas de integración con la base de datos. SonarQube Cloud se utiliza para analizar issues y duplicación del código. La captura disponible no proporciona cobertura ni todas las métricas de calidad establecidas como metas (NUnit, s. f.; SonarSource, s. f.).
+
+=== Estándar de desarrollo
+
+El estándar de codificación del proyecto está disponible como documento independiente: link:../EstandarCodificacion_GAGL.pdf[Estándar de codificación para C# y .NET (PDF)] y link:../EstandarCodificacion_GAGL.html[versión HTML]. Incluye convenciones de nombres, formato, manejo de errores, pruebas y control de versiones.

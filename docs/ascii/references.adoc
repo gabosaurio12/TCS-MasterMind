@@ -1,14 +1,18 @@
 
 == Referencias
 
-Bass, L., Clements, P., & Kazman, R. (2021). Software Architecture in practice. SEI Series in Software Engineering.
+Bass, L., Clements, P., & Kazman, R. (2021). _Software architecture in practice_. SEI Series in Software Engineering.
 
-Cata Juegos. (2019, November 21). Master Mind. Adivina el código secreto [Video]. YouTube. https://www.youtube.com/watch?v=aKTCQ496GU4
+Cata Juegos. (2019, November 21). _Master Mind: Adivina el código secreto_ [Video]. YouTube. https://www.youtube.com/watch?v=aKTCQ496GU4
 
-Client challenge. (n.d.). https://es.scribd.com/document/946024950/00197632402794-8
+Microsoft. (s. f.-a). _.NET Framework documentation_. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/framework/
 
-SamMonoRT. (s. f.). Overview of Entity Framework Core - EF Core. Microsoft Learn. https://learn.microsoft.com/en-us/ef/core/
+Microsoft. (s. f.-b). _Overview of Entity Framework 6_. Microsoft Learn. https://learn.microsoft.com/en-us/ef/ef6/
 
-Mconnew. (s. f.). What is Windows Communication Foundation - WCF. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/framework/wcf/whats-wcf
+Microsoft. (s. f.-c). _Overview of WPF_. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/desktop/wpf/overview/
 
-BillWagner. (s. f.). ¿Qué es Windows Presentation Foundation? - WPF. Microsoft Learn. https://learn.microsoft.com/es-es/dotnet/desktop/wpf/overview/
+Microsoft. (s. f.-d). _What is Windows Communication Foundation (WCF)?_. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/framework/wcf/whats-wcf
+
+Microsoft. (2026, December 3). _Editions and supported features of SQL Server 2022_. Microsoft Learn. https://learn.microsoft.com/en-us/sql/sql-server/editions-and-components-of-sql-server-2022?view=sql-server-ver16
+
+SonarSource. (s. f.). _SonarQube Cloud documentation_. https://docs.sonarsource.com/sonarqube-cloud/

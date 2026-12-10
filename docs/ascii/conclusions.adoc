@@ -1,12 +1,10 @@
 
-== Conclusión
+== Conclusiones
 
-Este proyecto es de los más grandes y más complejos de toda la carrera y creo que es de los más importantes también, porque no solo brinda aprendizajes técnicos, sino también de gestión de tiempo, regulación emocional, comunicación, trabajo en equipo (cuando aplica) y conciencia sobre la importancia de la arquitectura y decisiones de diseño, porque una decisión que no se toma con claridad afecta todo el proyecto y tiene una consecuencia de tiempo muy alta.
+*MasterMind: Race For The Code!* implementa una experiencia multijugador de escritorio en LAN con dos modos, salas públicas y privadas, chat, cuentas e invitados, amistades, reportes y récords personales. El servidor mantiene el código secreto y decide los resultados de las rondas, actuando como fuente de verdad absoluta. El cliente WPF se comunica con los servicios WCF y no accede directamente a la base de datos.
 
-Considero que es de los proyectos donde es más importante analizar, pensar y diseñar antes de implementar para no pagar las consecuencias en la implementación.
+El proyecto cumple sus flujos principales y cuenta con pruebas de servidor. También se identifican limitaciones importantes: no conserva un historial por partida, el reporte de SonarQube disponible no abarca la cobertura de código.
 
-En este ciclo escolar, creo que pude ver mucho más reflejado el cambio de enfoque que está teniendo el desarrollo de software, donde la implementación pasa a un segundo plano y el diseño y arquitectura pasa a un primer plano, donde el tener un registro de cada decisión y un sustento del por qué es de vital importancia, y donde la documentación es un pilar fundamental para el desarrollo de software, porque no solo sirve para que otros puedan entender tu proyecto, sino también para que tú mismo puedas entenderlo en un futuro y así saber qué pedirle a la IA.
+El desarrollo mostró la importancia de validar temprano las reglas del juego, mantener coherentes la SRS, el código y el esquema, y realizar pruebas constantes para poder corroborar el funcionamiento correcto del proyecto después de agregar una funcionalidad. 
 
-Me llevo muchas lecciones aprendidas de este proyecto, y creo que es un proyecto que me ayudó a crecer profesional y personalmente. Proyectos de este tipo son los que me enamoran de la Ingeniería de Software, el ver todo el esqueleto y entender el por qué de cada componente, método y línea me emociona y me hace querer aprender más.
-
-Muchas gracias por los aprendizajes, los llevaré conmigo y los aplicaré en mi vida profesional y personal.
+Como trabajo futuro se podrían contemplar las mediciones de cobertura de código y decidir si se implementará un historial de partidas así como un ranking global.
