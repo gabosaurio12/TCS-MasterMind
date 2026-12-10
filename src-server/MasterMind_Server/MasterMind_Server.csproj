@@ -382,6 +382,7 @@
     <Compile Include="Services\MatchHelpers\MatchRoundCoordinator.cs" />
     <Compile Include="Services\MatchHelpers\MatchRoundPersistence.cs" />
     <Compile Include="Services\MatchHelpers\MatchRoundScheduler.cs" />
+    <Compile Include="Services\MatchHelpers\MatchConnectionWatch.cs" />
     <Compile Include="Services\MatchHelpers\SecretCodeGenerator.cs" />
     <Compile Include="Services\MatchHelpers\TimeTrialRules.cs" />
     <Compile Include="Services\MatchService.cs" />

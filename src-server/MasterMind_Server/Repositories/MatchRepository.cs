@@ -34,6 +34,20 @@ namespace MasterMind_Server.Repositories
             return BuildParticipation(room, player.player_id);
         }
 
+        public bool TryGetParticipation(string username, out MatchParticipation participation)
+        {
+            try
+            {
+                participation = GetParticipation(username);
+                return true;
+            }
+            catch (InvalidOperationException)
+            {
+                participation = null;
+                return false;
+            }
+        }
+
         public MatchRoomInfo GetRoomInfo(int roomId)
         {
             using (var db = new MasterMindEntities(true))

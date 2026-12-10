@@ -22,7 +22,7 @@ namespace MasterMind_Server.Services
 
         private static readonly ConcurrentDictionary<int, ConcurrentDictionary<string, ILobbyCallbackService>>
             roomClientsByRoom = new ConcurrentDictionary<int, ConcurrentDictionary<string, ILobbyCallbackService>>();
-        internal static readonly ConnectionGrace LostConnections = new ConnectionGrace();
+        internal static readonly ConnectionGrace LostConnections = new ConnectionGrace(TimeSpan.FromSeconds(15));
         private readonly ErrorMessage clientMessage = new ErrorMessage();
 
         private readonly LobbyRepository lobbyRepository = new LobbyRepository();

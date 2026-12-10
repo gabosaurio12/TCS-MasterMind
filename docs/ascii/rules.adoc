@@ -11,9 +11,13 @@ En *MasterMind: Race For The Code!* hay dos modos de juego:
 
 === Preparación
 
-Para jugar debes entrar a una sala pública donde haya alguien esperando. ¡Prepárense y comiencen a descifrar!
+Para jugar debes entrar a una sala pública donde haya alguien esperando o crear una tú mismo. ¡Prepárense y comiencen a descifrar!
 
 Para jugar con tus amigos debes tener una cuenta, crear una sala privada, esta tendrá un código único; ellos deberán usar el código para unirse a la sala.
+
+=== Sobre las cuentas
+
+Para jugar NO necesitas crear una cuenta, para eso está el modo Invitado, pero si quieres tener un registro de tus partidas, conexión con tus amigos y una foto de perfil, deberás crear una cuenta. Para eso debes ir a la sección de *Registro* y llenar el formulario, luego recibirás un correo de confirmación para activar tu cuenta.
 
 === Cómo jugar
 
@@ -23,13 +27,13 @@ El _Código Secreto_ consta de 4 fichas de colores, pueden repetirse colores o i
 
 Los colores posibles son:
 
-* Rojo
-
-* Verde
-
 * Azul
 
+* Rojo
+
 * Amarillo
+
+* Verde
 
 * Blanco
 
@@ -78,7 +82,7 @@ Dependiendo del modo de juego es como se decide el ganador de la ronda, para gan
 
 ==== Contrarreloj
 
-En el modo contrarreloj gana la ronda el que tenga el código correcto primero (el que lo haga en menos tiempo).
+En el modo contrarreloj gana la ronda el que descifre el código secreto primero.
 
 ==== Número de Intentos
 
