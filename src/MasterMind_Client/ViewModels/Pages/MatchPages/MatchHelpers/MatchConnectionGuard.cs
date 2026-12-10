@@ -11,6 +11,8 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
 {
     public class MatchConnectionGuard
     {
+        private const int UnsubscribeLimitMilliseconds = 3000;
+
         private static readonly ILog logger = LogManager.GetLogger(typeof(MatchConnectionGuard));
 
         private readonly MatchReconnector reconnector;
@@ -40,13 +42,39 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
             AttachChannelEvents(Client);
         }
 
-        public void DisposeResources()
+        public static bool IsConnectionFailure(Exception exception)
+        {
+            return exception is CommunicationException || exception is TimeoutException;
+        }
+
+        public async Task UnsubscribeAsync(string username)
+        {
+            Task call = Client.UnsubscribeAsync(username);
+            if (await Task.WhenAny(call, Task.Delay(UnsubscribeLimitMilliseconds)) != call)
+            {
+                logger.Warn("The match unsubscribe did not finish in time; aborting the channel.");
+                Client.Abort();
+                return;
+            }
+
+            try
+            {
+                await call;
+            }
+            catch (Exception exception) when (IsConnectionFailure(exception))
+            {
+                logger.Warn(exception);
+            }
+        }
+
+        public void DisposeResourcesAfter(Task pending)
         {
             disposed = true;
             lifetime.Cancel();
             lifetime.Dispose();
             DetachChannelEvents(Client);
-            CloseClient(Client);
+            MatchServiceClient client = Client;
+            pending.ContinueWith(_ => CloseClient(client), TaskScheduler.Default);
         }
 
         private void AttachChannelEvents(MatchServiceClient client)
@@ -103,14 +131,9 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
             {
                 client.Close();
             }
-            catch (CommunicationException communicationException)
+            catch (Exception exception) when (IsConnectionFailure(exception))
             {
-                logger.Warn(communicationException);
-                client.Abort();
-            }
-            catch (TimeoutException timeoutException)
-            {
-                logger.Warn(timeoutException);
+                logger.Warn(exception);
                 client.Abort();
             }
         }

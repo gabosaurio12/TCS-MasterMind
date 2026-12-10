@@ -6,6 +6,8 @@ namespace MasterMind_Server.Repositories.Interfaces
     {
         MatchParticipation GetParticipation(string username);
 
+        bool TryGetParticipation(string username, out MatchParticipation participation);
+
         void SaveSecretCode(int roomId, string[] code);
 
         MatchRoomInfo GetRoomInfo(int roomId);

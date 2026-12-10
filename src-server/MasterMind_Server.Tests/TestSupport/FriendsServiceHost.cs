@@ -10,6 +10,8 @@ namespace MasterMind_Server.Tests.TestSupport
 {
     internal class FriendsServiceHost : IDisposable
     {
+        private static readonly TimeSpan ReliableInactivityTimeout = TimeSpan.FromSeconds(12);
+
         private readonly ServiceHost host;
         private readonly NetTcpBinding binding;
         private readonly string baseAddress;
@@ -25,6 +27,8 @@ namespace MasterMind_Server.Tests.TestSupport
                 SendTimeout = TimeSpan.FromSeconds(10),
                 ReceiveTimeout = TimeSpan.FromSeconds(10)
             };
+            binding.ReliableSession.Enabled = true;
+            binding.ReliableSession.InactivityTimeout = ReliableInactivityTimeout;
 
             host = new ServiceHost(typeof(FriendsService), new Uri(baseAddress));
             host.AddServiceEndpoint(typeof(IFriendsService), binding, string.Empty);

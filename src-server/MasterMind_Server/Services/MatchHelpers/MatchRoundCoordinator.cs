@@ -59,6 +59,19 @@ namespace MasterMind_Server.Services.MatchHelpers
                 callback.OnTimeTrialStartedCallback(MatchCallbackRegistry.GetRemainingMs(info.RoomId)));
         }
 
+        public void CancelForLostConnection(MatchParticipation participation, string lostUsername)
+        {
+            if (!MatchCallbackRegistry.TryCancelMatch(participation.RoomId))
+            {
+                return;
+            }
+
+            persistence.Delete(participation.RoomId);
+            MatchCallbackRegistry.Notify(
+                participation.OpponentUsername,
+                callback => callback.OnOpponentConnectionLostCallback(lostUsername));
+        }
+
         public static void ResumeClock(int roomId, DateTime deadlineUtc)
         {
             var remaining = deadlineUtc - DateTime.UtcNow;

@@ -121,8 +121,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             callbackHandler.RoundResolved -= OnRoundResolved;
             callbackHandler.OpponentAbandoned -= OnOpponentAbandoned;
             callbackHandler.OpponentConnectionLost -= OnOpponentConnectionLost;
-            Unsubscribe();
-            connection.DisposeResources();
+            connection.DisposeResourcesAfter(UnsubscribeAsync());
         }
 
         private MatchRowViewModel CurrentRow => TriesRows[currentRowIndex];
@@ -136,7 +135,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
         {
             if (!session.Snapshot.IsActive)
             {
-                LeaveAfterConnectionLost(ReturnToRoom);
+                LeaveAfterConnectionLost(NavigateToRoomsPage);
                 return Task.CompletedTask;
             }
 
@@ -146,7 +145,9 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
 
         public void OnConnectionLost()
         {
-            LeaveAfterConnectionLost(NavigateToMainPage);
+            CloseRound();
+            dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+            NavigateToMainPage();
         }
 
         private void LeaveAfterConnectionLost(Action destination)
@@ -159,6 +160,11 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
         private void NavigateToMainPage()
         {
             NavigateTo(MainPageRoute);
+        }
+
+        private void NavigateToRoomsPage()
+        {
+            NavigateTo(RoomsPageRoute);
         }
 
         private void CreateBoard()
@@ -198,7 +204,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
         private async Task ExitMatchAsync()
         {
             CloseRound();
-            Unsubscribe();
+            await UnsubscribeAsync();
             await new RoomEscapeNotifier(dialogService).NotifyAsync(roomId);
             NavigateTo(RoomsPageRoute);
         }
@@ -251,7 +257,8 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
                 logger.Error(faultException);
                 LeaveAfterError(faultException.Message);
             }
-            catch (CommunicationException communicationException)
+            catch (Exception communicationException)
+                when (MatchConnectionGuard.IsConnectionFailure(communicationException))
             {
                 logger.Error(communicationException);
                 LeaveAfterError(string.Empty);
@@ -260,23 +267,15 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             return isSubscribed;
         }
 
-        private void Unsubscribe()
+        private Task UnsubscribeAsync()
         {
             if (!isSubscribed)
             {
-                return;
+                return Task.CompletedTask;
             }
 
             isSubscribed = false;
-            try
-            {
-                connection.Client.Unsubscribe(CurrentPlayer.Instance.Username);
-            }
-            catch (Exception exception) when (exception is CommunicationException
-                || exception is TimeoutException)
-            {
-                logger.Warn(exception);
-            }
+            return connection.UnsubscribeAsync(CurrentPlayer.Instance.Username);
         }
 
         private async Task LoadRemainingTriesAsync()
@@ -296,7 +295,8 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
                 logger.Error(faultException);
                 LeaveAfterError(faultException.Message);
             }
-            catch (CommunicationException communicationException)
+            catch (Exception communicationException)
+                when (MatchConnectionGuard.IsConnectionFailure(communicationException))
             {
                 logger.Error(communicationException);
                 LeaveAfterError(string.Empty);
@@ -336,7 +336,8 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
                 logger.Error(faultException);
                 dialogService.ShowServerError(faultException.Message);
             }
-            catch (CommunicationException communicationException)
+            catch (Exception communicationException)
+                when (MatchConnectionGuard.IsConnectionFailure(communicationException))
             {
                 logger.Error(communicationException);
                 dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);

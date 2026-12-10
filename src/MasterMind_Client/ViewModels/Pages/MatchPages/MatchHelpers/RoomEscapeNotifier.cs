@@ -61,6 +61,12 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
 
         private static void CloseClient(ICommunicationObject client)
         {
+            if (client.State != CommunicationState.Opened)
+            {
+                client.Abort();
+                return;
+            }
+
             try
             {
                 client.Close();

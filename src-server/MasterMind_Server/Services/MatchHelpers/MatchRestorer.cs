@@ -2,6 +2,7 @@ using log4net;
 using MasterMind_Server.Repositories;
 using MasterMind_Server.Repositories.ClassHelpers;
 using MasterMind_Server.Repositories.Interfaces;
+using MasterMind_Server.Services.PlayerHelpers;
 using System;
 using System.Collections.Generic;
 
@@ -13,6 +14,7 @@ namespace MasterMind_Server.Services.MatchHelpers
         private readonly IMatchRepository matchRepository = new MatchRepository();
         private readonly IMatchRoundStateRepository stateRepository = new MatchRoundStateRepository();
         private readonly MatchRoundCoordinator coordinator = new MatchRoundCoordinator();
+        private readonly PlayerExitHandler exitHandler = new PlayerExitHandler();
 
         public void RestoreAll()
         {
@@ -42,7 +44,21 @@ namespace MasterMind_Server.Services.MatchHelpers
                 return;
             }
 
+            if (!info.IsTimeTrial)
+            {
+                CancelInterruptedMatch(record, info);
+                return;
+            }
+
             Register(record, info);
+        }
+
+        private void CancelInterruptedMatch(MatchRoundRecord record, MatchRoomInfo info)
+        {
+            logger.WarnFormat("The match of room {0} was interrupted by a restart and is cancelled.", record.RoomId);
+            stateRepository.Delete(record.RoomId);
+            exitHandler.LeaveAfterConnectionLost(info.PlayerOneUsername);
+            exitHandler.LeaveAfterConnectionLost(info.PlayerTwoUsername);
         }
 
         private static void Register(MatchRoundRecord record, MatchRoomInfo info)

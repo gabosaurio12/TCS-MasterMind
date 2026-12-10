@@ -2,7 +2,6 @@
 using MasterMind_Server.Contracts;
 using MasterMind_Server.Exceptions;
 using MasterMind_Server.Repositories;
-using MasterMind_Server.Services.ConnectionHelpers;
 using MasterMind_Server.Services.ErrorHelpers;
 using MasterMind_Server.Repositories.ClassHelpers;
 using MasterMind_Server.Repositories.Enums;
@@ -24,7 +23,6 @@ namespace MasterMind_Server.Services
         private readonly IMatchRepository matchRepository = new MatchRepository();
         private readonly MatchRoundCoordinator coordinator = new MatchRoundCoordinator();
         private readonly MatchRoundPersistence persistence = new MatchRoundPersistence();
-        private static readonly ConnectionGrace matchConnectionGrace = new ConnectionGrace();
 
         public string UpdateCode(string username)
         {
@@ -86,7 +84,7 @@ namespace MasterMind_Server.Services
             }
 
             MatchCallbackRegistry.Subscribe(username, callback);
-            matchConnectionGrace.Cancel(username);
+            MatchConnectionWatch.Cancel(username);
             var channel = OperationContext.Current.Channel;
             channel.Closed += (sender, e) => OnConnectionLost(username, callback);
             channel.Faulted += (sender, e) => OnConnectionLost(username, callback);
@@ -96,7 +94,7 @@ namespace MasterMind_Server.Services
         {
             if (MatchCallbackRegistry.Unsubscribe(username, callback))
             {
-                matchConnectionGrace.Start(username, () => ExpireConnection(username));
+                MatchConnectionWatch.Start(username);
             }
         }
 
@@ -160,7 +158,12 @@ namespace MasterMind_Server.Services
         {
             try
             {
-                var participation = matchRepository.GetParticipation(username);
+                MatchParticipation participation;
+                if (!matchRepository.TryGetParticipation(username, out participation))
+                {
+                    return new MatchSnapshot { Scores = new PlayerScore[0] };
+                }
+
                 return BuildSnapshot(matchRepository.GetRoomInfo(participation.RoomId));
             }
             catch (InvalidOperationException ex)
@@ -315,32 +318,6 @@ namespace MasterMind_Server.Services
         {
             var participation = matchRepository.GetParticipation(username);
             AbandonRound(participation, callback => callback.OnOpponentAbandonedCallback(username));
-        }
-
-        private void ExpireConnection(string username)
-        {
-            if (MatchCallbackRegistry.IsSubscribed(username))
-            {
-                return;
-            }
-
-            try
-            {
-                var participation = matchRepository.GetParticipation(username);
-                AbandonRound(participation, callback => callback.OnOpponentConnectionLostCallback(username));
-            }
-            catch (InvalidOperationException ex)
-            {
-                logger.Warn(ex);
-            }
-            catch (EntityException ex)
-            {
-                logger.Error(ex);
-            }
-            catch (SqlException ex)
-            {
-                logger.Error(ex);
-            }
         }
 
         private void AbandonRound(MatchParticipation participation, Action<IMatchCallbackService> notifyOpponent)
