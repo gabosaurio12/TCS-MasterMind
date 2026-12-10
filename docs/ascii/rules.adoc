@@ -3,21 +3,20 @@
 
 === Objetivo
 
-En *MasterMind: Race For The Code!* hay dos modos de juego:
+En *MasterMind: Race For The Code!* dos jugadores compiten por descifrar el mismo código secreto en uno de dos modos:
 
-* Contrarreloj: Descifra el código secreto antes que tu oponente dentro del tiempo establecido, tienes intentos ilimitados.
-
-* Número de Intentos: Descifra el código secreto haciendo menos intentos que tu oponente.
+* *Contrarreloj:* gana la ronda quien descifra correctamente primero, dentro del tiempo de la dificultad. Los intentos son ilimitados.
+* *Intentos:* cada jugador tiene un máximo de intentos según la dificultad. Si ambos resuelven el código, gana quien lo hizo en menos intentos; si usan la misma cantidad o ninguno lo resuelve, la ronda termina en empate.
 
 === Preparación
 
-Para jugar debes entrar a una sala pública donde haya alguien esperando o crear una tú mismo. ¡Prepárense y comiencen a descifrar!
+Para jugar puedes entrar a una sala pública con un espacio disponible o crear una sala pública o privada. ¡Prepárense y comiencen a descifrar!
 
-Para jugar con tus amigos debes tener una cuenta, crear una sala privada, esta tendrá un código único; ellos deberán usar el código para unirse a la sala.
+Puedes compartir el código de seis dígitos de una sala privada para que otra persona se una. Para invitar a un amigo por correo desde la lista de amigos se necesita una cuenta registrada.
 
 === Sobre las cuentas
 
-Para jugar NO necesitas crear una cuenta, para eso está el modo Invitado, pero si quieres tener un registro de tus partidas, conexión con tus amigos y una foto de perfil, deberás crear una cuenta. Para eso debes ir a la sección de *Registro* y llenar el formulario, luego recibirás un correo de confirmación para activar tu cuenta.
+Para jugar NO necesitas crear una cuenta: puedes entrar como invitado. Para guardar récords personales, usar las funciones de amigos y personalizar tu perfil debes crear una cuenta registrada. Para ello, llena el formulario de *Registro* y confirma el código que recibirás por correo. El sistema guarda récords personales, no un historial de cada partida.
 
 === Cómo jugar
 
@@ -55,7 +54,7 @@ Mediante estas pistas los jugadores deben adivinar el código e ir ajustando sus
 
 En este modo se tiene intentos ilimitados, consta de cuatro dificultades:
 
-* *Fácil:* 1 minutos
+* *Fácil:* 1 minuto
 
 * *Medio:* 30 segundos
 
@@ -78,25 +77,20 @@ En este modo la dificultad varía según el número de intentos. Consta de cuatr
 
 === Final del juego y ganador
 
-Dependiendo del modo de juego es como se decide el ganador de la ronda. Pero, para ganar la partida deben ganarse **dos** rondas (es al mejor de tres).
+La partida es al mejor de tres rondas: gana quien obtiene primero **dos puntos**. Un empate no suma puntos y se abre otra ronda.
 
-Estas rondas permiten empates bajo ciertas circunstancias como un resultado en número de intentos igual.
-
-Otro posible descenlace es empatar la partida, lo cual sucederá bajo los siguientes escenarios:
-
-* Desconexión del servidor
-
-* Desconexión de un jugador (accidental)
-
-En caso de que uno de los jugadores abandonde la partida o cierre el juego, el otro jugador será declarado ganador de la ronda y de la partida.
+* En Intentos, si ambos jugadores resuelven el código con la misma cantidad de intentos, la ronda queda empatada. Si ninguno lo resuelve, también queda empatada.
+* En Contrarreloj, si el tiempo termina sin que nadie resuelva el código, la ronda queda empatada.
+* Si un jugador abandona voluntariamente durante una ronda abierta, el oponente gana la partida por abandono.
+* Si se pierde la conexión y vence el periodo de reconexión, el servidor cancela la partida sin otorgar puntos ni guardar récords. El jugador desconectado sale de la sala.
 
 ==== Contrarreloj
 
-En el modo contrarreloj gana la ronda el que descifre el código secreto primero.
+El servidor inicia el reloj cuando ambos jugadores indican que sus tableros están listos. Gana la ronda el primer intento correcto recibido antes de que termine el tiempo.
 
 ==== Número de Intentos
 
-En el modo número de intentos gana la ronda el jugador que haya encontrado el código correcto en menos intentos.
+El máximo de intentos depende de la dificultad: Fácil, 10; Normal, 8; Difícil, 5; Enigma, 3. El servidor valida los intentos y determina el resultado de la ronda.
 
 === Regla De Oro
 

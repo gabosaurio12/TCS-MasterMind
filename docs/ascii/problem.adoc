@@ -19,8 +19,8 @@ Se requiere adaptar MasterMind a un videojuego multijugador en red local (LAN) p
 * Salas y emparejamiento: creación de salas públicas y privadas, unión por código y arranque de la partida cuando ambos jugadores están listos.
 * Comunicación en tiempo real: chat colaborativo en la sala y sincronización de la partida entre los dos clientes.
 * Jugabilidad: generación aleatoria del _código secreto_, validación de intentos con pistas, modos contrarreloj y número de intentos, dificultades y marcador de rondas.
-* Registro de resultados: historial de partidas y tabla de records por jugador.
-* Moderación: reportes de jugadores y bloqueo temporal tras acumular cinco reportes.
+* Récords personales: mejores tres resultados por jugador en los modos Intentos y Contrarreloj. No se conserva un historial de cada partida.
+* Moderación: reportes de jugadores y bloqueo temporal al alcanzar cinco reportes.
 * Internacionalización: interfaz en inglés y español, con selección manual y detección del idioma del sistema operativo.
 
 === Necesidad y justificación

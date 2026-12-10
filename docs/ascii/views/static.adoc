@@ -23,7 +23,7 @@ El diagrama general divide el sistema en cuatro paquetes:
 * *Cliente_WPF*: pantallas, ViewModels y servicios de la aplicación de escritorio.
 * *Contratos_WCF*: interfaces de los servicios y de los callbacks. Es el único punto en común entre cliente y servidor.
 * *Servidor_WCF*: servicios, reglas de partida y repositorios.
-* *Dominio_y_Datos*: entidades y contexto de Entity Framework, que se conectan a SQL Server.
+* *Dominio_y_Datos*: entidades y contexto de Entity Framework, que se conectan a SQL Server Express.
 
 El cliente solo conoce los contratos. El servidor implementa esos contratos y es el único que llega a la base de datos.
 
@@ -69,7 +69,7 @@ El cliente sigue el patrón MVVM:
 * Los *servicios de aplicación* (`IDialogService`, `INavigationService`, `IMusicService` y `ISoundEffectService`) se agrupan en `AppServices` y son los únicos que manejan ventanas, navegación, música y sonidos.
 * Los *proxies WCF* se crean desde `ServiceClientFactory`. Ningún ViewModel crea un cliente WCF por su cuenta.
 
-Durante una partida, `MatchConnectionGuard` mantiene la conexión: si se pierde, intenta reconectarse durante unos segundos y avisa al ViewModel del resultado.
+Durante una partida, `MatchConnectionGuard` mantiene la conexión: si se pierde, intenta reconectarse durante una ventana de hasta 10 segundos y avisa al ViewModel del resultado.
 
 === Estructura de carpetas del servidor
 

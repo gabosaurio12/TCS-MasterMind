@@ -4,7 +4,7 @@ Casos de prueba de `MasterMind_Server.Tests`, agrupados por servicio. El objetiv
 
 === Evidencia de ejecución
 
-* Suite del servidor: todas las pruebas de `MasterMind_Server.Tests` pasan. La ejecución documentada, realizada con `nunit3-console` contra la base de datos real `MasterMind`, reportó *319 casos aprobados*.
+* Suite del servidor: todas las pruebas de `MasterMind_Server.Tests` pasan. La ejecución documentada, realizada desde la suite de pruebas de Visual Studio 2026 contra la base de datos real `MasterMind`, reportó *319 casos aprobados*.
 
 === Resumen
 

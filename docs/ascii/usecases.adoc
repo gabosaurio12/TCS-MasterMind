@@ -24,7 +24,7 @@
 |<<cu15,CU15>> |Unirse a una sala pública
 |<<cu16,CU16>> |Unirse a una sala mediante código
 |<<cu17,CU17>> |Comunicarse en el lobby
-|<<cu18,CU18>> |Preparar la partida desde el lobby
+|<<cu18,CU18>> |Prepararse para la partida
 |<<cu19,CU19>> |Jugar una partida en modo Intentos
 |<<cu20,CU20>> |Jugar una partida en modo Contrarreloj
 |<<cu21,CU21>> |Consultar perfil y récords
@@ -729,15 +729,15 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* El SERVIDOR está disponible y el nombre elegido cumple las reglas de nombres de invitado.
 
 *Flujo Normal* +
-. El CLIENTE solicita un nombre de invitado.
-. PLAYER ingresa el nombre y confirma.
-. El CLIENTE solicita al SERVIDOR crear al invitado.
-. El SERVIDOR valida que el nombre no esté vacío, no contenga espacios y no esté en uso; crea al jugador invitado en línea.
-. El CLIENTE establece al invitado como jugador actual y muestra *MainPage*.
+1. El CLIENTE solicita un nombre de invitado. +
+2. PLAYER ingresa el nombre y confirma. +
+3. El CLIENTE solicita al SERVIDOR crear al invitado. +
+4. El SERVIDOR valida que el nombre no esté vacío, no contenga espacios y no esté en uso; crea al jugador invitado en línea. +
+5. El CLIENTE establece al invitado como jugador actual y muestra *MainPage*.
 
 *Flujos Alternos* +
-*FA01 - Nombre inválido o ocupado:* el CLIENTE informa el error y permite intentar con otro nombre.
-*FA02 - Cancelar:* PLAYER cierra el diálogo y permanece en *LoginPage*.
+*FA01 - Nombre inválido o ocupado:* el CLIENTE informa el error y permite intentar con otro nombre. +
+*FA02 - Cancelar:* PLAYER cierra el diálogo y permanece en *LoginPage*. +
 
 *Postcondiciones:* Existe una sesión de invitado activa. El PLAYER puede continuar con los flujos de salas y partida descritos en CU13–CU20; no se crea una cuenta registrada ni se habilitan las funciones de perfil y amigos.
 
@@ -755,12 +755,12 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* PLAYER inició sesión como cuenta registrada o invitado.
 
 *Flujo Normal* +
-. El CLIENTE solicita al SERVIDOR las salas públicas.
-. El SERVIDOR devuelve las salas que admiten jugadores.
-. El CLIENTE muestra la lista en *RoomsPage*.
-. Si PLAYER selecciona actualizar, el CLIENTE limpia la selección y vuelve a solicitar la lista.
+1. El CLIENTE solicita al SERVIDOR las salas públicas. +
+2. El SERVIDOR devuelve las salas que admiten jugadores. +
+3. El CLIENTE muestra la lista en *RoomsPage*. +
+4. Si PLAYER selecciona actualizar, el CLIENTE limpia la selección y vuelve a solicitar la lista.
 
-*Excepciones:* Si falla la comunicación, el CLIENTE informa que el servidor no está disponible.
+*Excepciones:* Si falla la comunicación, el CLIENTE informa que el servidor no está disponible. +
 *Postcondiciones:* La lista visible refleja el resultado de la consulta más reciente.
 
 ---
@@ -777,16 +777,16 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* PLAYER inició sesión y no está bloqueado para crear salas.
 
 *Flujo Normal* +
-. El CLIENTE muestra *CreateRoomPage*.
-. PLAYER ingresa el nombre y selecciona privacidad, modo y dificultad.
-. El CLIENTE valida el nombre y solicita al SERVIDOR crear la sala.
-. El SERVIDOR valida al jugador y la unicidad del nombre; crea la sala y asigna a PLAYER como primer jugador.
-. El SERVIDOR genera el código de sala.
-. El CLIENTE muestra confirmación y navega a *RoomPage*.
+1. El CLIENTE muestra *CreateRoomPage*. +
+2. PLAYER ingresa el nombre y selecciona privacidad, modo y dificultad. +
+3. El CLIENTE valida el nombre y solicita al SERVIDOR crear la sala. +
+4. El SERVIDOR valida al jugador y la unicidad del nombre; crea la sala y asigna a PLAYER como primer jugador. +
+5. El SERVIDOR genera el código de sala. +
+6. El CLIENTE muestra confirmación y navega a *RoomPage*. +
 
 *Flujos Alternos* +
-*FA01 - Datos inválidos o nombre duplicado:* el CLIENTE muestra el error y permite corregir el nombre.
-*FA02 - Jugador bloqueado:* el SERVIDOR rechaza la creación y el CLIENTE muestra el aviso correspondiente.
+*FA01 - Datos inválidos o nombre duplicado:* el CLIENTE muestra el error y permite corregir el nombre. +
+*FA02 - Jugador bloqueado:* el SERVIDOR rechaza la creación y el CLIENTE muestra el aviso correspondiente. +
 
 *Postcondiciones:* La sala está creada y PLAYER ocupa el primer espacio.
 
@@ -804,14 +804,14 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* La sala existe, es pública, tiene espacio disponible y PLAYER puede unirse.
 
 *Flujo Normal* +
-. El CLIENTE envía al SERVIDOR la sala seleccionada y el nombre de PLAYER.
-. El SERVIDOR valida la sala, el espacio disponible y el estado de bloqueo del jugador.
-. El SERVIDOR asigna a PLAYER al segundo espacio de la sala.
-. El CLIENTE navega a *RoomPage*.
+1. El CLIENTE envía al SERVIDOR la sala seleccionada y el nombre de PLAYER. +
+2. El SERVIDOR valida la sala, el espacio disponible y el estado de bloqueo del jugador. +
+3. El SERVIDOR asigna a PLAYER al segundo espacio de la sala. +
+4. El CLIENTE navega a *RoomPage*. +
 
 *Flujos Alternos* +
-*FA01 - Sala llena, inaccesible o jugador bloqueado:* el SERVIDOR rechaza la operación y el CLIENTE muestra el mensaje correspondiente.
-*FA02 - Sin selección:* el CLIENTE permanece en la lista de salas.
+*FA01 - Sala llena, inaccesible o jugador bloqueado:* el SERVIDOR rechaza la operación y el CLIENTE muestra el mensaje correspondiente. +
+*FA02 - Sin selección:* el CLIENTE permanece en la lista de salas. +
 
 *Postcondiciones:* PLAYER es miembro de la sala seleccionada.
 
@@ -829,15 +829,15 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* PLAYER inició sesión y conoce el código de la sala.
 
 *Flujo Normal* +
-. El CLIENTE muestra el diálogo para ingresar el código.
-. PLAYER ingresa seis dígitos y confirma.
-. El CLIENTE solicita al SERVIDOR la sala asociada al código.
-. El SERVIDOR resuelve la sala y valida el código al procesar la unión.
-. Si la unión tiene éxito, el CLIENTE navega a *RoomPage*.
+1. El CLIENTE muestra el diálogo para ingresar el código. +
+2. PLAYER ingresa seis dígitos y confirma. +
+3. El CLIENTE solicita al SERVIDOR la sala asociada al código. +
+4. El SERVIDOR resuelve la sala y valida el código al procesar la unión. +
+5. Si la unión tiene éxito, el CLIENTE navega a *RoomPage*. +
 
 *Flujos Alternos* +
-*FA01 - Código incompleto o con caracteres no numéricos:* el CLIENTE deshabilita la acción de unirse.
-*FA02 - Código inexistente o incorrecto:* el CLIENTE muestra el error y mantiene abierto el diálogo.
+*FA01 - Código incompleto o con caracteres no numéricos:* el CLIENTE deshabilita la acción de unirse. +
+*FA02 - Código inexistente o incorrecto:* el CLIENTE muestra el error y mantiene abierto el diálogo. +
 *FA03 - Sala llena o jugador bloqueado:* la solicitud se rechaza y el CLIENTE informa el motivo.
 
 *Postcondiciones:* PLAYER es miembro de la sala resuelta por el código.
@@ -856,23 +856,23 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* PLAYER pertenece a la sala y el canal del lobby está disponible.
 
 *Flujo Normal* +
-. PLAYER escribe un mensaje y selecciona enviar.
-. El CLIENTE valida que el mensaje no esté vacío y lo envía al SERVIDOR.
-. El SERVIDOR valida la membresía, filtra el texto y censura las palabras detectadas.
-. El SERVIDOR distribuye el mensaje resultante a los clientes de la sala.
-. El CLIENTE muestra el texto devuelto por el SERVIDOR en el chat.
+1. PLAYER escribe un mensaje y selecciona enviar. +
+2. El CLIENTE valida que el mensaje no esté vacío y lo envía al SERVIDOR. +
+3. El SERVIDOR valida la membresía, filtra el texto y censura las palabras detectadas. +
+4. El SERVIDOR distribuye el mensaje resultante a los clientes de la sala. +
+5. El CLIENTE muestra el texto devuelto por el SERVIDOR en el chat.
 
 *Flujos Alternos* +
-*FA01 - Texto vacío o demasiado largo:* el CLIENTE impide el envío o muestra el error de validación.
-*FA02 - Mensaje con lenguaje prohibido:* el SERVIDOR censura el texto y puede generar el reporte automático previsto para ese mensaje.
-*FA03 - PLAYER no pertenece a la sala:* el SERVIDOR rechaza el envío.
+*FA01 - Texto vacío o demasiado largo:* el CLIENTE impide el envío o muestra el error de validación. +
+*FA02 - Mensaje con lenguaje prohibido:* el SERVIDOR censura el texto y puede generar el reporte automático previsto para ese mensaje. +
+*FA03 - PLAYER no pertenece a la sala:* el SERVIDOR rechaza el envío. +
 
 *Postcondiciones:* El mensaje enviado, ya filtrado cuando corresponde, aparece en los clientes conectados a la sala.
 
 ---
 
 [[cu18]]
-*CU18 Preparar la partida desde el lobby*
+*CU18 Prepararse para la partida*
 
 *ID:* CU18 +
 *Nombre:* Preparar la partida desde el lobby +
@@ -883,15 +883,15 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* Hay dos jugadores en la sala y el SERVIDOR mantiene la sala activa.
 
 *Flujo Normal* +
-. PLAYER cambia su estado a listo.
-. El SERVIDOR actualiza el estado y notifica al otro cliente.
-. Si ambos jugadores están listos, el CLIENTE muestra la cuenta regresiva.
-. Al terminar la cuenta, el servidor inicia la ronda y los clientes navegan a la página del modo de juego.
+1. PLAYER cambia su estado a listo. +
+2. El SERVIDOR actualiza el estado y notifica al otro cliente. +
+3. Si ambos jugadores están listos, el CLIENTE muestra la cuenta regresiva. +
+4. Al terminar la cuenta, el servidor inicia la ronda y los clientes navegan a la página del modo de juego. +
 
 *Flujos Alternos* +
-*FA01 - PLAYER cambia a no listo:* el CLIENTE actualiza el estado y cancela la cuenta regresiva activa.
-*FA02 - PLAYER abandona la sala:* el SERVIDOR procesa la salida y actualiza o elimina la sala según sus miembros.
-*FA03 - Desconexión:* el CLIENTE detiene la cuenta y vuelve a la lista de salas si no puede mantener la conexión.
+*FA01 - PLAYER cambia a no listo:* el CLIENTE actualiza el estado y cancela la cuenta regresiva activa. +
+*FA02 - PLAYER abandona la sala:* el SERVIDOR procesa la salida y actualiza o elimina la sala según sus miembros. +
+*FA03 - Desconexión:* el CLIENTE detiene la cuenta y vuelve a la lista de salas si no puede mantener la conexión. +
 
 *Postcondiciones:* La partida inicia cuando ambos jugadores están listos; de lo contrario, la sala permanece en el lobby.
 
@@ -909,17 +909,17 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* Dos jugadores (con cuenta o invitados) iniciaron la partida; el servidor tiene el código secreto y la ronda activa.
 
 *Flujo Normal* +
-. El CLIENTE muestra el tablero y obtiene del SERVIDOR el máximo de intentos según la dificultad.
-. PLAYER compone y envía un intento.
-. El SERVIDOR valida el intento sin revelar el código secreto y devuelve las pistas.
-. El CLIENTE muestra las pistas y el progreso de la ronda.
-. La ronda termina cuando se determina el ganador o ambos jugadores terminan sus intentos; el SERVIDOR resuelve el resultado.
-. Si la partida continúa, el SERVIDOR abre otra ronda; la partida termina cuando un jugador alcanza dos puntos.
+1. El CLIENTE muestra el tablero y obtiene del SERVIDOR el máximo de intentos según la dificultad. +
+2. PLAYER compone y envía un intento. +
+3. El SERVIDOR valida el intento sin revelar el código secreto y devuelve las pistas. +
+4. El CLIENTE muestra las pistas y el progreso de la ronda. +
+5. La ronda termina cuando se determina el ganador o ambos jugadores terminan sus intentos; el SERVIDOR resuelve el resultado. +
+6. Si la partida continúa, el SERVIDOR abre otra ronda; la partida termina cuando un jugador alcanza dos puntos.
 
 *Flujos Alternos* +
-*FA01 - Código inválido:* el SERVIDOR rechaza el intento y el CLIENTE informa el error.
-*FA02 - Empate:* no se suma un punto y la ronda se repite.
-*FA03 - Abandono o desconexión vencida:* el servidor comunica el resultado por abandono, sin guardar récords de finalización normal.
+*FA01 - Código inválido:* el SERVIDOR rechaza el intento y el CLIENTE informa el error. +
+*FA02 - Empate:* no se suma un punto y la ronda se repite. +
+*FA03 - Abandono o desconexión vencida:* el servidor comunica el resultado por abandono, sin guardar récords de finalización normal. +
 
 *Postcondiciones:* Se actualiza el marcador; al terminar normalmente, el servidor guarda los récords de intentos que correspondan.
 
@@ -937,15 +937,15 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* Dos jugadores (con cuenta o invitados) iniciaron la partida y ambos notificaron que sus tableros están listos.
 
 *Flujo Normal* +
-. El CLIENTE se suscribe a la partida y notifica que está listo para la ronda.
-. Cuando ambos clientes están listos, el SERVIDOR fija la duración y comunica el tiempo restante.
-. PLAYER envía intentos; el SERVIDOR valida cada intento y resuelve la ronda al primer acierto.
-. El CLIENTE muestra el reloj y los resultados comunicados por el SERVIDOR.
-. La partida continúa con nuevas rondas hasta que un jugador obtiene dos puntos.
+1. El CLIENTE se suscribe a la partida y notifica que está listo para la ronda. +
+2. Cuando ambos clientes están listos, el SERVIDOR fija la duración y comunica el tiempo restante. +
+3. PLAYER envía intentos; el SERVIDOR valida cada intento y resuelve la ronda al primer acierto. +
+4. El CLIENTE muestra el reloj y los resultados comunicados por el SERVIDOR. +
+5. La partida continúa con nuevas rondas hasta que un jugador obtiene dos puntos.
 
 *Flujos Alternos* +
-*FA01 - El tiempo expira sin aciertos:* el SERVIDOR declara empate y abre otra ronda sin sumar puntos.
-*FA02 - Reconexión:* el CLIENTE intenta suscribirse de nuevo y recupera el estado y el tiempo restante desde el SERVIDOR.
+*FA01 - El tiempo expira sin aciertos:* el SERVIDOR declara empate y abre otra ronda sin sumar puntos. +
+*FA02 - Reconexión:* el CLIENTE intenta suscribirse de nuevo y recupera el estado y el tiempo restante desde el SERVIDOR. +
 *FA03 - Abandono o pérdida definitiva de conexión:* el SERVIDOR comunica el resultado por abandono; no registra récord de una partida incompleta.
 
 *Postcondiciones:* Se actualiza el marcador y, al finalizar normalmente, se guarda el mejor récord de tiempo que corresponda.
@@ -960,17 +960,17 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Actor principal:* PLAYER +
 *Actores secundarios:* CLIENTE, SERVIDOR +
 *Descripción:* Permite consultar el perfil propio y los mejores récords almacenados para los modos Intentos y Contrarreloj. +
-*Disparador:* PLAYER selecciona perfil desde *MainPage*. +
+*Disparador:* PLAYER selecciona Perfil desde *MainPage*. +
 *Precondiciones:* PLAYER inició sesión con una cuenta registrada.
 
 *Flujo Normal* +
-. El CLIENTE solicita los récords del jugador al SERVIDOR.
-. El SERVIDOR devuelve los valores ordenados por posición.
-. El CLIENTE muestra nombre, correo, avatar y listas de récords en *ProfilePage*.
-. Si PLAYER elige actualizar, el caso continúa en CU04.
+1. El CLIENTE solicita los récords del jugador al SERVIDOR. +
+2. El SERVIDOR devuelve los valores ordenados por posición. +
+3. El CLIENTE muestra nombre, correo, avatar y listas de récords en *ProfilePage*. +
+4. Si PLAYER elige actualizar, el caso continúa en CU04.
 
 *Flujos Alternos* +
-*FA01 - No hay récords:* el CLIENTE muestra las listas vacías.
+*FA01 - No hay récords:* el CLIENTE muestra las listas vacías. +
 *FA02 - Error de conexión:* el CLIENTE informa que no pudo cargar la información.
 
 *Postcondiciones:* El perfil y los récords quedan visibles; no se modifican datos.
@@ -989,15 +989,15 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* PLAYER tiene una cuenta registrada; el jugador reportado existe y es otro jugador.
 
 *Flujo Normal* +
-. PLAYER ingresa el nombre del jugador y selecciona una razón válida.
-. El CLIENTE envía el reporte al SERVIDOR.
-. El SERVIDOR valida que no sea autorreporte ni duplicado y guarda el reporte.
-. El CLIENTE confirma el envío.
+1. PLAYER ingresa el nombre del jugador y selecciona una razón válida.
+2. El CLIENTE envía el reporte al SERVIDOR.
+3. El SERVIDOR valida que no sea autorreporte ni duplicado y guarda el reporte.
+4. El CLIENTE confirma el envío.
 
 *Flujos Alternos* +
-*FA01 - Reporte duplicado, razón inválida o autorreporte:* el SERVIDOR rechaza la operación y el CLIENTE informa el motivo.
-*FA02 - PLAYER es invitado:* el reporte manual no está disponible para invitados.
-*FA03 - Bloqueo temporal:* al alcanzar cinco reportes, el jugador reportado queda impedido de crear o unirse a salas durante el periodo de bloqueo.
+*FA01 - Reporte duplicado, razón inválida o autorreporte:* el SERVIDOR rechaza la operación y el CLIENTE informa el motivo. +
+*FA02 - PLAYER es invitado:* el reporte manual no está disponible para invitados. +
+*FA03 - Bloqueo temporal:* al alcanzar cinco reportes, el jugador reportado queda impedido de crear o unirse a salas durante el periodo de bloqueo. +
 
 *Postcondiciones:* El reporte válido se registra y se actualiza el contador del jugador reportado.
 
@@ -1015,13 +1015,13 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* Existe una sesión activa.
 
 *Flujo Normal* +
-. El CLIENTE solicita confirmación para salir.
-. PLAYER confirma.
-. El CLIENTE registra la salida del jugador en el SERVIDOR y cierra la aplicación.
-. El SERVIDOR marca offline al jugador registrado y procesa su salida de sala/partida; si es invitado, limpia su sesión y sus datos temporales.
+1. El CLIENTE solicita confirmación para salir.
+2. PLAYER confirma.
+3. El CLIENTE registra la salida del jugador en el SERVIDOR y cierra la aplicación.
+4. El SERVIDOR marca offline al jugador registrado y procesa su salida de sala/partida; si es invitado, limpia su sesión y sus datos temporales.
 
 *Flujos Alternos* +
-*FA01 - Cancelar:* PLAYER cierra el diálogo y conserva la sesión.
+*FA01 - Cancelar:* PLAYER cierra el diálogo y conserva la sesión. +
 *FA02 - SERVIDOR no disponible:* el CLIENTE registra el fallo; la aplicación termina igualmente.
 
 *Postcondiciones:* La aplicación se cierra y el servidor procesa la salida de la sesión cuando puede comunicarse con el cliente.
@@ -1040,12 +1040,12 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* La aplicación está en ejecución.
 
 *Flujo Normal* +
-. PLAYER activa o silencia uno de los controles de audio.
-. El CLIENTE inicia/detiene la música o habilita/deshabilita los efectos según el control seleccionado.
-. El CLIENTE guarda la preferencia para la próxima sesión.
+1. PLAYER activa o silencia uno de los controles de audio. +
+2. El CLIENTE inicia/detiene la música o habilita/deshabilita los efectos según el control seleccionado. +
+3. El CLIENTE guarda la preferencia para la próxima sesión.
 
 *Flujos Alternos* +
-*FA01 - Recurso de audio no disponible:* el CLIENTE registra el problema; la interfaz sigue operativa.
+*FA01 - Recurso de audio no disponible:* el CLIENTE registra el problema; la interfaz sigue operativa. +
 
 *Postcondiciones:* La preferencia de música y la de efectos de sonido quedan guardadas independientemente.
 
@@ -1063,92 +1063,13 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Precondiciones:* PLAYER inició sesión con una cuenta registrada.
 
 *Flujo Normal* +
-. El CLIENTE solicita al SERVIDOR la lista de amistades y solicitudes.
-. El SERVIDOR devuelve los registros correspondientes.
-. El CLIENTE muestra amigos y solicitudes; al abrir la lista, presenta el estado en línea conocido.
-. PLAYER puede iniciar una solicitud (CU07), aceptar (CU10), rechazar (CU11) o eliminar una amistad (CU09).
+1. El CLIENTE solicita al SERVIDOR la lista de amistades y solicitudes. +
+2. El SERVIDOR devuelve los registros correspondientes. +
+3. El CLIENTE muestra amigos y solicitudes; al abrir la lista, presenta el estado en línea conocido. +
+4. PLAYER puede iniciar una solicitud (CU07), aceptar (CU10), rechazar (CU11) o eliminar una amistad (CU09).
 
 *Flujos Alternos* +
-*FA01 - No hay amistades ni solicitudes:* el CLIENTE muestra las listas vacías.
+*FA01 - No hay amistades ni solicitudes:* el CLIENTE muestra las listas vacías. +
 *FA02 - PLAYER es invitado:* no puede abrir las funciones de amigos.
 
 *Postcondiciones:* No se modifica información si PLAYER solo consulta las listas.
-
----
-
-=== Revisión de correspondencia con el juego
-
-El código del servidor expone `DeletePlayer`, pero no se encontró una acción de interfaz para que PLAYER elimine su cuenta; por eso no se añadió como caso de uso de usuario. La operación de limpieza de cuentas de prueba no forma parte del flujo normal del juego.
-
-La siguiente tabla relaciona cada caso visible en `UseCasesView2.png` con su descripción. “Play Match” se detalla en la preparación del lobby y en los dos modos de juego; “Play as Guest” inicia la sesión de invitado, que después usa los mismos flujos de salas y partida.
-
-[cols="3,2,5",options="header"]
-|===
-|Caso del diagrama |Descripción |Correspondencia
-
-|Customize Profile
-|<<cu04,CU04>>
-|Personalizar Perfil
-
-|Create Account
-|<<cu01,CU01>>
-|Crear Cuenta
-
-|Verify Account
-|<<cu03,CU03>>
-|Verificar cuenta con código. CU01 y CU02 incluyen esta verificación; CU05 también solicita un código para autorizar el cambio de contraseña.
-
-|Change Password
-|<<cu05,CU05>>
-|Cambiar Contraseña
-
-|Login
-|<<cu02,CU02>>
-|Iniciar Sesión
-
-|Create Room
-|<<cu14,CU14>>
-|Crear sala
-
-|Join to a Public Room
-|<<cu15,CU15>>
-|Unirse a una sala pública
-
-|Join to a Private Room
-|<<cu16,CU16>>
-|Unirse a una sala mediante código
-
-|Chat at the Lobby
-|<<cu17,CU17>>
-|Comunicarse en el lobby; puede usarse después de entrar a una sala pública o privada.
-
-|Play Match
-|<<cu18,CU18>>, <<cu19,CU19>>, <<cu20,CU20>>
-|Preparar la partida y jugar en modo Intentos o Contrarreloj.
-
-|Play as Guest
-|<<cu12,CU12>>
-|Iniciar sesión como invitado y continuar con los flujos de salas y partida (CU13–CU20).
-
-|Add Friend
-|<<cu07,CU07>>
-|Enviar Solicitud de Amistad
-
-|Invite Friend to Play
-|<<cu08,CU08>>
-|Invitar Amigo a una Sala
-
-|Delete Friend
-|<<cu09,CU09>>
-|Eliminar Amigo
-
-|Change Language
-|<<cu06,CU06>>
-|Cambiar Idioma
-
-|Report Player
-|<<cu22,CU22>>
-|Reportar a un jugador
-|===
-
-El diagrama es de alto nivel: no muestra cada acción como un óvalo independiente. Por eso aceptar o rechazar solicitudes (CU10 y CU11), consultar salas (CU13), consultar perfil y récords (CU21), cerrar sesión o salir (CU23), configurar audio (CU24) y consultar amigos y solicitudes (CU25) aparecen como descripciones adicionales, aunque no tengan un nodo propio en ese diagrama. No falta ninguna descripción para los casos que sí aparecen en él.
