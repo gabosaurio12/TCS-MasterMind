@@ -1,7 +1,7 @@
 
 == Vista de bases de datos
 
-MasterMind guarda sus datos en una base de datos SQL Server llamada `MasterMind`. Solo el servidor se conecta a ella. Los clientes piden los datos a los servicios WCF, y el servidor los lee y escribe con Entity Framework 6 mediante consultas LINQ.
+El destino de despliegue de MasterMind es SQL Server Express, en una base llamada `MasterMind`. Solo el servidor se conecta a ella. Los clientes piden los datos a los servicios WCF, y el servidor los lee y escribe con Entity Framework 6 mediante consultas LINQ. La aplicación recibe el servidor desde `DB_SOURCE`; el `.env.example` conserva LocalDB como opción de desarrollo local.
 
 image::../imgs/views/database/EntityRelationView4.png[width=650, title="Modelo entidad-relación de la base de datos", align="center"]
 
@@ -75,7 +75,21 @@ Los catálogos guardan los valores permitidos para ciertos campos. Se cargan una
 |`PlayerTriesRecords` y `PlayerTimeTrialRecords`
 |Los mejores tres resultados de cada jugador: intentos (modo Intentos) y segundos (contrarreloj).
 |`rank` solo acepta 1, 2 o 3, y no se repite para el mismo jugador.
+
+|`PlayerInMatch`
+|Datos agregados de participación de un jugador en una partida.
+|La aplicación actual no inserta estos datos; solo los consulta o limpia durante la eliminación de datos relacionados.
+
+|`MatchResults`
+|Vínculo entre una sala y los dos registros de participación.
+|La aplicación actual no lo inserta; `RoomRepository` lo consulta y limpia al eliminar una sala.
+
+|`RoundsTimeResults` y `RoundsTriesResults`
+|Detalle de tiempo o intentos por jugador y ronda.
+|La aplicación actual no los inserta; `PlayerRepository` los elimina al limpiar datos de un jugador.
 |===
+
+Las cuatro tablas anteriores permanecen en el esquema, pero no representan una función de historial disponible: el código actual no registra resultados por partida o ronda. Solo persiste los récords personales de `PlayerTriesRecords` y `PlayerTimeTrialRecords`.
 
 === Relaciones principales
 
@@ -84,7 +98,7 @@ Los catálogos guardan los valores permitidos para ciertos campos. Se cargan una
 * Una sala puede tener un código secreto y un estado de ronda, que se eliminan junto con ella.
 * `Friendship` y `PlayerReport` relacionan dos jugadores: quien origina la acción y quien la recibe.
 
-Las relaciones que dependen de una sala o de una partida se borran en cascada (`ON DELETE CASCADE`), así no quedan datos huérfanos.
+Algunas claves foráneas usan `ON DELETE CASCADE`. Para las relaciones de historial sin borrado en cascada, los repositorios hacen la limpieza explícita al eliminar jugadores o salas.
 
 === Reglas que aplica la base de datos
 

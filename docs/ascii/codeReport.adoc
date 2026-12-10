@@ -1,6 +1,12 @@
 
-== Reporte de código
+== Reporte de análisis de código
 
-Se utilizó SonarQube para analizar el código y obtener métricas de calidad. A continuación se presentan los resultados obtenidos tomados a las 11:18 PM del día 9 de diciembre del 2026:
+Se utilizó SonarQube Cloud para analizar el código. La captura de la vista *Overall Code* corresponde al 9 de diciembre de 2026, a las 11:18 p. m. y muestra:
 
-image::../imgs/CodeCoverage.png[width=600, title="Resultado de SonarQube", align="center"]
+* Calificación A en seguridad, confiabilidad y mantenibilidad.
+* Cero issues abiertos y cero issues aceptados.
+* 1.1 % de duplicación en aproximadamente 21 mil líneas.
+* Cobertura no disponible: el análisis automático no incorporó cobertura de pruebas.
+* El panel indica cero security hotspots.
+
+image::../imgs/CodeCoverage.png[width=600, title="Resultados de análisis de código en SonarQube Cloud", align="center"]

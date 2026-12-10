@@ -17,7 +17,7 @@ A code-breaking game for LAN multiplayer. A WPF client talks to a WCF server tha
 | Client | WPF, MVVM, .NET Framework 4.7.2 |
 | Server | WCF self-hosted over `net.tcp`, .NET Framework 4.7.2 |
 | Data | Microsoft SQL Server Express, Entity Framework 6.5.2 |
-| Tests | NUnit (server), FlaUI + UI Automation (client) |
+| Tests | NUnit (server) |
 
 ## Getting started
 
@@ -92,16 +92,6 @@ Server tests (run on Windows against the real test database):
 ```bash
 nunit3-console.exe src-server/MasterMind_Server.Tests/bin/Debug/MasterMind_Server.Tests.dll --workers=1
 ```
-
-Client UI tests launch the built client and need a reachable server and database:
-
-```bash
-dotnet test src/MasterMind_Client.Tests
-```
-
-The client UI fixtures share accounts and are not parallel-safe, so run them one at a time.
-
-Set `MASTERMIND_CLIENT_EXE` to point the UI tests at a different build of the client. The fixed verification code `00000` works only in Debug builds with `ENABLE_TEST_VERIFICATION_CODE=true` and `TEST_VERIFICATION_USERNAME=TestUser` in the server `.env`.
 
 ## Documentation
 

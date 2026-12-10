@@ -3,13 +3,13 @@
 
 El objetivo del proyecto es construir un port del juego de mesa MasterMind a un videojuego mulitjugador en LAN, en el cual cada jugador pueda jugar en tiempo real con sus amigos en su computadora.
 
-*El proyecto debe cumplir con las siguientes métricas:*
+*Metas de calidad definidas para el proyecto:*
 
 * <2% deuda técnica
 
 * 0 smells
 
-* 0 hotspots de segurdidad
+* 0 hotspots de seguridad
 
 * Código con complejidad ciclomática menor a 10
 
@@ -28,17 +28,17 @@ El objetivo del proyecto es construir un port del juego de mesa MasterMind a un 
 
 - Inicio de sesión / jugar como invitado
 
-- Invitación de amigos (email/código)
+- Invitación de amigos por correo con el código de sala
 
 - Lista de amigos
 
 ** Manejar presencia: saber cuándo está conectado o cuando no
 
-- Banneo de jugadores por comportamiento inapropiado
+- Bloqueo temporal de jugadores que acumulen cinco reportes válidos
 
 ** Las reglas del banneo deben ser claras y estar bien definidas
 
-** Se suspenderá a un jugador si acumula 5 reportes por uso de lenguaje inapropiado
+** El bloqueo impide crear o unirse a salas durante una hora; no expulsa a quien ya está en una.
 
 - Lobby
 
@@ -46,11 +46,11 @@ El objetivo del proyecto es construir un port del juego de mesa MasterMind a un 
 
 - Unirse a la partida
 
-- Marcador de la partida
+- Marcador de la partida y top 3 de récords personales por modo para cuentas registradas
 
 - Iniciar juego
 
-- Personalización de reglas / look and feel
+- Configuración de reglas de sala mediante modo, dificultad y privacidad; el cliente usa un tema visual definido por el proyecto
 
 - Juego mulitjugador
 
@@ -92,8 +92,8 @@ El objetivo del proyecto es construir un port del juego de mesa MasterMind a un 
 
 - Seguridad en la BD
 
-	- Se debe usar un usuario en la bd con permisos limitados
+** Se debe usar un usuario en la bd con permisos limitados
 
-	- No se debe entrar como super admin a menos que se vayan a realizar cambios mayores (esto únicamente durante el desarrollo)
+** No se debe entrar como super admin a menos que se vayan a realizar cambios mayores (esto únicamente durante el desarrollo)
 
 - Evitar el uso de antipatrones

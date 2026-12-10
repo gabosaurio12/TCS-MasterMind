@@ -1,0 +1,83 @@
+%% MasterMind: Race For The Code! — casos de uso CU01-CU25.
+%% Mermaid no ofrece un tipo nativo use-case; este flowchart usa nodos redondeados como casos.
+flowchart LR
+    PLAYER([PLAYER])
+
+    subgraph SYSTEM["MasterMind: Race For The Code!"]
+        direction LR
+
+        subgraph ACCOUNTS["Cuentas y perfil"]
+            direction TB
+            CU01([CU01 Crear cuenta])
+            CU02([CU02 Iniciar sesión])
+            CU03([CU03 Verificar cuenta con código])
+            CU04([CU04 Personalizar perfil])
+            CU05([CU05 Cambiar contraseña])
+            CU12([CU12 Iniciar sesión como invitado])
+            CU21([CU21 Consultar perfil y récords])
+        end
+
+        subgraph SOCIAL["Amigos y reportes"]
+            direction TB
+            CU07([CU07 Enviar solicitud de amistad])
+            CU08([CU08 Invitar amigo a una sala])
+            CU09([CU09 Eliminar amigo])
+            CU10([CU10 Aceptar solicitud de amistad])
+            CU11([CU11 Rechazar solicitud de amistad])
+            CU22([CU22 Reportar a un jugador])
+            CU25([CU25 Consultar amigos y solicitudes])
+        end
+
+        subgraph ROOMS["Salas y partida"]
+            direction TB
+            CU13([CU13 Consultar salas públicas])
+            CU14([CU14 Crear sala])
+            CU15([CU15 Unirse a una sala pública])
+            CU16([CU16 Unirse a una sala mediante código])
+            CU17([CU17 Comunicarse en el lobby])
+            CU18([CU18 Preparar la partida desde el lobby])
+            CU19([CU19 Jugar en modo Intentos])
+            CU20([CU20 Jugar en modo Contrarreloj])
+            CU23([CU23 Cerrar sesión o salir del juego])
+        end
+
+        subgraph SETTINGS["Preferencias"]
+            direction TB
+            CU06([CU06 Cambiar idioma])
+            CU24([CU24 Configurar música y efectos de sonido])
+        end
+
+        CU01 -.->|«include»| CU03
+        CU02 -.->|«include»| CU03
+        CU17 -.->|«extend»| CU15
+        CU17 -.->|«extend»| CU16
+    end
+
+    PLAYER --- CU01
+    PLAYER --- CU02
+    PLAYER --- CU03
+    PLAYER --- CU04
+    PLAYER --- CU05
+    PLAYER --- CU06
+    PLAYER --- CU07
+    PLAYER --- CU08
+    PLAYER --- CU09
+    PLAYER --- CU10
+    PLAYER --- CU11
+    PLAYER --- CU12
+    PLAYER --- CU13
+    PLAYER --- CU14
+    PLAYER --- CU15
+    PLAYER --- CU16
+    PLAYER --- CU17
+    PLAYER --- CU18
+    PLAYER --- CU19
+    PLAYER --- CU20
+    PLAYER --- CU21
+    PLAYER --- CU22
+    PLAYER --- CU23
+    PLAYER --- CU24
+    PLAYER --- CU25
+
+    classDef usecase fill:#fff,stroke:#6d7c96,color:#1d2738,stroke-width:1.5px;
+    class CU01,CU02,CU03,CU04,CU05,CU06,CU07,CU08,CU09,CU10,CU11,CU12,CU13,CU14,CU15,CU16,CU17,CU18,CU19,CU20,CU21,CU22,CU23,CU24,CU25 usecase;

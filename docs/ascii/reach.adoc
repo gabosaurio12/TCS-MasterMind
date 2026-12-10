@@ -1,10 +1,19 @@
 
 == Alcance
 
-El juego incluye la implementación de funcionalidades relacionadas con el perfil del jugador como: registro, inicio de sesión, personalización de avatar, nombre de usuario y redes sociales. También funciones enfocadas al aspecto social como una lista de amigos y poder ver los perfiles de estos.
+*MasterMind: Race For The Code!* es un juego de escritorio para Windows en una red local, para dos jugadores por partida. Incluye cuentas registradas y acceso como invitado.
 
-En cuanto a la jugabilidad se abarca el crear salas, entrar a partidas, un chat solo habilitado durante la sala y banneo jugadores (esto en caso de que se acumule un total de 5 reportes, los cuales se consiguen al usar lenguaje innapropiado o comportamiento inapropiado).
+Las funciones incluidas son:
 
-Por último, el proyecto debe soportar localización (l10n).
+* Registro, verificación por correo, inicio de sesión, cambio de contraseña y perfil con avatar.
+* Lista de amigos, solicitudes, invitaciones por correo con el código de la sala y reportes de jugadores.
+* Salas públicas y privadas, unión por código, preparación desde el lobby y chat.
+* Partidas en los modos Intentos y Contrarreloj, con cuatro niveles de dificultad.
+* Récords personales: hasta tres mejores resultados por cuenta registrada en cada modo. Los invitados no generan récords.
+* Interfaz en inglés y español, música y efectos de sonido configurables.
 
-El juego no incluye la implementación de funcionalidades relacionadas con el perfil del jugador como: verificación de redes sociales o de identidad mediante documentos legales. Tampoco funciones como personalización de temas, ranking global o conexión a plataformas externa.
+Al alcanzar cinco reportes, el sistema impide al jugador crear o unirse a salas durante una hora; no lo expulsa de una sala en la que ya está. Al vencer el bloqueo, los reportes que lo causaron se eliminan.
+
+El alcance no incluye un historial consultable de cada partida: la aplicación guarda récords personales, no resultados de todas las partidas. Tampoco incluye modo de un jugador, aplicaciones móviles o de consola, ranking global, verificación de identidad con documentos, ni integración con plataformas sociales externas.
+
+La base de datos conserva algunas tablas de historial antiguas, pero la aplicación actual no las llena; su presencia en el esquema no implica que el historial esté implementado.

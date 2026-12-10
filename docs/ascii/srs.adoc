@@ -15,7 +15,7 @@ El juego no incluirá modos de juego para un solo jugador, ni soporte para plata
 
 === Definiciones, acrónimos y abreviaturas
 
-*Record*: Un registro de la mejor puntuación obtenida por un jugador en una partida.
+*Récord*: Uno de hasta tres mejores resultados personales de una cuenta registrada en cada modo. No es un registro de cada partida.
 
 *MasterMind: Race For The Code!*: es un videojuego multijugador LAN que se inspiró en el juego de mesa MasterMind.
 
@@ -63,11 +63,11 @@ RF-06: El juego deberá permitir a los jugadores ver el avatar de otro jugador e
 
 RF-07: El juego deberá permitir a los jugadores jugar como invitados sin necesidad de registrarse.
 
-RF-08: El juego deberá permitir a los jugadores invitar a sus amigos a unirse al juego mediante correo electrónico o código de invitación.
+RF-08: El juego deberá permitir a un jugador registrado invitar por correo a un amigo aceptado para unirse a una sala. El correo deberá incluir el código de seis dígitos de la sala.
 
-RF-09: El juego deberá permitir a los jugadores ver su lista de amigos y su estado de conexión (en línea o fuera de línea).
+RF-09: El juego deberá permitir a los jugadores consultar su lista de amigos y el estado de conexión conocido al cargar la lista. El estado no se actualiza en vivo mientras el modal permanece abierto.
 
-RF-10: El juego no deberá permitir a los jugadores con 5 o más reportes por uso de lenguaje inapropiado unirse a una partida.
+RF-10: Al alcanzar cinco reportes válidos, el sistema deberá impedir al jugador crear o unirse a salas durante una hora. Los reportes pueden corresponder a cualquiera de los motivos admitidos. El bloqueo no deberá expulsar al jugador de una sala donde ya participa; al vencer, el servidor elimina los reportes que originaron el bloqueo.
 
 RF-11: El juego deberá proporcionar un lobby donde los jugadores puedan reunirse antes de iniciar la partida.
 
@@ -75,9 +75,9 @@ RF-12: El juego deberá proporcionar un chat colaborativo en el lobby.
 
 RF-13: El juego deberá contar con un sistema de filtrado de mensajes para censurar palabras ofensivas o inapropiadas para ambos lenguajes soportados en el chat del juego.
 
-RF-14: El juego deberá permitir a los jugadores crear lobbies privados y públicos.
+RF-14: El juego deberá permitir a los jugadores crear salas públicas y privadas.
 
-RF-15: El juego deberá permitir a los jugadores unirse a un lobby.
+RF-15: El juego deberá permitir a los jugadores unirse a salas públicas o unirse mediante el código de seis dígitos de una sala.
 
 RF-16: El juego deberá permitir a los jugadores iniciar la partida una vez que todos los jugadores estén listos.
 
@@ -85,15 +85,15 @@ RF-17: El juego deberá soportar internacionalización, permitiendo a los jugado
 
 RF-18: El juego deberá actualizar el idioma de la interfaz automáticamente según la configuración del sistema operativo del jugador.
 
-RF-19: El juego deberá permitir a los jugadores ver una tabla de records con las mejores puntuaciones obtenidas en las partidas.
+RF-19: El juego deberá permitir a las cuentas registradas consultar hasta tres mejores récords personales por modo: menor número de intentos en Intentos y menor tiempo en Contrarreloj. Los invitados no generan récords.
 
-RF-20: El juego deberá generar el _código secreto_ de manera aleatoria al inicio de cada partida y mantenerlo oculto para los jugadores.
+RF-20: El juego deberá generar un _código secreto_ aleatorio al inicio de cada ronda y mantenerlo oculto para los jugadores.
 
 RF-21: El juego deberá permitir a los jugadores realizar intentos para adivinar el _código secreto_ y proporcionar retroalimentación sobre la exactitud de sus intentos.
 
-RF-22: El juego deberá finalizar la partida cuando un jugador gane tres rondas porque adivinó correctamente el _código secreto_, se desconectó su rival, se le acabe el tiempo o cuando alcanzó un número máximo de intentos.
+RF-22: La partida deberá terminar cuando un jugador obtenga dos puntos, es decir, al ganar dos rondas. En Intentos la ronda termina cuando ambos jugadores resuelven el código o agotan sus intentos; en Contrarreloj termina con el primer acierto o cuando vence el reloj sin aciertos. Un empate no suma puntos y provoca una nueva ronda.
 
-RF-23: El juego deberá mostrar un mensaje de victoria al jugador que gane tres rondas y finalizar la partida, mostrando los resultados finales y actualizando la tabla de records si corresponde.
+RF-23: Al concluir normalmente una partida, el servidor deberá mostrar el resultado final y actualizar, cuando corresponda, los tres mejores récords personales de cada jugador registrado. El sistema no almacena un historial por partida. Si un jugador abandona voluntariamente durante una ronda abierta, el oponente gana por abandono. Si se pierde definitivamente la conexión, el servidor cancela la partida sin conceder puntos ni guardar récords.
 
 RF-24: El juego deberá permitir al jugador seleccionar la dificultad de la partida al momento de crearla.
 
@@ -107,7 +107,7 @@ RNF-03: El juego debe responder a las acciones del usuario en menos de 2 segundo
 
 RNF-04: El juego debe almacenar la información de los jugadores, incluyendo nombre de usuario, correo electrónico, contraseña (hasheada), avatar y lista de amigos.
 
-RNF-05: El juego debe almacenar el historial de partidas de cada usuario, incluyendo resultados y records de juego.
+RNF-05: El juego debe conservar los récords personales de las cuentas registradas: hasta tres resultados por modo, ordenados del mejor al siguiente mejor. No debe interpretarse este requisito como almacenamiento de un historial completo de partidas.
 
 RNF-06: El juego debe sincronizar la información de los jugadores y las partidas en tiempo real entre todos los jugadores conectados para garantizar una experiencia de juego consistente, especialmente en el modo contrarreloj.
 

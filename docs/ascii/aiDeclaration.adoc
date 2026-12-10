@@ -1,13 +1,13 @@
 
 == Declaración de IA
 
-Utilicé la IA principalmente para generar código (demasiado código) y ayudarme a redactar documentacion y generar los diagramas en Mermaid. Siempre lo audité y revisé lo que me entregaba para asegurarme de que el código fuera correcto y siguiera el estándar de desarrollo.
+Se utilizaron herramientas de IA como apoyo para planificar funcionalidades, generar y revisar código, redactar documentación y preparar diagramas Mermaid. Siempre revisé las propuestas y tenía la responsabilidad sobre las decisiones, la integración y la validación final de las implementaciones.
 
 === Agentes
 
-Se utilizaron dos agentes: **Plan** y **Build**, el primero lo usaba para que creara el plan de implementación el cual validaba y ajustaba, y el segundo para que generara el código de acuerdo al plan que había generado.
+Se utilizaron dos agentes: **Plan**, para proponer planes de implementación que yo revisaba y ajustaba, y **Build**, para llevar a cabo la implementación siguiendo esos planes.
 
-Utilizaba comandos (prompts) para indicarle al agente lo que quería hacer, y el agente me entregaba un plan o código de acuerdo a lo que le pedía. Siempre revisaba el plan antes de aprobarlo y que generara el código.
+Los agentes recibían instrucciones mediante commands (prompts predefinidos). Cada plan y código generado era auditado por mí, del plan que se generaba lo iba ajustando y puliendo, hasta que quedaba listo lo mandaba al agente de build.
 
 === Prompts
 

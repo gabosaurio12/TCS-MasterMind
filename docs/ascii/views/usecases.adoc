@@ -1,4 +1,21 @@
 
 == Vista de casos de uso
 
-image::../imgs/views/UseCasesView2.png[width=550]
+Los diagramas representan los 25 casos descritos en `usecases.adoc`. Se dividieron en grupos para mejorar la legibilidad.
+
+=== Diagrama de casos de uso - Perfil
+
+image::../imgs/views/usecases/UseCasesView_Profile.png[width=650, title="Diagrama de casos de uso - Perfil", align="center"]
+
+=== Diagrama de casos de uso - Salas y partidas
+
+image::../imgs/views/usecases/UseCasesView_Rooms.png[width=650, title="Diagrama de casos de uso - Perfil", align="center"]
+
+=== Diagrama de casos de uso - Amistades y reportes
+
+image::../imgs/views/usecases/UseCasesView_Friends.png[width=650, title="Diagrama de casos de uso - Perfil", align="center"]
+
+=== Diagrama de casos de uso - Preferencias y configuración
+
+image::../imgs/views/usecases/UseCasesView_Config.png[width=650, title="Diagrama de casos de uso - Perfil", align="center"]
+
