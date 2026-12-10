@@ -3,6 +3,7 @@ using NUnit.Framework;
 using System;
 using System.Collections.Concurrent;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace MasterMind_Server.Tests
 {
@@ -60,20 +61,20 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
-        public void TestStartWithLongDelayDoesNotFireImmediately()
+        public async Task TestStartWithLongDelayDoesNotFireImmediately()
         {
             MatchRoundScheduler.Start(roomId, LongDelay, id => events.Enqueue(FirstTag));
-            Thread.Sleep(SettleWindow);
+            await Task.Delay(SettleWindow);
 
             Assert.That(events.IsEmpty, Is.True);
         }
 
         [Test]
-        public void TestCancelBeforeDelayPreventsCallback()
+        public async Task TestCancelBeforeDelayPreventsCallback()
         {
             MatchRoundScheduler.Start(roomId, ShortDelay, id => events.Enqueue(FirstTag));
             MatchRoundScheduler.Cancel(roomId);
-            Thread.Sleep(SettleWindow);
+            await Task.Delay(SettleWindow);
 
             Assert.That(events.IsEmpty, Is.True);
         }
@@ -94,24 +95,24 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
-        public void TestStartSameRoomTwiceFiresOnlyLatestCallback()
+        public async Task TestStartSameRoomTwiceFiresOnlyLatestCallback()
         {
             MatchRoundScheduler.Start(roomId, ShortDelay, id => events.Enqueue(FirstTag));
             MatchRoundScheduler.Start(roomId, ShortDelay, id => events.Enqueue(SecondTag));
             WaitUntilAny();
-            Thread.Sleep(SettleWindow);
+            await Task.Delay(SettleWindow);
 
             Assert.That(events.ToArray(), Is.EqualTo(new[] { SecondTag }));
         }
 
         [Test]
-        public void TestCancelOneRoomKeepsOtherRoomFiring()
+        public async Task TestCancelOneRoomKeepsOtherRoomFiring()
         {
             MatchRoundScheduler.Start(roomId, ShortDelay, id => events.Enqueue(FirstTag));
             MatchRoundScheduler.Start(roomId + 1, ShortDelay, id => events.Enqueue(OtherRoomTag));
             MatchRoundScheduler.Cancel(roomId);
             WaitUntilAny();
-            Thread.Sleep(SettleWindow);
+            await Task.Delay(SettleWindow);
 
             Assert.That(events.ToArray(), Is.EqualTo(new[] { OtherRoomTag }));
         }

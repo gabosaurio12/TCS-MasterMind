@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace MasterMind_Server.Tests
 {
@@ -520,12 +521,12 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
-        public void TestNotifyUnexpectedExceptionKeepsUserSubscribed()
+        public async Task TestNotifyUnexpectedExceptionKeepsUserSubscribed()
         {
             SubscribeFaulting(new InvalidOperationException("unexpected"));
 
             MatchCallbackRegistry.Notify(firstUser, callback => callback.OnOpponentAbandonedCallback(secondUser));
-            Thread.Sleep(NoCallbackTimeout);
+            await Task.Delay(NoCallbackTimeout);
 
             Assert.That(MatchCallbackRegistry.IsSubscribed(firstUser), Is.True);
         }

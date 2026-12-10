@@ -6,6 +6,7 @@ using MasterMind_Server.Tests.TestSupport;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using PlayerEntity = MasterMind_Server.Data.Player;
 
 namespace MasterMind_Server.Tests
@@ -396,14 +397,14 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
-        public void TestResumeClockFutureDeadlineKeepsRound()
+        public async Task TestResumeClockFutureDeadlineKeepsRound()
         {
             CreateTimeTrialRoom();
             RestoreRound(DateTime.UtcNow.Add(OneMinute));
             var previous = MatchCallbackRegistry.GetRound(room.RoomId);
 
             MatchRoundCoordinator.ResumeClock(room.RoomId, DateTime.UtcNow.Add(OneMinute));
-            System.Threading.Thread.Sleep(SettleWindow);
+            await Task.Delay(SettleWindow);
 
             Assert.That(MatchCallbackRegistry.GetRound(room.RoomId), Is.SameAs(previous));
         }
