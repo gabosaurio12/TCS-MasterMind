@@ -104,6 +104,8 @@
     <Compile Include="TestSupport\FriendsServiceHost.cs" />
     <Compile Include="TestSupport\FriendsCallbackProbe.cs" />
     <Compile Include="TestSupport\MatchServiceHost.cs" />
+    <Compile Include="TestSupport\MatchTestRoom.cs" />
+    <Compile Include="TestSupport\SqlExceptionFactory.cs" />
     <Compile Include="TestSupport\MatchCallbackProbe.cs" />
     <Compile Include="PlayerServiceTests.cs" />
     <Compile Include="FriendsServiceTests.cs" />
@@ -122,6 +124,21 @@
     <Compile Include="MatchCallbackTests.cs" />
     <Compile Include="MatchTimeTrialTests.cs" />
     <Compile Include="TimeTrialRulesTests.cs" />
+    <Compile Include="TriesRulesTests.cs" />
+    <Compile Include="MatchTriesTests.cs" />
+    <Compile Include="AvatarImageProcessorTests.cs" />
+    <Compile Include="AvatarStorageTests.cs" />
+    <Compile Include="MatchStateTests.cs" />
+    <Compile Include="RoundStateTests.cs" />
+    <Compile Include="MatchCallbackRegistryTests.cs" />
+    <Compile Include="MatchRoundSchedulerTests.cs" />
+    <Compile Include="MatchRoundPersistenceTests.cs" />
+    <Compile Include="MatchRoundCoordinatorTests.cs" />
+    <Compile Include="MatchRestorerTests.cs" />
+    <Compile Include="GuestNamePolicyTests.cs" />
+    <Compile Include="ReportBlockPolicyTests.cs" />
+    <Compile Include="MatchClassHelpersTests.cs" />
+    <Compile Include="PlayerExitHandlerTests.cs" />
     <Compile Include="SecretCodeGeneratorTests.cs" />
     <Compile Include="RecordsRepositoryTests.cs" />
   </ItemGroup>

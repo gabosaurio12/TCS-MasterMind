@@ -22,6 +22,24 @@ namespace MasterMind_Server.Tests.TestSupport
             }
         }
 
+        public static byte[] CreateTransparentPng(int width, int height)
+        {
+            using (var bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb))
+            {
+                using (var buffer = new MemoryStream())
+                {
+                    bitmap.Save(buffer, ImageFormat.Png);
+
+                    return buffer.ToArray();
+                }
+            }
+        }
+
+        public static byte[] CreatePngSignatureOnly()
+        {
+            return new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+        }
+
         public static byte[] CreateInvalidImage()
         {
             return new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 };

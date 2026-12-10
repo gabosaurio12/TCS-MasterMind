@@ -37,9 +37,45 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
+        public void TestGetRoundSecondsEmptyReturnsNormal()
+        {
+            Assert.That(TimeTrialRules.GetRoundSeconds(string.Empty), Is.EqualTo(30));
+        }
+
+        [Test]
+        public void TestGetRoundSecondsLowercaseReturnsNormal()
+        {
+            Assert.That(TimeTrialRules.GetRoundSeconds("easy"), Is.EqualTo(30));
+        }
+
+        [Test]
         public void TestIsTimeTrialTriesReturnsFalse()
         {
             Assert.That(TimeTrialRules.IsTimeTrial("Tries"), Is.False);
+        }
+
+        [Test]
+        public void TestIsTimeTrialTimeTrialReturnsTrue()
+        {
+            Assert.That(TimeTrialRules.IsTimeTrial("TimeTrial"), Is.True);
+        }
+
+        [Test]
+        public void TestIsTimeTrialNullReturnsFalse()
+        {
+            Assert.That(TimeTrialRules.IsTimeTrial(null), Is.False);
+        }
+
+        [Test]
+        public void TestIsTimeTrialEmptyReturnsFalse()
+        {
+            Assert.That(TimeTrialRules.IsTimeTrial(string.Empty), Is.False);
+        }
+
+        [Test]
+        public void TestIsTimeTrialLowercaseReturnsFalse()
+        {
+            Assert.That(TimeTrialRules.IsTimeTrial("timetrial"), Is.False);
         }
     }
 }

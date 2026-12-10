@@ -1,4 +1,4 @@
-﻿using MasterMind_Server.Contracts;
+using MasterMind_Server.Contracts;
 using MasterMind_Server.Data;
 using MasterMind_Server.Repositories.Enums;
 using MasterMind_Server.Services;
@@ -276,43 +276,19 @@ namespace MasterMind_Server.Tests
 
         private Room CreateReadyRoom()
         {
-            var roomService = new RoomService();
-            var newRoom = new Room
-            {
-                Name = TestDataFactory.CreateUniqueRoomName(),
-                Gamemode = TestDataFactory.DefaultGamemode,
-                Difficulty = TestDataFactory.DefaultDifficulty,
-                PlayerOneUsername = firstPlayer.username,
-                RoomPrivacy = TestDataFactory.PublicPrivacy
-            };
-            var created = roomService.CreateRoom(newRoom).Room;
-            roomService.JoinRoom(newRoom, secondPlayer.username);
-            SetReady(created.RoomId, firstPlayer.username, true);
-            SetReady(created.RoomId, secondPlayer.username, false);
-            return created;
-        }
-
-        private static void SetReady(int roomId, string username, bool isPlayerOne)
-        {
-            new LobbyService().ChangePlayerStatus(new PlayerStatus
-            {
-                RoomId = roomId,
-                Username = username,
-                Status = PlayerPossibleStatus.Ready.ToString(),
-                IsPlayerOne = isPlayerOne
-            });
+            var newRoom = MatchTestRoom.BuildRoom(
+                firstPlayer.username, TestDataFactory.DefaultGamemode, TestDataFactory.DefaultDifficulty);
+            return MatchTestRoom.CreateReadyRoom(newRoom, secondPlayer.username);
         }
 
         private CodeTry BuildCorrectTry()
         {
-            return new CodeTry { Code = TestDatabase.GetSecretCode(room.RoomId) };
+            return MatchTestRoom.BuildCorrectTry(room.RoomId);
         }
 
         private CodeTry BuildWrongTry()
         {
-            var code = TestDatabase.GetSecretCode(room.RoomId);
-            code[0] = code[0] == Colours.Blue.ToString() ? Colours.Red.ToString() : Colours.Blue.ToString();
-            return new CodeTry { Code = code };
+            return MatchTestRoom.BuildWrongTry(room.RoomId);
         }
     }
 }
