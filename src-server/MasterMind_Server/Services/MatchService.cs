@@ -90,7 +90,7 @@ namespace MasterMind_Server.Services
             channel.Faulted += (sender, e) => OnConnectionLost(username, callback);
         }
 
-        private void OnConnectionLost(string username, IMatchCallbackService callback)
+        private static void OnConnectionLost(string username, IMatchCallbackService callback)
         {
             if (MatchCallbackRegistry.Unsubscribe(username, callback))
             {

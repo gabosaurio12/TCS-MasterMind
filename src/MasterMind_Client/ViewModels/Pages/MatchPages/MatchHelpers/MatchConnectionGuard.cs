@@ -50,7 +50,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
         public async Task UnsubscribeAsync(string username)
         {
             Task call = Client.UnsubscribeAsync(username);
-            if (await Task.WhenAny(call, Task.Delay(UnsubscribeLimitMilliseconds)) != call)
+            if (await Task.WhenAny(call, Task.Delay(UnsubscribeLimitMilliseconds, CancellationToken.None)) != call)
             {
                 logger.Warn("The match unsubscribe did not finish in time; aborting the channel.");
                 Client.Abort();

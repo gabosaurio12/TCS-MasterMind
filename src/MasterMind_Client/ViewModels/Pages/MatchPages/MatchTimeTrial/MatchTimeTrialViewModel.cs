@@ -248,13 +248,12 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
 
         private void StopClockStartWatch()
         {
-            if (clockStartWatch == null)
+            if (clockStartWatch != null)
             {
-                return;
+                clockStartWatch.Cancel();
+                clockStartWatch.Dispose();
+                clockStartWatch = null;
             }
-
-            clockStartWatch.Cancel();
-            clockStartWatch = null;
         }
 
         private async Task WatchClockStartAsync(CancellationToken token)
@@ -267,9 +266,9 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
                     await CheckClockStartAsync(token);
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException ex)
             {
-                logger.Debug("The clock start watch stopped.");
+                logger.Debug("The clock start watch stopped.", ex);
             }
         }
 
@@ -296,7 +295,6 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
 
         private void HandleWatchFailure(string errorDetail)
         {
-            // An empty detail means the connection failed: the guard owns the reconnection.
             if (!string.IsNullOrEmpty(errorDetail))
             {
                 LeaveAfterError(errorDetail);
