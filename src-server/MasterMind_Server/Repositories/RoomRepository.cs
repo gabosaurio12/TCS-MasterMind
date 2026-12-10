@@ -427,23 +427,26 @@ namespace MasterMind_Server.Repositories
                 return null;
             }
 
-            var creationData = new RoomCreationData();
-
             var roomName = room.Name.Trim();
             var privacy = ParsePrivacy(room.RoomPrivacy);
 
             if (privacy == null)
             {
-                return creationData;
+                return null;
             }
 
             int? privacyId = FindPrivacyId(dbContext, privacy.Value);
 
             var gamemodeId = FindGameModeId(dbContext, room.Gamemode);
             var difficultyId = FindDifficultyId(dbContext, room.Difficulty);
+            if (!gamemodeId.HasValue || !difficultyId.HasValue)
+            {
+                return null;
+            }
+
             var player = playerRepository.GetPlayerByUsername(room.PlayerOneUsername);
 
-            creationData = new RoomCreationData
+            var creationData = new RoomCreationData
             {
                 RoomName = roomName,
                 Privacy = privacy.Value,
