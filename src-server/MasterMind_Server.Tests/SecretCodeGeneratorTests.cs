@@ -40,5 +40,19 @@ namespace MasterMind_Server.Tests
 
             Assert.That(usedColours, Is.EqualTo(Enum.GetNames(typeof(Colours)).Length));
         }
+
+        [Test]
+        public void TestGenerateReturnsNonNullCode()
+        {
+            Assert.That(SecretCodeGenerator.Generate(), Is.Not.Null);
+        }
+
+        [Test]
+        public void TestGenerateReturnsNewArrayEachCall()
+        {
+            var first = SecretCodeGenerator.Generate();
+
+            Assert.That(SecretCodeGenerator.Generate(), Is.Not.SameAs(first));
+        }
     }
 }
