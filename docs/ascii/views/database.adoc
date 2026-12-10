@@ -1,4 +1,120 @@
 
 == Vista de bases de datos
 
-image::../imgs/views/EntityRelationView3.png[width=650, title="Modelo de Entidad-Relación de la base de datos", align="center"]
+MasterMind guarda sus datos en una base de datos SQL Server llamada `MasterMind`. Solo el servidor se conecta a ella. Los clientes piden los datos a los servicios WCF, y el servidor los lee y escribe con Entity Framework 6 mediante consultas LINQ.
+
+image::../imgs/views/database/EntityRelationView4.png[width=650, title="Modelo entidad-relación de la base de datos", align="center"]
+
+El modelo gira alrededor de dos tablas: `Player` (jugadores) y `MatchRoom` (salas). Casi todo lo demás se relaciona con una de ellas: amistades, reportes, récords, código secreto o estado de la ronda.
+
+La mayoría de las claves primarias son identificadores enteros autoincrementales. `SecretCode` y `MatchRoundState` usan el identificador de la sala como clave primaria y foránea.
+
+=== Catálogos
+
+Los catálogos guardan los valores permitidos para ciertos campos. Se cargan una sola vez al crear la base.
+
+[cols="2,4,4",options="header"]
+|===
+|Tabla |Valores |Para qué se usa
+
+|`RequestStatusCatalog`
+|`Pending`, `Accepted`, `Rejected`
+|Estado de las solicitudes de amistad.
+
+|`ReportReasonCatalog`
+|`InappropriateLanguage`, `Cheating`
+|Motivo de un reporte.
+
+|`GameModesCatalog`
+|`TimeTrial`, `Tries`
+|Modo de juego de la sala.
+
+|`DifficultiesCatalog`
+|`Easy`, `Normal`, `Hard`, `Enigma`
+|Dificultad de la sala. Define el tiempo (contrarreloj) o los intentos (modo Intentos).
+
+|`PrivacyCatalog`
+|`Public`, `Private`
+|Visibilidad de la sala.
+|===
+
+=== Tablas principales
+
+[cols="2,4,4",options="header"]
+|===
+|Tabla |Qué guarda |Reglas importantes
+
+|`Player`
+|Cuentas registradas e invitados, credenciales, avatar, estado en línea y reportes recibidos.
+|`email` y `username` son únicos. Las contraseñas de cuentas registradas se guardan como hash; los invitados tienen una contraseña aleatoria que no sirve para iniciar sesión. `is_guest` distingue invitados, `blocked_until` guarda hasta cuándo está bloqueado un jugador y `number_of_reports` es un contador actualizado por triggers.
+
+|`VerificationCode`
+|Código que se envía por correo para verificar la cuenta.
+|Cada jugador tiene como máximo un código. `created_at` (UTC) permite expirarlo a los 10 minutos.
+
+|`Friendship`
+|Solicitudes y amistades entre dos jugadores.
+|Usa dos referencias a `Player` (quien envía y quien recibe) y un estado de `RequestStatusCatalog`.
+
+|`PlayerReport`
+|Reportes de un jugador hacia otro.
+|Tiene quién reporta, a quién, y el motivo. Al insertar o borrar un reporte, el contador del jugador reportado cambia por trigger.
+
+|`MatchRoom`
+|Sala: nombre, modo, dificultad, privacidad, jugadores, estado de cada jugador, intentos y código de 6 dígitos.
+|El nombre es único. `player_two_id` queda vacío mientras la sala espera a su segundo jugador.
+
+|`SecretCode`
+|Los cuatro colores del código secreto de una sala.
+|Solo acepta `Blue`, `Green`, `Red`, `Yellow`, `Orange` o `White`. Se borra con la sala.
+
+|`MatchRoundState`
+|Ronda actual, puntos de cada jugador, inicio y límite de tiempo, y primer jugador que terminó.
+|Una fila por sala. Permite recuperar una partida si el servidor se reinicia.
+
+|`PlayerTriesRecords` y `PlayerTimeTrialRecords`
+|Los mejores tres resultados de cada jugador: intentos (modo Intentos) y segundos (contrarreloj).
+|`rank` solo acepta 1, 2 o 3, y no se repite para el mismo jugador.
+|===
+
+=== Relaciones principales
+
+* Un jugador tiene códigos de verificación, amistades, reportes, récords y participaciones en partidas.
+* Una sala tiene dos jugadores, un modo, una dificultad y una privacidad.
+* Una sala puede tener un código secreto y un estado de ronda, que se eliminan junto con ella.
+* `Friendship` y `PlayerReport` relacionan dos jugadores: quien origina la acción y quien la recibe.
+
+Las relaciones que dependen de una sala o de una partida se borran en cascada (`ON DELETE CASCADE`), así no quedan datos huérfanos.
+
+=== Reglas que aplica la base de datos
+
+La base de datos protege los datos con claves únicas, claves foráneas, valores por defecto y restricciones `CHECK`:
+
+* `Player.email` y `Player.username` no se repiten.
+* `rank` de los récords solo acepta 1 a 3.
+* Cada color del código secreto debe ser uno de los seis colores del juego.
+* `VerificationCode.created_at` se llena automáticamente con la hora UTC.
+* `number_of_reports` se actualiza con `trigger_IncrementReportCount` y `trigger_DecreaseReportCount`.
+
+Otras reglas se validan en la aplicación, no en la base de datos. Por ejemplo, un jugador no puede reportar dos veces al mismo jugador, y los códigos de sala tienen 6 dígitos.
+
+=== Scripts de instalación y actualización
+
+Para instalar la base de datos desde cero, se ejecutan los scripts en este orden:
+
+. `MasterMind_Database.sql`: crea la base de datos. *Si ya existe, la borra.*
+. `MasterMind_Tables.sql`: crea las tablas, relaciones y catálogos.
+. `MasterMind_Data.sql`: inserta datos de prueba.
+. `MasterMind_Triggers.sql`: crea los triggers del contador de reportes.
+
+Si ya existe una base de datos y no se quieren perder la información se recomienda ejecutar los scripts `MasterMind_Alter*.sql` correspondientes a los cambios que le falten:
+
+* `MasterMind_AlterVerificationCode.sql`: agrega `created_at`.
+* `MasterMind_AlterPlayerIsGuest.sql`: agrega `is_guest`.
+* `MasterMind_AlterPlayerBlockedUntil.sql`: agrega `blocked_until`.
+* `MasterMind_AlterMatchRoundState.sql`: crea `MatchRoundState`.
+* `MasterMind_AlterDropObsoleteTables.sql`: elimina `GameInvitation`, `TimeTrialConfig` y `TriesConfig` de una base existente. Haz una copia de seguridad antes de ejecutarlo.
+
+Los scripts de actualización revisan si la columna o tabla que crean ya existe. El script de eliminación revisa cada tabla antes de borrarla, por lo que se puede repetir; sus datos se perderán al ejecutarlo.
+
+`MasterMind_Login.sql` crea el usuario de SQL Server que usa la aplicación. Su contraseña debe cambiarse antes de ejecutarlo y nunca debe quedar en el repositorio.

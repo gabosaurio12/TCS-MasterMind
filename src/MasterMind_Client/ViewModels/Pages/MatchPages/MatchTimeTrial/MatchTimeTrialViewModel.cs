@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.ServiceModel;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
@@ -18,6 +19,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
     {
         private const string RoomsPageRoute = "Pages/RoomsPages/RoomsPage.xaml";
         private const string MainPageRoute = "Pages/MainPage.xaml";
+        private const int ClockStartCheckIntervalMilliseconds = 3000;
         private const string RoundNotStartedResult = "RoundNotStarted";
 
         private static readonly ILog logger = LogManager.GetLogger(typeof(MatchTimeTrialViewModel));
@@ -28,6 +30,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
         private readonly MatchCallbackHandler callbackHandler = new MatchCallbackHandler();
         private readonly MatchConnectionGuard connection;
         private readonly string username = CurrentPlayer.Instance.Username;
+        private CancellationTokenSource clockStartWatch;
 
         private int currentRowIndex;
         private bool isSending;
@@ -109,8 +112,8 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
             disposed = true;
             DetachEvents();
             Clock.Dispose();
-            Unsubscribe();
-            connection.DisposeResources();
+            StopClockStartWatch();
+            connection.DisposeResourcesAfter(UnsubscribeAsync());
         }
 
         private MatchRowViewModel CurrentRow => TriesRows[currentRowIndex];
@@ -172,7 +175,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
         private async Task ExitMatchAsync()
         {
             CloseRound();
-            Unsubscribe();
+            await UnsubscribeAsync();
             await new RoomEscapeNotifier(dialogService).NotifyAsync(roomId);
             NavigateTo(RoomsPageRoute);
         }
@@ -218,25 +221,83 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
         private async Task ReadyForRoundAsync()
         {
             IsWaitingForOpponent = true;
-            await TryCallAsync(() => connection.Client.ReadyForRoundAsync(username), LeaveAfterError);
+            bool ready = await TryCallAsync(() => connection.Client.ReadyForRoundAsync(username), LeaveAfterError);
+            if (ready)
+            {
+                StartClockStartWatch();
+            }
         }
 
-        private void Unsubscribe()
+        private Task UnsubscribeAsync()
         {
             if (!isSubscribed)
+            {
+                return Task.CompletedTask;
+            }
+
+            isSubscribed = false;
+            return connection.UnsubscribeAsync(username);
+        }
+
+        private void StartClockStartWatch()
+        {
+            StopClockStartWatch();
+            clockStartWatch = new CancellationTokenSource();
+            _ = WatchClockStartAsync(clockStartWatch.Token);
+        }
+
+        private void StopClockStartWatch()
+        {
+            if (clockStartWatch != null)
+            {
+                clockStartWatch.Cancel();
+                clockStartWatch.Dispose();
+                clockStartWatch = null;
+            }
+        }
+
+        private async Task WatchClockStartAsync(CancellationToken token)
+        {
+            try
+            {
+                while (true)
+                {
+                    await Task.Delay(ClockStartCheckIntervalMilliseconds, token);
+                    await CheckClockStartAsync(token);
+                }
+            }
+            catch (OperationCanceledException ex)
+            {
+                logger.Debug("The clock start watch stopped.", ex);
+            }
+        }
+
+        private async Task CheckClockStartAsync(CancellationToken token)
+        {
+            MatchSnapshot snapshot = null;
+            bool fetched = await TryCallAsync(async () =>
+            {
+                snapshot = await connection.Client.GetMatchSnapshotAsync(username);
+            }, HandleWatchFailure);
+            if (!fetched || token.IsCancellationRequested)
             {
                 return;
             }
 
-            isSubscribed = false;
-            try
+            if (snapshot.IsClockRunning)
             {
-                connection.Client.Unsubscribe(username);
+                OnTimeTrialStarted(this, snapshot.RemainingMs);
+                return;
             }
-            catch (Exception exception) when (exception is CommunicationException
-                || exception is TimeoutException)
+
+            await TryCallAsync(() => connection.Client.ReadyForRoundAsync(username), HandleWatchFailure);
+        }
+
+        private void HandleWatchFailure(string errorDetail)
+        {
+            if (!string.IsNullOrEmpty(errorDetail))
             {
-                logger.Warn(exception);
+                LeaveAfterError(errorDetail);
             }
         }
 
@@ -257,7 +318,8 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
                 logger.Error(faultException);
                 onFailure(faultException.Message);
             }
-            catch (CommunicationException communicationException)
+            catch (Exception communicationException)
+                when (MatchConnectionGuard.IsConnectionFailure(communicationException))
             {
                 logger.Error(communicationException);
                 onFailure(string.Empty);
@@ -353,6 +415,8 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
                 return;
             }
 
+            StopClockStartWatch();
+
             isFinished = false;
             IsWaitingForOpponent = false;
             Clock.Start(remainingMs);
@@ -413,6 +477,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
 
         private void CloseRound()
         {
+            StopClockStartWatch();
             isRoundClosed = true;
             isFinished = true;
             Clock.Stop();
@@ -481,7 +546,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
         {
             if (!session.Snapshot.IsActive)
             {
-                LeaveAfterConnectionLost(ReturnToRoom);
+                LeaveAfterConnectionLost(NavigateToRoomsPage);
                 return;
             }
 
@@ -491,7 +556,9 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
 
         public void OnConnectionLost()
         {
-            LeaveAfterConnectionLost(NavigateToMainPage);
+            CloseRound();
+            dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+            NavigateToMainPage();
         }
 
         private async Task SyncClock(MatchSnapshot snapshot)
@@ -526,6 +593,11 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
         private void NavigateToMainPage()
         {
             NavigateTo(MainPageRoute);
+        }
+
+        private void NavigateToRoomsPage()
+        {
+            NavigateTo(RoomsPageRoute);
         }
 
         private void LeaveAfterError(string errorDetail)

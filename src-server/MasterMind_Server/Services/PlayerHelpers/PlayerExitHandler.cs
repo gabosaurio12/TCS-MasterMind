@@ -4,7 +4,6 @@ using MasterMind_Server.Repositories;
 using MasterMind_Server.Repositories.ClassHelpers;
 using MasterMind_Server.Repositories.Enums;
 using MasterMind_Server.Services.MatchHelpers;
-using System;
 
 namespace MasterMind_Server.Services.PlayerHelpers
 {
@@ -15,44 +14,44 @@ namespace MasterMind_Server.Services.PlayerHelpers
         private readonly PlayerRepository playerRepository = new PlayerRepository();
         private readonly MatchRepository matchRepository = new MatchRepository();
         private readonly RoomRepository roomRepository = new RoomRepository();
+        private readonly MatchRoundCoordinator coordinator = new MatchRoundCoordinator();
 
         public void LeaveRoom(string username)
         {
             MatchParticipation participation;
-            if (TryGetParticipation(username, out participation))
+            if (matchRepository.TryGetParticipation(username, out participation))
             {
                 AbandonMatch(participation, username);
-                EscapeFromRoom(participation.RoomId, username);
-                MatchCallbackRegistry.Remove(username);
+                LeaveRoomAndForget(participation.RoomId, username);
+            }
+        }
+
+        public void LeaveAfterConnectionLost(string username)
+        {
+            MatchParticipation participation;
+            if (matchRepository.TryGetParticipation(username, out participation))
+            {
+                coordinator.CancelForLostConnection(participation, username);
+                LeaveRoomAndForget(participation.RoomId, username);
             }
         }
 
         public void HandleLostConnection(string username)
         {
-            MatchParticipation participation;
-            if (playerRepository.IsGuest(username) || !TryGetParticipation(username, out participation))
+            if (playerRepository.IsGuest(username))
             {
                 return;
             }
 
-            logger.WarnFormat("The connection of {0} was lost while in a room. Leaving the room.", username);
-            LeaveRoom(username);
+            logger.WarnFormat("The connection of {0} was lost. Leaving the room and going offline.", username);
+            LeaveAfterConnectionLost(username);
             playerRepository.UpdateOnlineStatus(playerRepository.GetPlayerByUsername(username).player_id, false);
         }
 
-        private bool TryGetParticipation(string username, out MatchParticipation participation)
+        private void LeaveRoomAndForget(int roomId, string username)
         {
-            try
-            {
-                participation = matchRepository.GetParticipation(username);
-                return true;
-            }
-            catch (InvalidOperationException ex)
-            {
-                logger.Debug($"The player {username} is not in a room.", ex);
-                participation = null;
-                return false;
-            }
+            EscapeFromRoom(roomId, username);
+            MatchCallbackRegistry.Remove(username);
         }
 
         private static void AbandonMatch(MatchParticipation participation, string username)

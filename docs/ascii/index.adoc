@@ -22,20 +22,17 @@
 :tip-caption: Consejo
 :warning-caption: Advertencia
 
-include::cover.adoc[]
 include::introduction.adoc[]
-//include::problem.adoc[]
+include::problem.adoc[]
 include::goal.adoc[]
 include::reach.adoc[]
 include::rules.adoc[]
 include::srs.adoc[]
+include::views/usecases.adoc[]
 include::usecases.adoc[]
 include::prototypes.adoc[]
-include::i18n.adoc[]
 include::sustest.adoc[]
-include::views/usecases.adoc[]
 include::views/static.adoc[]
-include::views/sequence.adoc[]
 include::views/database.adoc[]
 include::views/deployment.adoc[]
 include::frameworks.adoc[]
@@ -45,3 +42,5 @@ include::learning.adoc[]
 include::conclusions.adoc[]
 include::aiDeclaration.adoc[]
 include::references.adoc[]
+
+include::i18n.adoc[]

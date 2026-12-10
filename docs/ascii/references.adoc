@@ -7,3 +7,8 @@ Cata Juegos. (2019, November 21). Master Mind. Adivina el código secreto [Video
 
 Client challenge. (n.d.). https://es.scribd.com/document/946024950/00197632402794-8
 
+SamMonoRT. (s. f.). Overview of Entity Framework Core - EF Core. Microsoft Learn. https://learn.microsoft.com/en-us/ef/core/
+
+Mconnew. (s. f.). What is Windows Communication Foundation - WCF. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/framework/wcf/whats-wcf
+
+BillWagner. (s. f.). ¿Qué es Windows Presentation Foundation? - WPF. Microsoft Learn. https://learn.microsoft.com/es-es/dotnet/desktop/wpf/overview/

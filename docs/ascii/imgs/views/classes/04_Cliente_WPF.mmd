@@ -1,0 +1,153 @@
+classDiagram
+    direction TB
+
+    %% ---------- Base de ViewModels ----------
+    class ViewModelBase {
+        <<abstract>>
+        +PropertyChanged
+    }
+    class ModalViewModelBase {
+        <<abstract>>
+        +CloseRequested
+    }
+    class RelayCommand {
+        +Execute(object)
+        +CanExecute(object) bool
+    }
+
+    %% ---------- ViewModels de página ----------
+    class LoginPageViewModel
+    class RoomPageViewModel {
+        +Dispose()
+    }
+    class MatchTriesViewModel {
+        +Dispose()
+    }
+    class MatchTimeTrialViewModel {
+        +Dispose()
+    }
+
+    %% ---------- Infraestructura de partida ----------
+    class MatchConnectionGuard {
+        +DisposeResources()
+    }
+    class MatchConnectionListener {
+        <<interface>>
+        +OnReconnected()
+        +OnConnectionLost()
+    }
+    class MatchCallbackHandler {
+        +OnRoundResolved()
+        +OnOpponentAbandoned()
+    }
+
+    %% ---------- Sesión y acceso a datos ----------
+    class CurrentPlayer {
+        <<singleton>>
+        +Id
+        +Username
+        +Avatar
+        +RegisterOnlineAsync() bool
+        +RegisterOffline()
+    }
+    class AvatarLoader {
+        <<static>>
+        +GetAvatarAsync(playerId, path)
+    }
+    class ServiceClientFactory {
+        <<static>>
+        +CreatePlayerClient()
+        +CreateRoomClient()
+        +CreateMatchClient(ctx)
+    }
+
+    %% ---------- Servicios de aplicación ----------
+    class AppServices {
+        <<static>>
+        +NavigationService
+        +DialogService
+        +MusicService
+        +SoundEffectService
+    }
+    class IDialogService {
+        <<interface>>
+        +ShowServerError(ErrorMessage)
+        +ShowVerificationCode()
+        +ShowFriends(roomId)
+        +PickImageFile() string
+    }
+    class DialogService
+    class INavigationService {
+        <<interface>>
+        +Navigate(uri)
+        +Refresh()
+    }
+    class IMusicService {
+        <<interface>>
+        +Play()
+        +ToggleMute()
+    }
+    class MusicService
+    class ISoundEffectService {
+        <<interface>>
+        +Play(SoundEffect)
+        +ToggleMute()
+    }
+    class SoundEffectService
+
+    %% ---------- Proxies WCF (Connected Services) ----------
+    class IPlayerService {
+        <<interface>>
+    }
+    class IMatchService {
+        <<interface>>
+    }
+    class IRoomService {
+        <<interface>>
+    }
+    class IAvatarService {
+        <<interface>>
+    }
+    class IMatchServiceCallback {
+        <<interface>>
+    }
+
+    %% ---------- Herencia de ViewModels ----------
+    ViewModelBase <|-- LoginPageViewModel
+    ViewModelBase <|-- RoomPageViewModel
+    ViewModelBase <|-- MatchTriesViewModel
+    ViewModelBase <|-- MatchTimeTrialViewModel
+    ViewModelBase <|-- ModalViewModelBase
+
+    %% ---------- Partida ----------
+    MatchTriesViewModel --> MatchConnectionGuard
+    MatchTimeTrialViewModel --> MatchConnectionGuard
+    MatchConnectionGuard --> MatchConnectionListener
+    MatchConnectionGuard ..> IMatchService : reconecta (Subscribe + snapshot)
+    MatchTriesViewModel ..> MatchCallbackHandler
+    MatchTimeTrialViewModel ..> MatchCallbackHandler
+    MatchCallbackHandler ..|> IMatchServiceCallback : callback duplex
+    MatchTriesViewModel ..|> MatchConnectionListener
+    MatchTimeTrialViewModel ..|> MatchConnectionListener
+
+    %% ---------- Sesión, proxies y servicios ----------
+    LoginPageViewModel --> CurrentPlayer
+    LoginPageViewModel ..> IDialogService
+    RoomPageViewModel ..> IRoomService
+    RoomPageViewModel ..> IDialogService
+    MatchTriesViewModel ..> IMatchService
+    MatchTimeTrialViewModel ..> IMatchService
+    ServiceClientFactory ..> IPlayerService
+    ServiceClientFactory ..> IMatchService
+    ServiceClientFactory ..> IRoomService
+    AvatarLoader ..> IAvatarService
+    AvatarLoader ..> CurrentPlayer
+    ModalViewModelBase --> RelayCommand
+    DialogService ..|> IDialogService
+    MusicService ..|> IMusicService
+    SoundEffectService ..|> ISoundEffectService
+    AppServices o-- INavigationService
+    AppServices o-- IDialogService
+    AppServices o-- IMusicService
+    AppServices o-- ISoundEffectService
+    DialogService ..> INavigationService : usa

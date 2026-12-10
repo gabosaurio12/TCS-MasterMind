@@ -19,8 +19,6 @@ namespace MasterMind_Server.Data
         {
             this.Friendship = new HashSet<Friendship>();
             this.Friendship1 = new HashSet<Friendship>();
-            this.GameInvitation = new HashSet<GameInvitation>();
-            this.GameInvitation1 = new HashSet<GameInvitation>();
             this.MatchRoom = new HashSet<MatchRoom>();
             this.MatchRoom1 = new HashSet<MatchRoom>();
             this.PlayerInMatch = new HashSet<PlayerInMatch>();
@@ -45,10 +43,6 @@ namespace MasterMind_Server.Data
         public virtual ICollection<Friendship> Friendship { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Friendship> Friendship1 { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<GameInvitation> GameInvitation { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<GameInvitation> GameInvitation1 { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<MatchRoom> MatchRoom { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

@@ -291,16 +291,6 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
                 PlayerTwo = CreateCurrentPlayerSlot();
                 PlayerOne = CreateOpponentSlot(room.PlayerOneUsername);
             }
-
-            if (PlayerOne.IsReady)
-            {
-                PlayerOne.SetReady();
-            }
-
-            if (PlayerTwo.IsReady)
-            {
-                PlayerTwo.SetReady();
-            }
         }
 
         private void SetPlayersEscaped(Room room, PlayerStatus status)
@@ -511,7 +501,11 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
             else if (status.Status.Equals("NotReady"))
             {
                 StopCountdown();
-                SetPlayers(room);
+                if (!GetOpponentSlot().Username.Equals(status.Username))
+                {
+                    SetPlayers(room);
+                }
+
                 SetOpponentUnready();
             }
             else if (status.Status.Equals("Escaped"))

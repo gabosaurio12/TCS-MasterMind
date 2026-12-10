@@ -2,7 +2,6 @@
 USE [master];
 GO
 
--- 1. Crear el login si no existe
 IF NOT EXISTS (
     SELECT 1
     FROM sys.server_principals

@@ -499,7 +499,7 @@
     <value>Tu rival ganó la ronda</value>
   </data>
   <data name="MatchTries_OpponentConnectionLost" xml:space="preserve">
-    <value>Tu rival perdió la conexión y la partida no se registró. ¡Ganas por defecto!</value>
+    <value>Tu rival perdió la conexión. La partida se canceló y nadie gana.</value>
   </data>
   <data name="MatchTries_OpponentAbandoned" xml:space="preserve">
     <value>Tu rival abandonó la partida. ¡Ganas por defecto!</value>

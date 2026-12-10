@@ -62,11 +62,6 @@ namespace MasterMind_Server.Tests.TestSupport
                    OR player_one_id IN (SELECT player_id FROM #TestPlayers)
                    OR player_two_id IN (SELECT player_id FROM #TestPlayers);
 
-                DELETE FROM dbo.GameInvitation
-                WHERE requester_id IN (SELECT player_id FROM #TestPlayers)
-                   OR addressee_id IN (SELECT player_id FROM #TestPlayers)
-                   OR match_room_id IN (SELECT match_room_id FROM #TestRooms);
-
                 DELETE FROM dbo.MatchResults
                 WHERE match_room_id IN (SELECT match_room_id FROM #TestRooms)
                    OR player_one_results_id IN (
@@ -88,12 +83,6 @@ namespace MasterMind_Server.Tests.TestSupport
 
                 DELETE FROM dbo.PlayerInMatch
                 WHERE player_id IN (SELECT player_id FROM #TestPlayers);
-
-                DELETE FROM dbo.TimeTrialConfig
-                WHERE match_room_id IN (SELECT match_room_id FROM #TestRooms);
-
-                DELETE FROM dbo.TriesConfig
-                WHERE match_room_id IN (SELECT match_room_id FROM #TestRooms);
 
                 DELETE FROM dbo.SecretCode
                 WHERE match_room_id IN (SELECT match_room_id FROM #TestRooms);

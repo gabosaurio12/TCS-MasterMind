@@ -1,15 +1,17 @@
-﻿using log4net;
+using log4net;
 using MasterMind_Server.Contracts;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ServiceModel;
+using System.Threading.Tasks;
 
 namespace MasterMind_Server.Services.MatchHelpers
 {
     internal static class MatchCallbackRegistry
     {
         private static readonly ILog logger = LogManager.GetLogger(typeof(MatchCallbackRegistry));
+        private const int SendLimitMilliseconds = 3000;
 
         private static readonly ConcurrentDictionary<string, IMatchCallbackService> callbacksByUser =
             new ConcurrentDictionary<string, IMatchCallbackService>(StringComparer.OrdinalIgnoreCase);
@@ -113,6 +115,20 @@ namespace MasterMind_Server.Services.MatchHelpers
             return roundsByRoom.TryRemove(roomId, out round) && !round.IsResolved;
         }
 
+        public static bool TryCancelMatch(int roomId)
+        {
+            var round = GetRound(roomId);
+            if (round == null || round.IsResolved)
+            {
+                return false;
+            }
+
+            MatchRoundScheduler.Cancel(roomId);
+            roundsByRoom.TryRemove(roomId, out _);
+            matchesByRoom.TryRemove(roomId, out _);
+            return true;
+        }
+
         public static int CountTry(int roomId, string username)
         {
             RoundState round;
@@ -134,16 +150,47 @@ namespace MasterMind_Server.Services.MatchHelpers
                 return;
             }
 
+            Task.Run(() => Send(username, callback, notify));
+        }
+
+        private static void Send(
+            string username, IMatchCallbackService callback, Action<IMatchCallbackService> notify)
+        {
             try
             {
-                notify(callback);
+                Task send = Task.Run(() => notify(callback));
+                if (!send.Wait(SendLimitMilliseconds))
+                {
+                    AbortChannel(callback);
+                    throw new TimeoutException("The match callback did not finish in time.");
+                }
             }
-            catch (Exception ex) when (ex is CommunicationException || ex is TimeoutException
-                || ex is ObjectDisposedException)
+            catch (AggregateException aggregate) when (IsSendFailure(aggregate.InnerException))
             {
-                logger.WarnFormat("Match callback for {0} failed: {1}", username, ex.Message);
-                Unsubscribe(username, callback);
+                HandleSendFailure(username, callback, aggregate.InnerException);
             }
+            catch (TimeoutException timeout)
+            {
+                HandleSendFailure(username, callback, timeout);
+            }
+        }
+
+        private static bool IsSendFailure(Exception exception)
+        {
+            return exception is CommunicationException || exception is TimeoutException
+                || exception is ObjectDisposedException;
+        }
+
+        private static void HandleSendFailure(string username, IMatchCallbackService callback, Exception exception)
+        {
+            logger.WarnFormat("Match callback for {0} failed: {1}", username, exception.Message);
+            Unsubscribe(username, callback);
+            MatchConnectionWatch.Start(username);
+        }
+
+        private static void AbortChannel(IMatchCallbackService callback)
+        {
+            (callback as ICommunicationObject)?.Abort();
         }
     }
 }

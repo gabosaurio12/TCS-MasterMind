@@ -60,23 +60,7 @@ GO
 -- IDs esperados: Sala1=1, Sala2=2, Sala3=3
 
 -- ---------------------------------------------------------------------
--- 4. TimeTrialConfig / TriesConfig  (2 + 1 registros)
---    PK = FK a MatchRoom (patrón de extensión 1:1, sin IDENTITY).
---    Variación de límites entre salas del mismo modo (120s vs 90s).
--- ---------------------------------------------------------------------
-INSERT INTO [TimeTrialConfig] ([match_room_id], [max_time_of_seconds])
-VALUES
-  (1, 120),
-  (3, 90);
-GO
-
-INSERT INTO [TriesConfig] ([match_room_id], [max_of_tries])
-VALUES
-  (2, 10);
-GO
-
--- ---------------------------------------------------------------------
--- 5. SecretCode  (3 registros)
+-- 4. SecretCode  (3 registros)
 --    Un codigo por sala (1:1). Sala 2 incluye un color repetido (Red, Red).
 -- ---------------------------------------------------------------------
 INSERT INTO [SecretCode] ([match_room_id], [first_color], [second_color], [third_color], [fourth_color])
@@ -87,7 +71,7 @@ VALUES
 GO
 
 -- ---------------------------------------------------------------------
--- 6. Friendship  (4 registros)
+-- 5. Friendship  (4 registros)
 --    Cubre los 3 estados del catálogo: Accepted, Pending, Rejected.
 -- ---------------------------------------------------------------------
 INSERT INTO [Friendship] ([requester_id], [addressee_id], [status_id])
@@ -99,21 +83,7 @@ VALUES
 GO
 
 -- ---------------------------------------------------------------------
--- 7. GameInvitation  (4 registros)
---    Cubre los 3 estados. La invitación #3 queda en Pending para
---    representar una sala ya creada pero cuya partida aún no arranca
---    (Sala 3 queda sin iniciar).
--- ---------------------------------------------------------------------
-INSERT INTO [GameInvitation] ([requester_id], [addressee_id], [match_room_id], [status_id])
-VALUES
-  (1, 2, 1, 2), -- Ana invita a Beto a Sala 1, Accepted (partida ya jugada)
-  (3, 4, 2, 2), -- Caro invita a Dario a Sala 2, Accepted (partida ya jugada)
-  (5, 6, 3, 1), -- Elena invita a Fabian a Sala 3, Pending (sin iniciar)
-  (1, 4, 1, 3); -- Ana invita a Dario (distinto intento), Rejected
-GO
-
--- ---------------------------------------------------------------------
--- 8. PlayerReport  (3 registros)
+-- 6. PlayerReport  (3 registros)
 --    Prueba el trigger trigger_IncrementReportCount con las 2 razones
 --    del catálogo. Dario recibe 2 reportes, Fabian recibe 1.
 --    Esperado tras este bloque: Dario.number_of_reports = 2,
@@ -127,7 +97,7 @@ VALUES
 GO
 
 -- ---------------------------------------------------------------------
--- 9. Retracto de un reporte -> prueba trigger_DecreaseReportCount
+-- 7. Retracto de un reporte -> prueba trigger_DecreaseReportCount
 --    Se elimina el reporte de Cheating sobre Dario (report_id = 2).
 --    Esperado tras este DELETE: Dario.number_of_reports = 1.
 -- ---------------------------------------------------------------------
@@ -135,7 +105,7 @@ DELETE FROM [PlayerReport] WHERE [report_id] = 2;
 GO
 
 -- ---------------------------------------------------------------------
--- 14. PlayerInMatch  (4 registros)
+-- 8. PlayerInMatch  (4 registros)
 --     Estadísticas agregadas por jugador. Ana/Beto usan best_time
 --     (TimeTrial); Caro/Dario usan least_tries (Tries) -- el campo no
 --     aplicable queda NULL a propósito, mostrando el uso condicional
@@ -150,7 +120,7 @@ VALUES
 GO
 
 -- ---------------------------------------------------------------------
--- 15. MatchResults  (2 registros)
+-- 9. MatchResults  (2 registros)
 -- ---------------------------------------------------------------------
 INSERT INTO [MatchResults] ([match_room_id], [player_one_results_id], [player_two_results_id])
 VALUES
@@ -159,7 +129,7 @@ VALUES
 GO
 
 -- ---------------------------------------------------------------------
--- 16. RoundsTimeResults  (3 registros, solo aplica a las salas TimeTrial)
+-- 10. RoundsTimeResults  (3 registros, solo aplica a las salas TimeTrial)
 --     Ana con 2 rondas registradas (variación de desempeño entre
 --     rondas); Beto con 1 ronda.
 -- ---------------------------------------------------------------------
@@ -171,7 +141,7 @@ VALUES
 GO
 
 -- ---------------------------------------------------------------------
--- 17. RoundsTriesResults  (2 registros, solo aplica a la sala Tries)
+-- 11. RoundsTriesResults  (2 registros, solo aplica a la sala Tries)
 -- ---------------------------------------------------------------------
 INSERT INTO [RoundsTriesResults] ([player_in_match_id], [round], [tries])
 VALUES
@@ -180,7 +150,7 @@ VALUES
 GO
 
 -- ---------------------------------------------------------------------
--- 18. PlayerTimeTrialRecords  (3 registros)
+-- 12. PlayerTimeTrialRecords  (3 registros)
 --     Ana con historial de 2 posiciones (rank 1 y 2); Beto con solo
 --     rank 1, probando que el top-3 no exige tener las 3 filas.
 -- ---------------------------------------------------------------------
@@ -192,7 +162,7 @@ VALUES
 GO
 
 -- ---------------------------------------------------------------------
--- 19. PlayerTriesRecords  (3 registros)
+-- 13. PlayerTriesRecords  (3 registros)
 --     Dario con 2 posiciones; Caro con 1. Misma lógica que el bloque
 --     anterior, para el otro modo de juego.
 -- ---------------------------------------------------------------------
@@ -204,7 +174,7 @@ VALUES
 GO
 
 -- =====================================================================
--- Total de filas insertadas (netas, tras el DELETE del paso 9): 108
--- Distribuidas en las 19 tablas del esquema con datos de prueba,
+-- Total de filas insertadas (netas, tras el DELETE del paso 7): 50
+-- Distribuidas en las 17 tablas con datos de prueba,
 -- superando ampliamente el mínimo de 20 registros solicitado.
 -- =====================================================================

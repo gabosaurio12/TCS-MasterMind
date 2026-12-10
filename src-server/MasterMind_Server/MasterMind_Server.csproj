@@ -239,9 +239,6 @@
     <Compile Include="Data\Friendship.cs">
       <DependentUpon>MasterMindModel.tt</DependentUpon>
     </Compile>
-    <Compile Include="Data\GameInvitation.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
     <Compile Include="Data\GameModesCatalog.cs">
       <DependentUpon>MasterMindModel.tt</DependentUpon>
     </Compile>
@@ -300,12 +297,6 @@
       <DependentUpon>MasterMindModel.tt</DependentUpon>
     </Compile>
     <Compile Include="Data\SecretCode.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\TimeTrialConfig.cs">
-      <DependentUpon>MasterMindModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Data\TriesConfig.cs">
       <DependentUpon>MasterMindModel.tt</DependentUpon>
     </Compile>
     <Compile Include="Data\VerificationCode.cs">
@@ -382,6 +373,7 @@
     <Compile Include="Services\MatchHelpers\MatchRoundCoordinator.cs" />
     <Compile Include="Services\MatchHelpers\MatchRoundPersistence.cs" />
     <Compile Include="Services\MatchHelpers\MatchRoundScheduler.cs" />
+    <Compile Include="Services\MatchHelpers\MatchConnectionWatch.cs" />
     <Compile Include="Services\MatchHelpers\SecretCodeGenerator.cs" />
     <Compile Include="Services\MatchHelpers\TimeTrialRules.cs" />
     <Compile Include="Services\MatchService.cs" />

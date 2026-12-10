@@ -1,0 +1,26 @@
+
+== Vista de despliegue
+
+=== Descripción general
+
+El sistema se despliega con una arquitectura cliente-servidor de tres capas. Los clientes son aplicaciones de escritorio WPF que se ejecutan en computadoras con Windows 10/11; el servidor es una aplicación de consola que autoaloja los servicios WCF y se ejecuta también sobre Windows 10/11; y la persistencia se concentra en un servidor de base de datos SQL Server Express. Los clientes se comunican con el servidor mediante TCP/IP (WCF sobre `net.tcp`) y el servidor se comunica con la base de datos mediante el protocolo de SQL Server.
+
+image::../imgs/views/former/DeploymentView.png[width=650, title="Vista de despliegue general del sistema", align="center"]
+
+En la vista general se observa que un número de clientes de 2 o más (`2..*`) puede conectarse simultáneamente al mismo servidor, mientras que el servidor mantiene una única conexión con el servidor de base de datos. Esto refleja el requisito de soportar varias partidas simultáneas sin degradar el rendimiento.
+
+=== Vista de despliegue del cliente
+
+El nodo cliente contiene la aplicación `MasterMind_Client.exe`, organizada internamente en las carpetas `Pages`, `ViewModels`, `Modals` y `Assets`. En `Pages` y `Modals` conviven las vistas XAML con su _code-behind_; en `ViewModels` reside la lógica de presentación; y en `Assets` se agrupan los recursos visuales y de audio (`Utils`, `Elements`, `Backgrounds`, `Tracks`, `Sounds`, `Fonts`) junto con la hoja de estilos `Styles.xaml`.
+
+image::../imgs/views/former/DeploymentClientView.png[width=650, title="Vista de despliegue de los artefactos del cliente", align="center"]
+
+La vista representa archivos de ejemplo de cada carpeta, ya que el cliente contiene múltiples páginas, ViewModels, modales y recursos. El cliente no accede directamente a la base de datos: toda la información viaja a través de los servicios WCF expuestos por el servidor.
+
+=== Vista de despliegue del servidor
+
+El nodo servidor contiene la aplicación `MasterMind_Server.exe`, organizada en `DataModel`, `Contracts`, `Services` y `Repositories`. En `DataModel` se encuentra el modelo de Entity Framework (`MasterMindModel.edmx`) y sus entidades; en `Contracts` se declaran las interfaces de los servicios WCF (por ejemplo `IPlayerService`); en `Services` se implementan los servicios autoalojados (`PlayerService`, `FriendsService`, `RoomService`, `LobbyService`, `CodeService`, `AvatarService` y `MatchService`); y en `Repositories` se ubican las interfaces y su implementación concreta para el acceso a datos (por ejemplo `IPlayerRepository` y `PlayerRepository`).
+
+image::../imgs/views/former/DeploymentServerView.png[width=650, title="Vista de despliegue de los artefactos del servidor", align="center"]
+
+Los servicios WCF se comunican con la capa de repositorios para leer y escribir en la base de datos a través de Entity Framework. El servidor concentra la lógica de negocio, la generación del _código secreto_, la validación de intentos, el manejo de las salas y las callbacks hacia los clientes, de modo que el cliente se mantiene como una capa de presentación delgada.

@@ -499,7 +499,7 @@
     <value>Your opponent won the round</value>
   </data>
   <data name="MatchTries_OpponentConnectionLost" xml:space="preserve">
-    <value>Your opponent lost the connection and the match was not recorded. You win by default!</value>
+    <value>Your opponent lost the connection. The match was cancelled and nobody wins.</value>
   </data>
   <data name="MatchTries_OpponentAbandoned" xml:space="preserve">
     <value>Your opponent left the match. You win by default!</value>

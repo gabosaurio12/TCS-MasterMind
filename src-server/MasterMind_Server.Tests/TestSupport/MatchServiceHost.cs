@@ -12,6 +12,7 @@ namespace MasterMind_Server.Tests.TestSupport
     {
         private static readonly TimeSpan BindingTimeout = TimeSpan.FromSeconds(10);
         private static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(1);
+        private static readonly TimeSpan ReliableInactivityTimeout = TimeSpan.FromSeconds(8);
 
         private readonly ServiceHost host;
         private readonly NetTcpBinding binding;
@@ -28,6 +29,8 @@ namespace MasterMind_Server.Tests.TestSupport
                 SendTimeout = BindingTimeout,
                 ReceiveTimeout = IdleTimeout
             };
+            binding.ReliableSession.Enabled = true;
+            binding.ReliableSession.InactivityTimeout = ReliableInactivityTimeout;
 
             host = new ServiceHost(typeof(MatchService), new Uri(baseAddress));
             host.AddServiceEndpoint(typeof(IMatchService), binding, string.Empty);

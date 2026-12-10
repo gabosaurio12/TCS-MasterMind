@@ -7,6 +7,7 @@ using log4net;
 using System;
 using System.Collections.ObjectModel;
 using System.ServiceModel;
+using System.Threading.Tasks;
 
 namespace MasterMind_Client.ViewModels.Pages.RoomsPages
 {
@@ -29,7 +30,6 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
         private MatchRoomViewModel _selectedRoom;
         private readonly INavigationService navigationService;
         private readonly IDialogService dialogService;
-        private readonly RoomServiceClient roomService = ServiceClientFactory.CreateRoomClient();
 
         public RoomsPageViewModel(INavigationService navigationService, IDialogService dialogService)
         {
@@ -41,21 +41,22 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
             CreateCommand = new RelayCommand(_ => NavigateTo("Pages/RoomsPages/CreateRoomPage.xaml"));
             BackCommand = new RelayCommand(_ => NavigateTo("Pages/MainPage.xaml"));
             RefreshCommand = new RelayCommand(_ => Refresh());
-            LoadRooms();
+            _ = LoadRoomsAsync();
         }
 
         private void Refresh()
         {
             SelectedRoom = null;
-            Rooms.Clear();
-            LoadRooms();
+            _ = LoadRoomsAsync();
         }
 
-        private void LoadRooms()
+        private async Task LoadRoomsAsync()
         {
+            RoomServiceClient client = ServiceClientFactory.CreateRoomClient();
             try
             {
-                var rooms = roomService.GetPublicRooms();
+                var rooms = await client.GetPublicRoomsAsync();
+                Rooms.Clear();
                 foreach (var room in rooms)
                 {
                     Rooms.Add(new MatchRoomViewModel(room));
@@ -71,10 +72,14 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
                 logger.Error(faultException);
                 dialogService.ShowServerError(faultException.Message);
             }
-            catch (CommunicationException communicationException)
+            catch (Exception exception) when (IsConnectionFailure(exception))
             {
-                logger.Error(communicationException);
+                logger.Error(exception);
                 dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+            }
+            finally
+            {
+                CloseClient(client);
             }
         }
 
@@ -86,9 +91,10 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
             }
 
             var room = SelectedRoom.Room;
+            RoomServiceClient client = ServiceClientFactory.CreateRoomClient();
             try
             {
-                var result = roomService.JoinRoom(room, CurrentPlayer.Instance.Username);
+                var result = client.JoinRoom(room, CurrentPlayer.Instance.Username);
                 if (result.Equals("Success"))
                 {
                     var uri = new Uri($"Pages/RoomsPages/RoomPage.xaml?roomId={room.RoomId}", UriKind.Relative);
@@ -109,12 +115,40 @@ namespace MasterMind_Client.ViewModels.Pages.RoomsPages
                 logger.Error(faultException);
                 dialogService.ShowServerError(faultException.Message);
             }
-            catch (CommunicationException communicationException)
+            catch (Exception exception) when (IsConnectionFailure(exception))
             {
-                logger.Error(communicationException);
+                logger.Error(exception);
                 dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
             }
-            
+            finally
+            {
+                CloseClient(client);
+            }
+        }
+
+        private static bool IsConnectionFailure(Exception exception)
+        {
+            return exception is CommunicationException || exception is TimeoutException;
+        }
+
+        private static void CloseClient(RoomServiceClient client)
+        {
+            try
+            {
+                if (client.State == CommunicationState.Faulted)
+                {
+                    client.Abort();
+                }
+                else
+                {
+                    client.Close();
+                }
+            }
+            catch (Exception exception) when (IsConnectionFailure(exception))
+            {
+                logger.Warn("The room client could not close cleanly; aborting it.", exception);
+                client.Abort();
+            }
         }
 
         private void OpenRoomCodeModal()

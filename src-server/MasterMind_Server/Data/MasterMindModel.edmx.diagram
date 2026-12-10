@@ -4,56 +4,47 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="ae0ddaf5c6504c8e922b42ca8114b139" Name="Diagram1">
-        <EntityTypeShape EntityType="MasterMindModel.DifficultiesCatalog" Width="1.5" PointX="0.75" PointY="13" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.Friendship" Width="1.5" PointX="3" PointY="20" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.GameInvitation" Width="1.5" PointX="6" PointY="19.875" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.GameModesCatalog" Width="1.5" PointX="0.75" PointY="15.375" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.MatchResults" Width="1.5" PointX="8.25" PointY="23.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.MatchRoom" Width="1.5" PointX="3" PointY="13.5" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.MatchRoundState" Width="1.5" PointX="5.25" PointY="14" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.Player" Width="1.5" PointX="0.75" PointY="18.625" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.PlayerInMatch" Width="1.5" PointX="3" PointY="33.5" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.PlayerReport" Width="1.5" PointX="3" PointY="24" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.PlayerTimeTrialRecords" Width="1.5" PointX="3" PointY="41.25" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.PlayerTriesRecords" Width="1.5" PointX="3" PointY="44" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.PrivacyCatalog" Width="1.5" PointX="0.75" PointY="24.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.ReportReasonCatalog" Width="1.5" PointX="0.75" PointY="30.375" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.RequestStatusCatalog" Width="1.5" PointX="0.75" PointY="27.25" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.RoundsTimeResults" Width="1.5" PointX="5.25" PointY="32.625" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.RoundsTriesResults" Width="1.5" PointX="5.25" PointY="35.375" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.SecretCode" Width="1.5" PointX="5.25" PointY="23.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.TimeTrialConfig" Width="1.5" PointX="5.25" PointY="26.625" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.TriesConfig" Width="1.5" PointX="5.25" PointY="29" IsExpanded="true" />
-        <EntityTypeShape EntityType="MasterMindModel.VerificationCode" Width="1.5" PointX="3" PointY="46.75" IsExpanded="true" />
-        <AssociationConnector Association="MasterMindModel.FK__MatchRoom__diffi__2180FB33" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__Friendshi__addre__160F4887" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__Friendshi__reque__151B244E" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__Friendshi__statu__17036CC0" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__GameInvit__addre__18EBB532" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__GameInvit__match__19DFD96B" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__GameInvit__reque__17F790F9" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__GameInvit__statu__1AD3FDA4" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__MatchRoom__gamem__208CD6FA" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__MatchResu__match__29221CFB" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__MatchResu__playe__2A164134" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__MatchResu__playe__2B0A656D" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__MatchRoom__playe__22751F6C" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__MatchRoom__playe__236943A5" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__MatchRoom__room___245D67DE" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__SecretCod__match__2739D489" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__TimeTrial__match__25518C17" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__TriesConf__match__2645B050" ManuallyRouted="false" />
+      <Diagram DiagramId="49dab6a449e3435099ba85882b20ca56" Name="Diagram1">
+        <EntityTypeShape EntityType="MasterMindModel.DifficultiesCatalog" Width="1.5" PointX="3.75" PointY="8.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.Friendship" Width="1.5" PointX="3" PointY="15.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.GameModesCatalog" Width="1.5" PointX="3.75" PointY="5.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.MatchResults" Width="1.5" PointX="11.25" PointY="17.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.MatchRoom" Width="1.5" PointX="6" PointY="14.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.MatchRoundState" Width="1.5" PointX="8.25" PointY="16.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.Player" Width="1.5" PointX="0.75" PointY="14.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.PlayerInMatch" Width="1.5" PointX="3" PointY="20.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.PlayerReport" Width="1.5" PointX="3" PointY="11.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.PlayerTimeTrialRecords" Width="1.5" PointX="3" PointY="28.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.PlayerTriesRecords" Width="1.5" PointX="3" PointY="31.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.PrivacyCatalog" Width="1.5" PointX="3.75" PointY="3.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.ReportReasonCatalog" Width="1.5" PointX="0.75" PointY="11.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.RequestStatusCatalog" Width="1.5" PointX="0.75" PointY="19.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.RoundsTimeResults" Width="1.5" PointX="5.25" PointY="20" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.RoundsTriesResults" Width="1.5" PointX="5.25" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.SecretCode" Width="1.5" PointX="8.25" PointY="20.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="MasterMindModel.VerificationCode" Width="1.5" PointX="3" PointY="34" IsExpanded="true" />
+        <AssociationConnector Association="MasterMindModel.FK__MatchRoom__diffi__1F98B2C1" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__Friendshi__addre__17F790F9" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__Friendshi__reque__17036CC0" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__Friendshi__statu__18EBB532" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__MatchRoom__gamem__1EA48E88" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__MatchResu__match__25518C17" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__MatchResu__playe__2645B050" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__MatchResu__playe__2739D489" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__MatchRoom__playe__208CD6FA" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__MatchRoom__playe__2180FB33" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__MatchRoom__room___22751F6C" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__SecretCod__match__236943A5" ManuallyRouted="false" />
         <AssociationConnector Association="MasterMindModel.FK_MatchRoundState_MatchRoom" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__PlayerInM__playe__282DF8C2" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__PlayerRep__repor__1BC821DD" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__PlayerRep__repor__1CBC4616" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__PlayerTim__playe__1EA48E88" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__PlayerTri__playe__1F98B2C1" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__Verificat__playe__14270015" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__RoundsTim__playe__2BFE89A6" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__RoundsTri__playe__2CF2ADDF" ManuallyRouted="false" />
-        <AssociationConnector Association="MasterMindModel.FK__PlayerRep__reaso__1DB06A4F" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__PlayerInM__playe__245D67DE" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__PlayerRep__repor__19DFD96B" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__PlayerRep__repor__1AD3FDA4" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__PlayerTim__playe__1CBC4616" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__PlayerTri__playe__1DB06A4F" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__Verificat__playe__160F4887" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__RoundsTim__playe__282DF8C2" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__RoundsTri__playe__29221CFB" ManuallyRouted="false" />
+        <AssociationConnector Association="MasterMindModel.FK__PlayerRep__reaso__1BC821DD" ManuallyRouted="false" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
