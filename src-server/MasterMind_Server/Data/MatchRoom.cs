@@ -17,7 +17,6 @@ namespace MasterMind_Server.Data
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public MatchRoom()
         {
-            this.GameInvitation = new HashSet<GameInvitation>();
             this.MatchResults = new HashSet<MatchResults>();
         }
     
@@ -35,8 +34,6 @@ namespace MasterMind_Server.Data
         public string room_code { get; set; }
     
         public virtual DifficultiesCatalog DifficultiesCatalog { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<GameInvitation> GameInvitation { get; set; }
         public virtual GameModesCatalog GameModesCatalog { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<MatchResults> MatchResults { get; set; }
@@ -44,8 +41,6 @@ namespace MasterMind_Server.Data
         public virtual Player Player1 { get; set; }
         public virtual PrivacyCatalog PrivacyCatalog { get; set; }
         public virtual SecretCode SecretCode { get; set; }
-        public virtual TimeTrialConfig TimeTrialConfig { get; set; }
-        public virtual TriesConfig TriesConfig { get; set; }
         public virtual MatchRoundState MatchRoundState { get; set; }
     }
 }

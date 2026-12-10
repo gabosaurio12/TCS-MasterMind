@@ -1,0 +1,61 @@
+classDiagram
+    direction LR
+
+    class MasterMindEntities {
+        <<DbContext>>
+        Constructor: new MasterMindEntities(true)
+    }
+
+    class MatchRoom {
+        +room_Id
+        +room_code
+        +gamemode
+    }
+    class SecretCode {
+        <<entity>>
+    }
+    class MatchRoundState {
+        <<entity>>
+    }
+    class Player {
+        +player_Id
+        +username
+        +is_online
+        +is_guest
+        +blocked_until
+    }
+    class Friendship {
+        <<entity>>
+    }
+    class PlayerReport {
+        <<entity>>
+    }
+    class PlayerTriesRecords {
+        +rank
+        +tries_record
+    }
+    class PlayerTimeTrialRecords {
+        <<entity>>
+    }
+    class VerificationCode {
+        +created_at
+    }
+
+    MasterMindEntities ..> MatchRoom : DbSet
+    MasterMindEntities ..> Player : DbSet
+    MasterMindEntities ..> SecretCode : DbSet
+    MasterMindEntities ..> MatchRoundState : DbSet
+    MasterMindEntities ..> Friendship : DbSet
+    MasterMindEntities ..> PlayerReport : DbSet
+    MasterMindEntities ..> PlayerTriesRecords : DbSet
+    MasterMindEntities ..> PlayerTimeTrialRecords : DbSet
+    MasterMindEntities ..> VerificationCode : DbSet
+
+    MatchRoom "1" -- "0..1" SecretCode
+    MatchRoom "1" -- "0..1" MatchRoundState
+    MatchRoom "1" -- "2" Player : Jugadores
+    Player "1" *-- "*" Friendship
+    Player "1" *-- "*" PlayerReport
+    Player "1" *-- "*" PlayerTriesRecords
+    Player "1" *-- "*" PlayerTimeTrialRecords
+    Player "1" *-- "*" VerificationCode

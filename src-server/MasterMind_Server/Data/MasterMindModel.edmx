@@ -21,16 +21,6 @@
           <Property Name="addressee_id" Type="int" Nullable="false" />
           <Property Name="status_id" Type="int" Nullable="false" />
         </EntityType>
-        <EntityType Name="GameInvitation">
-          <Key>
-            <PropertyRef Name="game_invitation_id" />
-          </Key>
-          <Property Name="game_invitation_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="requester_id" Type="int" Nullable="false" />
-          <Property Name="addressee_id" Type="int" Nullable="false" />
-          <Property Name="match_room_id" Type="int" Nullable="false" />
-          <Property Name="status_id" Type="int" Nullable="false" />
-        </EntityType>
         <EntityType Name="GameModesCatalog">
           <Key>
             <PropertyRef Name="gamemode_id" />
@@ -178,20 +168,6 @@
           <Property Name="third_color" Type="nvarchar" MaxLength="10" Nullable="false" />
           <Property Name="fourth_color" Type="nvarchar" MaxLength="10" Nullable="false" />
         </EntityType>
-        <EntityType Name="TimeTrialConfig">
-          <Key>
-            <PropertyRef Name="match_room_id" />
-          </Key>
-          <Property Name="match_room_id" Type="int" Nullable="false" />
-          <Property Name="max_time_of_seconds" Type="int" />
-        </EntityType>
-        <EntityType Name="TriesConfig">
-          <Key>
-            <PropertyRef Name="match_room_id" />
-          </Key>
-          <Property Name="match_room_id" Type="int" Nullable="false" />
-          <Property Name="max_of_tries" Type="int" />
-        </EntityType>
         <EntityType Name="VerificationCode">
           <Key>
             <PropertyRef Name="verification_code_id" />
@@ -201,7 +177,7 @@
           <Property Name="player_id" Type="int" Nullable="false" />
           <Property Name="created_at" Type="datetime2" Precision="7" Nullable="false" />
         </EntityType>
-        <Association Name="FK__Friendshi__addre__160F4887">
+        <Association Name="FK__Friendshi__addre__17F790F9">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="Friendship" Type="Self.Friendship" Multiplicity="*" />
           <ReferentialConstraint>
@@ -213,7 +189,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Friendshi__reque__151B244E">
+        <Association Name="FK__Friendshi__reque__17036CC0">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="Friendship" Type="Self.Friendship" Multiplicity="*" />
           <ReferentialConstraint>
@@ -225,7 +201,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Friendshi__statu__17036CC0">
+        <Association Name="FK__Friendshi__statu__18EBB532">
           <End Role="RequestStatusCatalog" Type="Self.RequestStatusCatalog" Multiplicity="1" />
           <End Role="Friendship" Type="Self.Friendship" Multiplicity="*" />
           <ReferentialConstraint>
@@ -237,57 +213,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__GameInvit__addre__18EBB532">
-          <End Role="Player" Type="Self.Player" Multiplicity="1" />
-          <End Role="GameInvitation" Type="Self.GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Player">
-              <PropertyRef Name="player_id" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="addressee_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__GameInvit__match__19DFD96B">
-          <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Role="GameInvitation" Type="Self.GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="MatchRoom">
-              <PropertyRef Name="match_room_id" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="match_room_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__GameInvit__reque__17F790F9">
-          <End Role="Player" Type="Self.Player" Multiplicity="1" />
-          <End Role="GameInvitation" Type="Self.GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Player">
-              <PropertyRef Name="player_id" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="requester_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__GameInvit__statu__1AD3FDA4">
-          <End Role="RequestStatusCatalog" Type="Self.RequestStatusCatalog" Multiplicity="1" />
-          <End Role="GameInvitation" Type="Self.GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="RequestStatusCatalog">
-              <PropertyRef Name="request_status_id" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="status_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__MatchResu__match__29221CFB">
+        <Association Name="FK__MatchResu__match__25518C17">
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="0..1">
             <OnDelete Action="Cascade" />
           </End>
@@ -301,7 +227,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchResu__playe__2A164134">
+        <Association Name="FK__MatchResu__playe__2645B050">
           <End Role="PlayerInMatch" Type="Self.PlayerInMatch" Multiplicity="1" />
           <End Role="MatchResults" Type="Self.MatchResults" Multiplicity="*" />
           <ReferentialConstraint>
@@ -313,7 +239,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchResu__playe__2B0A656D">
+        <Association Name="FK__MatchResu__playe__2739D489">
           <End Role="PlayerInMatch" Type="Self.PlayerInMatch" Multiplicity="1" />
           <End Role="MatchResults" Type="Self.MatchResults" Multiplicity="*" />
           <ReferentialConstraint>
@@ -325,7 +251,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchRoom__diffi__2180FB33">
+        <Association Name="FK__MatchRoom__diffi__1F98B2C1">
           <End Role="DifficultiesCatalog" Type="Self.DifficultiesCatalog" Multiplicity="1" />
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="*" />
           <ReferentialConstraint>
@@ -337,7 +263,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchRoom__gamem__208CD6FA">
+        <Association Name="FK__MatchRoom__gamem__1EA48E88">
           <End Role="GameModesCatalog" Type="Self.GameModesCatalog" Multiplicity="1" />
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="*" />
           <ReferentialConstraint>
@@ -349,7 +275,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchRoom__playe__22751F6C">
+        <Association Name="FK__MatchRoom__playe__208CD6FA">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="*" />
           <ReferentialConstraint>
@@ -361,7 +287,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchRoom__playe__236943A5">
+        <Association Name="FK__MatchRoom__playe__2180FB33">
           <End Role="Player" Type="Self.Player" Multiplicity="0..1" />
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="*" />
           <ReferentialConstraint>
@@ -373,7 +299,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchRoom__room___245D67DE">
+        <Association Name="FK__MatchRoom__room___22751F6C">
           <End Role="PrivacyCatalog" Type="Self.PrivacyCatalog" Multiplicity="1" />
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="*" />
           <ReferentialConstraint>
@@ -385,7 +311,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerInM__playe__282DF8C2">
+        <Association Name="FK__PlayerInM__playe__245D67DE">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="PlayerInMatch" Type="Self.PlayerInMatch" Multiplicity="*" />
           <ReferentialConstraint>
@@ -397,7 +323,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerRep__reaso__1DB06A4F">
+        <Association Name="FK__PlayerRep__reaso__1BC821DD">
           <End Role="ReportReasonCatalog" Type="Self.ReportReasonCatalog" Multiplicity="1" />
           <End Role="PlayerReport" Type="Self.PlayerReport" Multiplicity="*" />
           <ReferentialConstraint>
@@ -409,7 +335,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerRep__repor__1BC821DD">
+        <Association Name="FK__PlayerRep__repor__19DFD96B">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="PlayerReport" Type="Self.PlayerReport" Multiplicity="*" />
           <ReferentialConstraint>
@@ -421,7 +347,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerRep__repor__1CBC4616">
+        <Association Name="FK__PlayerRep__repor__1AD3FDA4">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="PlayerReport" Type="Self.PlayerReport" Multiplicity="*" />
           <ReferentialConstraint>
@@ -433,7 +359,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerTim__playe__1EA48E88">
+        <Association Name="FK__PlayerTim__playe__1CBC4616">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="PlayerTimeTrialRecords" Type="Self.PlayerTimeTrialRecords" Multiplicity="*" />
           <ReferentialConstraint>
@@ -445,7 +371,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerTri__playe__1F98B2C1">
+        <Association Name="FK__PlayerTri__playe__1DB06A4F">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="PlayerTriesRecords" Type="Self.PlayerTriesRecords" Multiplicity="*" />
           <ReferentialConstraint>
@@ -457,7 +383,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__RoundsTim__playe__2BFE89A6">
+        <Association Name="FK__RoundsTim__playe__282DF8C2">
           <End Role="PlayerInMatch" Type="Self.PlayerInMatch" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
@@ -471,7 +397,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__RoundsTri__playe__2CF2ADDF">
+        <Association Name="FK__RoundsTri__playe__29221CFB">
           <End Role="PlayerInMatch" Type="Self.PlayerInMatch" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
@@ -485,7 +411,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__SecretCod__match__2739D489">
+        <Association Name="FK__SecretCod__match__236943A5">
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
@@ -499,35 +425,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__TimeTrial__match__25518C17">
-          <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Role="TimeTrialConfig" Type="Self.TimeTrialConfig" Multiplicity="0..1" />
-          <ReferentialConstraint>
-            <Principal Role="MatchRoom">
-              <PropertyRef Name="match_room_id" />
-            </Principal>
-            <Dependent Role="TimeTrialConfig">
-              <PropertyRef Name="match_room_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__TriesConf__match__2645B050">
-          <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Role="TriesConfig" Type="Self.TriesConfig" Multiplicity="0..1" />
-          <ReferentialConstraint>
-            <Principal Role="MatchRoom">
-              <PropertyRef Name="match_room_id" />
-            </Principal>
-            <Dependent Role="TriesConfig">
-              <PropertyRef Name="match_room_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__Verificat__playe__14270015">
+        <Association Name="FK__Verificat__playe__160F4887">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="VerificationCode" Type="Self.VerificationCode" Multiplicity="*" />
           <ReferentialConstraint>
@@ -556,7 +454,6 @@
         <EntityContainer Name="MasterMindModelStoreContainer">
           <EntitySet Name="DifficultiesCatalog" EntityType="Self.DifficultiesCatalog" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Friendship" EntityType="Self.Friendship" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="GameInvitation" EntityType="Self.GameInvitation" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="GameModesCatalog" EntityType="Self.GameModesCatalog" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="MatchResults" EntityType="Self.MatchResults" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="MatchRoom" EntityType="Self.MatchRoom" Schema="dbo" store:Type="Tables" />
@@ -572,114 +469,88 @@
           <EntitySet Name="RoundsTimeResults" EntityType="Self.RoundsTimeResults" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RoundsTriesResults" EntityType="Self.RoundsTriesResults" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SecretCode" EntityType="Self.SecretCode" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="TimeTrialConfig" EntityType="Self.TimeTrialConfig" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="TriesConfig" EntityType="Self.TriesConfig" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="VerificationCode" EntityType="Self.VerificationCode" Schema="dbo" store:Type="Tables" />
-          <AssociationSet Name="FK__Friendshi__addre__160F4887" Association="Self.FK__Friendshi__addre__160F4887">
+          <AssociationSet Name="FK__Friendshi__addre__17F790F9" Association="Self.FK__Friendshi__addre__17F790F9">
             <End Role="Player" EntitySet="Player" />
             <End Role="Friendship" EntitySet="Friendship" />
           </AssociationSet>
-          <AssociationSet Name="FK__Friendshi__reque__151B244E" Association="Self.FK__Friendshi__reque__151B244E">
+          <AssociationSet Name="FK__Friendshi__reque__17036CC0" Association="Self.FK__Friendshi__reque__17036CC0">
             <End Role="Player" EntitySet="Player" />
             <End Role="Friendship" EntitySet="Friendship" />
           </AssociationSet>
-          <AssociationSet Name="FK__Friendshi__statu__17036CC0" Association="Self.FK__Friendshi__statu__17036CC0">
+          <AssociationSet Name="FK__Friendshi__statu__18EBB532" Association="Self.FK__Friendshi__statu__18EBB532">
             <End Role="RequestStatusCatalog" EntitySet="RequestStatusCatalog" />
             <End Role="Friendship" EntitySet="Friendship" />
           </AssociationSet>
-          <AssociationSet Name="FK__GameInvit__addre__18EBB532" Association="Self.FK__GameInvit__addre__18EBB532">
-            <End Role="Player" EntitySet="Player" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK__GameInvit__match__19DFD96B" Association="Self.FK__GameInvit__match__19DFD96B">
-            <End Role="MatchRoom" EntitySet="MatchRoom" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK__GameInvit__reque__17F790F9" Association="Self.FK__GameInvit__reque__17F790F9">
-            <End Role="Player" EntitySet="Player" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK__GameInvit__statu__1AD3FDA4" Association="Self.FK__GameInvit__statu__1AD3FDA4">
-            <End Role="RequestStatusCatalog" EntitySet="RequestStatusCatalog" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK__MatchResu__match__29221CFB" Association="Self.FK__MatchResu__match__29221CFB">
+          <AssociationSet Name="FK__MatchResu__match__25518C17" Association="Self.FK__MatchResu__match__25518C17">
             <End Role="MatchRoom" EntitySet="MatchRoom" />
             <End Role="MatchResults" EntitySet="MatchResults" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchResu__playe__2A164134" Association="Self.FK__MatchResu__playe__2A164134">
+          <AssociationSet Name="FK__MatchResu__playe__2645B050" Association="Self.FK__MatchResu__playe__2645B050">
             <End Role="PlayerInMatch" EntitySet="PlayerInMatch" />
             <End Role="MatchResults" EntitySet="MatchResults" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchResu__playe__2B0A656D" Association="Self.FK__MatchResu__playe__2B0A656D">
+          <AssociationSet Name="FK__MatchResu__playe__2739D489" Association="Self.FK__MatchResu__playe__2739D489">
             <End Role="PlayerInMatch" EntitySet="PlayerInMatch" />
             <End Role="MatchResults" EntitySet="MatchResults" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchRoom__diffi__2180FB33" Association="Self.FK__MatchRoom__diffi__2180FB33">
+          <AssociationSet Name="FK__MatchRoom__diffi__1F98B2C1" Association="Self.FK__MatchRoom__diffi__1F98B2C1">
             <End Role="DifficultiesCatalog" EntitySet="DifficultiesCatalog" />
             <End Role="MatchRoom" EntitySet="MatchRoom" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchRoom__gamem__208CD6FA" Association="Self.FK__MatchRoom__gamem__208CD6FA">
+          <AssociationSet Name="FK__MatchRoom__gamem__1EA48E88" Association="Self.FK__MatchRoom__gamem__1EA48E88">
             <End Role="GameModesCatalog" EntitySet="GameModesCatalog" />
             <End Role="MatchRoom" EntitySet="MatchRoom" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchRoom__playe__22751F6C" Association="Self.FK__MatchRoom__playe__22751F6C">
+          <AssociationSet Name="FK__MatchRoom__playe__208CD6FA" Association="Self.FK__MatchRoom__playe__208CD6FA">
             <End Role="Player" EntitySet="Player" />
             <End Role="MatchRoom" EntitySet="MatchRoom" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchRoom__playe__236943A5" Association="Self.FK__MatchRoom__playe__236943A5">
+          <AssociationSet Name="FK__MatchRoom__playe__2180FB33" Association="Self.FK__MatchRoom__playe__2180FB33">
             <End Role="Player" EntitySet="Player" />
             <End Role="MatchRoom" EntitySet="MatchRoom" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchRoom__room___245D67DE" Association="Self.FK__MatchRoom__room___245D67DE">
+          <AssociationSet Name="FK__MatchRoom__room___22751F6C" Association="Self.FK__MatchRoom__room___22751F6C">
             <End Role="PrivacyCatalog" EntitySet="PrivacyCatalog" />
             <End Role="MatchRoom" EntitySet="MatchRoom" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerInM__playe__282DF8C2" Association="Self.FK__PlayerInM__playe__282DF8C2">
+          <AssociationSet Name="FK__PlayerInM__playe__245D67DE" Association="Self.FK__PlayerInM__playe__245D67DE">
             <End Role="Player" EntitySet="Player" />
             <End Role="PlayerInMatch" EntitySet="PlayerInMatch" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerRep__reaso__1DB06A4F" Association="Self.FK__PlayerRep__reaso__1DB06A4F">
+          <AssociationSet Name="FK__PlayerRep__reaso__1BC821DD" Association="Self.FK__PlayerRep__reaso__1BC821DD">
             <End Role="ReportReasonCatalog" EntitySet="ReportReasonCatalog" />
             <End Role="PlayerReport" EntitySet="PlayerReport" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerRep__repor__1BC821DD" Association="Self.FK__PlayerRep__repor__1BC821DD">
+          <AssociationSet Name="FK__PlayerRep__repor__19DFD96B" Association="Self.FK__PlayerRep__repor__19DFD96B">
             <End Role="Player" EntitySet="Player" />
             <End Role="PlayerReport" EntitySet="PlayerReport" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerRep__repor__1CBC4616" Association="Self.FK__PlayerRep__repor__1CBC4616">
+          <AssociationSet Name="FK__PlayerRep__repor__1AD3FDA4" Association="Self.FK__PlayerRep__repor__1AD3FDA4">
             <End Role="Player" EntitySet="Player" />
             <End Role="PlayerReport" EntitySet="PlayerReport" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerTim__playe__1EA48E88" Association="Self.FK__PlayerTim__playe__1EA48E88">
+          <AssociationSet Name="FK__PlayerTim__playe__1CBC4616" Association="Self.FK__PlayerTim__playe__1CBC4616">
             <End Role="Player" EntitySet="Player" />
             <End Role="PlayerTimeTrialRecords" EntitySet="PlayerTimeTrialRecords" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerTri__playe__1F98B2C1" Association="Self.FK__PlayerTri__playe__1F98B2C1">
+          <AssociationSet Name="FK__PlayerTri__playe__1DB06A4F" Association="Self.FK__PlayerTri__playe__1DB06A4F">
             <End Role="Player" EntitySet="Player" />
             <End Role="PlayerTriesRecords" EntitySet="PlayerTriesRecords" />
           </AssociationSet>
-          <AssociationSet Name="FK__RoundsTim__playe__2BFE89A6" Association="Self.FK__RoundsTim__playe__2BFE89A6">
+          <AssociationSet Name="FK__RoundsTim__playe__282DF8C2" Association="Self.FK__RoundsTim__playe__282DF8C2">
             <End Role="PlayerInMatch" EntitySet="PlayerInMatch" />
             <End Role="RoundsTimeResults" EntitySet="RoundsTimeResults" />
           </AssociationSet>
-          <AssociationSet Name="FK__RoundsTri__playe__2CF2ADDF" Association="Self.FK__RoundsTri__playe__2CF2ADDF">
+          <AssociationSet Name="FK__RoundsTri__playe__29221CFB" Association="Self.FK__RoundsTri__playe__29221CFB">
             <End Role="PlayerInMatch" EntitySet="PlayerInMatch" />
             <End Role="RoundsTriesResults" EntitySet="RoundsTriesResults" />
           </AssociationSet>
-          <AssociationSet Name="FK__SecretCod__match__2739D489" Association="Self.FK__SecretCod__match__2739D489">
+          <AssociationSet Name="FK__SecretCod__match__236943A5" Association="Self.FK__SecretCod__match__236943A5">
             <End Role="MatchRoom" EntitySet="MatchRoom" />
             <End Role="SecretCode" EntitySet="SecretCode" />
           </AssociationSet>
-          <AssociationSet Name="FK__TimeTrial__match__25518C17" Association="Self.FK__TimeTrial__match__25518C17">
-            <End Role="MatchRoom" EntitySet="MatchRoom" />
-            <End Role="TimeTrialConfig" EntitySet="TimeTrialConfig" />
-          </AssociationSet>
-          <AssociationSet Name="FK__TriesConf__match__2645B050" Association="Self.FK__TriesConf__match__2645B050">
-            <End Role="MatchRoom" EntitySet="MatchRoom" />
-            <End Role="TriesConfig" EntitySet="TriesConfig" />
-          </AssociationSet>
-          <AssociationSet Name="FK__Verificat__playe__14270015" Association="Self.FK__Verificat__playe__14270015">
+          <AssociationSet Name="FK__Verificat__playe__160F4887" Association="Self.FK__Verificat__playe__160F4887">
             <End Role="Player" EntitySet="Player" />
             <End Role="VerificationCode" EntitySet="VerificationCode" />
           </AssociationSet>
@@ -699,7 +570,7 @@
           </Key>
           <Property Name="difficulty_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="difficulty" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__MatchRoom__diffi__2180FB33" FromRole="DifficultiesCatalog" ToRole="MatchRoom" />
+          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__MatchRoom__diffi__1F98B2C1" FromRole="DifficultiesCatalog" ToRole="MatchRoom" />
         </EntityType>
         <EntityType Name="Friendship">
           <Key>
@@ -709,23 +580,9 @@
           <Property Name="requester_id" Type="Int32" Nullable="false" />
           <Property Name="addressee_id" Type="Int32" Nullable="false" />
           <Property Name="status_id" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Player" Relationship="Self.FK__Friendshi__addre__160F4887" FromRole="Friendship" ToRole="Player" />
-          <NavigationProperty Name="Player1" Relationship="Self.FK__Friendshi__reque__151B244E" FromRole="Friendship" ToRole="Player" />
-          <NavigationProperty Name="RequestStatusCatalog" Relationship="Self.FK__Friendshi__statu__17036CC0" FromRole="Friendship" ToRole="RequestStatusCatalog" />
-        </EntityType>
-        <EntityType Name="GameInvitation">
-          <Key>
-            <PropertyRef Name="game_invitation_id" />
-          </Key>
-          <Property Name="game_invitation_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="requester_id" Type="Int32" Nullable="false" />
-          <Property Name="addressee_id" Type="Int32" Nullable="false" />
-          <Property Name="match_room_id" Type="Int32" Nullable="false" />
-          <Property Name="status_id" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Player" Relationship="Self.FK__GameInvit__addre__18EBB532" FromRole="GameInvitation" ToRole="Player" />
-          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__GameInvit__match__19DFD96B" FromRole="GameInvitation" ToRole="MatchRoom" />
-          <NavigationProperty Name="Player1" Relationship="Self.FK__GameInvit__reque__17F790F9" FromRole="GameInvitation" ToRole="Player" />
-          <NavigationProperty Name="RequestStatusCatalog" Relationship="Self.FK__GameInvit__statu__1AD3FDA4" FromRole="GameInvitation" ToRole="RequestStatusCatalog" />
+          <NavigationProperty Name="Player" Relationship="Self.FK__Friendshi__addre__17F790F9" FromRole="Friendship" ToRole="Player" />
+          <NavigationProperty Name="Player1" Relationship="Self.FK__Friendshi__reque__17036CC0" FromRole="Friendship" ToRole="Player" />
+          <NavigationProperty Name="RequestStatusCatalog" Relationship="Self.FK__Friendshi__statu__18EBB532" FromRole="Friendship" ToRole="RequestStatusCatalog" />
         </EntityType>
         <EntityType Name="GameModesCatalog">
           <Key>
@@ -733,7 +590,7 @@
           </Key>
           <Property Name="gamemode_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="gamemode" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__MatchRoom__gamem__208CD6FA" FromRole="GameModesCatalog" ToRole="MatchRoom" />
+          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__MatchRoom__gamem__1EA48E88" FromRole="GameModesCatalog" ToRole="MatchRoom" />
         </EntityType>
         <EntityType Name="MatchResults">
           <Key>
@@ -743,9 +600,9 @@
           <Property Name="match_room_id" Type="Int32" />
           <Property Name="player_one_results_id" Type="Int32" Nullable="false" />
           <Property Name="player_two_results_id" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__MatchResu__match__29221CFB" FromRole="MatchResults" ToRole="MatchRoom" />
-          <NavigationProperty Name="PlayerInMatch" Relationship="Self.FK__MatchResu__playe__2A164134" FromRole="MatchResults" ToRole="PlayerInMatch" />
-          <NavigationProperty Name="PlayerInMatch1" Relationship="Self.FK__MatchResu__playe__2B0A656D" FromRole="MatchResults" ToRole="PlayerInMatch" />
+          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__MatchResu__match__25518C17" FromRole="MatchResults" ToRole="MatchRoom" />
+          <NavigationProperty Name="PlayerInMatch" Relationship="Self.FK__MatchResu__playe__2645B050" FromRole="MatchResults" ToRole="PlayerInMatch" />
+          <NavigationProperty Name="PlayerInMatch1" Relationship="Self.FK__MatchResu__playe__2739D489" FromRole="MatchResults" ToRole="PlayerInMatch" />
         </EntityType>
         <EntityType Name="MatchRoom">
           <Key>
@@ -763,16 +620,13 @@
           <Property Name="player_two_tries" Type="Int32" Nullable="false" />
           <Property Name="room_privacy_id" Type="Int32" Nullable="false" />
           <Property Name="room_code" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
-          <NavigationProperty Name="DifficultiesCatalog" Relationship="Self.FK__MatchRoom__diffi__2180FB33" FromRole="MatchRoom" ToRole="DifficultiesCatalog" />
-          <NavigationProperty Name="GameInvitation" Relationship="Self.FK__GameInvit__match__19DFD96B" FromRole="MatchRoom" ToRole="GameInvitation" />
-          <NavigationProperty Name="GameModesCatalog" Relationship="Self.FK__MatchRoom__gamem__208CD6FA" FromRole="MatchRoom" ToRole="GameModesCatalog" />
-          <NavigationProperty Name="MatchResults" Relationship="Self.FK__MatchResu__match__29221CFB" FromRole="MatchRoom" ToRole="MatchResults" />
-          <NavigationProperty Name="Player" Relationship="Self.FK__MatchRoom__playe__22751F6C" FromRole="MatchRoom" ToRole="Player" />
-          <NavigationProperty Name="Player1" Relationship="Self.FK__MatchRoom__playe__236943A5" FromRole="MatchRoom" ToRole="Player" />
-          <NavigationProperty Name="PrivacyCatalog" Relationship="Self.FK__MatchRoom__room___245D67DE" FromRole="MatchRoom" ToRole="PrivacyCatalog" />
-          <NavigationProperty Name="SecretCode" Relationship="Self.FK__SecretCod__match__2739D489" FromRole="MatchRoom" ToRole="SecretCode" />
-          <NavigationProperty Name="TimeTrialConfig" Relationship="Self.FK__TimeTrial__match__25518C17" FromRole="MatchRoom" ToRole="TimeTrialConfig" />
-          <NavigationProperty Name="TriesConfig" Relationship="Self.FK__TriesConf__match__2645B050" FromRole="MatchRoom" ToRole="TriesConfig" />
+          <NavigationProperty Name="DifficultiesCatalog" Relationship="Self.FK__MatchRoom__diffi__1F98B2C1" FromRole="MatchRoom" ToRole="DifficultiesCatalog" />
+          <NavigationProperty Name="GameModesCatalog" Relationship="Self.FK__MatchRoom__gamem__1EA48E88" FromRole="MatchRoom" ToRole="GameModesCatalog" />
+          <NavigationProperty Name="MatchResults" Relationship="Self.FK__MatchResu__match__25518C17" FromRole="MatchRoom" ToRole="MatchResults" />
+          <NavigationProperty Name="Player" Relationship="Self.FK__MatchRoom__playe__208CD6FA" FromRole="MatchRoom" ToRole="Player" />
+          <NavigationProperty Name="Player1" Relationship="Self.FK__MatchRoom__playe__2180FB33" FromRole="MatchRoom" ToRole="Player" />
+          <NavigationProperty Name="PrivacyCatalog" Relationship="Self.FK__MatchRoom__room___22751F6C" FromRole="MatchRoom" ToRole="PrivacyCatalog" />
+          <NavigationProperty Name="SecretCode" Relationship="Self.FK__SecretCod__match__236943A5" FromRole="MatchRoom" ToRole="SecretCode" />
           <NavigationProperty Name="MatchRoundState" Relationship="Self.FK_MatchRoundState_MatchRoom" FromRole="MatchRoom" ToRole="MatchRoundState" />
         </EntityType>
         <EntityType Name="MatchRoundState">
@@ -803,18 +657,16 @@
           <Property Name="is_online" Type="Byte" />
           <Property Name="blocked_until" Type="DateTime" Precision="7" />
           <Property Name="is_guest" Type="Boolean" Nullable="false" />
-          <NavigationProperty Name="Friendship" Relationship="Self.FK__Friendshi__addre__160F4887" FromRole="Player" ToRole="Friendship" />
-          <NavigationProperty Name="Friendship1" Relationship="Self.FK__Friendshi__reque__151B244E" FromRole="Player" ToRole="Friendship" />
-          <NavigationProperty Name="GameInvitation" Relationship="Self.FK__GameInvit__addre__18EBB532" FromRole="Player" ToRole="GameInvitation" />
-          <NavigationProperty Name="GameInvitation1" Relationship="Self.FK__GameInvit__reque__17F790F9" FromRole="Player" ToRole="GameInvitation" />
-          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__MatchRoom__playe__22751F6C" FromRole="Player" ToRole="MatchRoom" />
-          <NavigationProperty Name="MatchRoom1" Relationship="Self.FK__MatchRoom__playe__236943A5" FromRole="Player" ToRole="MatchRoom" />
-          <NavigationProperty Name="PlayerInMatch" Relationship="Self.FK__PlayerInM__playe__282DF8C2" FromRole="Player" ToRole="PlayerInMatch" />
-          <NavigationProperty Name="PlayerReport" Relationship="Self.FK__PlayerRep__repor__1BC821DD" FromRole="Player" ToRole="PlayerReport" />
-          <NavigationProperty Name="PlayerReport1" Relationship="Self.FK__PlayerRep__repor__1CBC4616" FromRole="Player" ToRole="PlayerReport" />
-          <NavigationProperty Name="PlayerTimeTrialRecords" Relationship="Self.FK__PlayerTim__playe__1EA48E88" FromRole="Player" ToRole="PlayerTimeTrialRecords" />
-          <NavigationProperty Name="PlayerTriesRecords" Relationship="Self.FK__PlayerTri__playe__1F98B2C1" FromRole="Player" ToRole="PlayerTriesRecords" />
-          <NavigationProperty Name="VerificationCode" Relationship="Self.FK__Verificat__playe__14270015" FromRole="Player" ToRole="VerificationCode" />
+          <NavigationProperty Name="Friendship" Relationship="Self.FK__Friendshi__addre__17F790F9" FromRole="Player" ToRole="Friendship" />
+          <NavigationProperty Name="Friendship1" Relationship="Self.FK__Friendshi__reque__17036CC0" FromRole="Player" ToRole="Friendship" />
+          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__MatchRoom__playe__208CD6FA" FromRole="Player" ToRole="MatchRoom" />
+          <NavigationProperty Name="MatchRoom1" Relationship="Self.FK__MatchRoom__playe__2180FB33" FromRole="Player" ToRole="MatchRoom" />
+          <NavigationProperty Name="PlayerInMatch" Relationship="Self.FK__PlayerInM__playe__245D67DE" FromRole="Player" ToRole="PlayerInMatch" />
+          <NavigationProperty Name="PlayerReport" Relationship="Self.FK__PlayerRep__repor__19DFD96B" FromRole="Player" ToRole="PlayerReport" />
+          <NavigationProperty Name="PlayerReport1" Relationship="Self.FK__PlayerRep__repor__1AD3FDA4" FromRole="Player" ToRole="PlayerReport" />
+          <NavigationProperty Name="PlayerTimeTrialRecords" Relationship="Self.FK__PlayerTim__playe__1CBC4616" FromRole="Player" ToRole="PlayerTimeTrialRecords" />
+          <NavigationProperty Name="PlayerTriesRecords" Relationship="Self.FK__PlayerTri__playe__1DB06A4F" FromRole="Player" ToRole="PlayerTriesRecords" />
+          <NavigationProperty Name="VerificationCode" Relationship="Self.FK__Verificat__playe__160F4887" FromRole="Player" ToRole="VerificationCode" />
         </EntityType>
         <EntityType Name="PlayerInMatch">
           <Key>
@@ -825,11 +677,11 @@
           <Property Name="best_time" Type="Int32" />
           <Property Name="least_tries" Type="Int32" />
           <Property Name="rounds_won" Type="Int32" />
-          <NavigationProperty Name="MatchResults" Relationship="Self.FK__MatchResu__playe__2A164134" FromRole="PlayerInMatch" ToRole="MatchResults" />
-          <NavigationProperty Name="MatchResults1" Relationship="Self.FK__MatchResu__playe__2B0A656D" FromRole="PlayerInMatch" ToRole="MatchResults" />
-          <NavigationProperty Name="Player" Relationship="Self.FK__PlayerInM__playe__282DF8C2" FromRole="PlayerInMatch" ToRole="Player" />
-          <NavigationProperty Name="RoundsTimeResults" Relationship="Self.FK__RoundsTim__playe__2BFE89A6" FromRole="PlayerInMatch" ToRole="RoundsTimeResults" />
-          <NavigationProperty Name="RoundsTriesResults" Relationship="Self.FK__RoundsTri__playe__2CF2ADDF" FromRole="PlayerInMatch" ToRole="RoundsTriesResults" />
+          <NavigationProperty Name="MatchResults" Relationship="Self.FK__MatchResu__playe__2645B050" FromRole="PlayerInMatch" ToRole="MatchResults" />
+          <NavigationProperty Name="MatchResults1" Relationship="Self.FK__MatchResu__playe__2739D489" FromRole="PlayerInMatch" ToRole="MatchResults" />
+          <NavigationProperty Name="Player" Relationship="Self.FK__PlayerInM__playe__245D67DE" FromRole="PlayerInMatch" ToRole="Player" />
+          <NavigationProperty Name="RoundsTimeResults" Relationship="Self.FK__RoundsTim__playe__282DF8C2" FromRole="PlayerInMatch" ToRole="RoundsTimeResults" />
+          <NavigationProperty Name="RoundsTriesResults" Relationship="Self.FK__RoundsTri__playe__29221CFB" FromRole="PlayerInMatch" ToRole="RoundsTriesResults" />
         </EntityType>
         <EntityType Name="PlayerReport">
           <Key>
@@ -839,9 +691,9 @@
           <Property Name="reported_player_id" Type="Int32" Nullable="false" />
           <Property Name="reported_by_player_id" Type="Int32" Nullable="false" />
           <Property Name="reason_id" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Player" Relationship="Self.FK__PlayerRep__repor__1BC821DD" FromRole="PlayerReport" ToRole="Player" />
-          <NavigationProperty Name="Player1" Relationship="Self.FK__PlayerRep__repor__1CBC4616" FromRole="PlayerReport" ToRole="Player" />
-          <NavigationProperty Name="ReportReasonCatalog" Relationship="Self.FK__PlayerRep__reaso__1DB06A4F" FromRole="PlayerReport" ToRole="ReportReasonCatalog" />
+          <NavigationProperty Name="Player" Relationship="Self.FK__PlayerRep__repor__19DFD96B" FromRole="PlayerReport" ToRole="Player" />
+          <NavigationProperty Name="Player1" Relationship="Self.FK__PlayerRep__repor__1AD3FDA4" FromRole="PlayerReport" ToRole="Player" />
+          <NavigationProperty Name="ReportReasonCatalog" Relationship="Self.FK__PlayerRep__reaso__1BC821DD" FromRole="PlayerReport" ToRole="ReportReasonCatalog" />
         </EntityType>
         <EntityType Name="PlayerTimeTrialRecords">
           <Key>
@@ -851,7 +703,7 @@
           <Property Name="player_id" Type="Int32" Nullable="false" />
           <Property Name="time_record" Type="Int32" />
           <Property Name="rank" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Player" Relationship="Self.FK__PlayerTim__playe__1EA48E88" FromRole="PlayerTimeTrialRecords" ToRole="Player" />
+          <NavigationProperty Name="Player" Relationship="Self.FK__PlayerTim__playe__1CBC4616" FromRole="PlayerTimeTrialRecords" ToRole="Player" />
         </EntityType>
         <EntityType Name="PlayerTriesRecords">
           <Key>
@@ -861,7 +713,7 @@
           <Property Name="player_id" Type="Int32" Nullable="false" />
           <Property Name="tries_record" Type="Int32" />
           <Property Name="rank" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Player" Relationship="Self.FK__PlayerTri__playe__1F98B2C1" FromRole="PlayerTriesRecords" ToRole="Player" />
+          <NavigationProperty Name="Player" Relationship="Self.FK__PlayerTri__playe__1DB06A4F" FromRole="PlayerTriesRecords" ToRole="Player" />
         </EntityType>
         <EntityType Name="PrivacyCatalog">
           <Key>
@@ -869,7 +721,7 @@
           </Key>
           <Property Name="privacy_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="privacy" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__MatchRoom__room___245D67DE" FromRole="PrivacyCatalog" ToRole="MatchRoom" />
+          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__MatchRoom__room___22751F6C" FromRole="PrivacyCatalog" ToRole="MatchRoom" />
         </EntityType>
         <EntityType Name="ReportReasonCatalog">
           <Key>
@@ -877,7 +729,7 @@
           </Key>
           <Property Name="report_reason_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="reason" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="PlayerReport" Relationship="Self.FK__PlayerRep__reaso__1DB06A4F" FromRole="ReportReasonCatalog" ToRole="PlayerReport" />
+          <NavigationProperty Name="PlayerReport" Relationship="Self.FK__PlayerRep__reaso__1BC821DD" FromRole="ReportReasonCatalog" ToRole="PlayerReport" />
         </EntityType>
         <EntityType Name="RequestStatusCatalog">
           <Key>
@@ -885,8 +737,7 @@
           </Key>
           <Property Name="request_status_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="status" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="Friendship" Relationship="Self.FK__Friendshi__statu__17036CC0" FromRole="RequestStatusCatalog" ToRole="Friendship" />
-          <NavigationProperty Name="GameInvitation" Relationship="Self.FK__GameInvit__statu__1AD3FDA4" FromRole="RequestStatusCatalog" ToRole="GameInvitation" />
+          <NavigationProperty Name="Friendship" Relationship="Self.FK__Friendshi__statu__18EBB532" FromRole="RequestStatusCatalog" ToRole="Friendship" />
         </EntityType>
         <EntityType Name="RoundsTimeResults">
           <Key>
@@ -896,7 +747,7 @@
           <Property Name="player_in_match_id" Type="Int32" Nullable="false" />
           <Property Name="round" Type="Int32" />
           <Property Name="time" Type="Int32" />
-          <NavigationProperty Name="PlayerInMatch" Relationship="Self.FK__RoundsTim__playe__2BFE89A6" FromRole="RoundsTimeResults" ToRole="PlayerInMatch" />
+          <NavigationProperty Name="PlayerInMatch" Relationship="Self.FK__RoundsTim__playe__282DF8C2" FromRole="RoundsTimeResults" ToRole="PlayerInMatch" />
         </EntityType>
         <EntityType Name="RoundsTriesResults">
           <Key>
@@ -906,7 +757,7 @@
           <Property Name="player_in_match_id" Type="Int32" Nullable="false" />
           <Property Name="round" Type="Int32" />
           <Property Name="tries" Type="Int32" />
-          <NavigationProperty Name="PlayerInMatch" Relationship="Self.FK__RoundsTri__playe__2CF2ADDF" FromRole="RoundsTriesResults" ToRole="PlayerInMatch" />
+          <NavigationProperty Name="PlayerInMatch" Relationship="Self.FK__RoundsTri__playe__29221CFB" FromRole="RoundsTriesResults" ToRole="PlayerInMatch" />
         </EntityType>
         <EntityType Name="SecretCode">
           <Key>
@@ -917,23 +768,7 @@
           <Property Name="second_color" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="third_color" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="fourth_color" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__SecretCod__match__2739D489" FromRole="SecretCode" ToRole="MatchRoom" />
-        </EntityType>
-        <EntityType Name="TimeTrialConfig">
-          <Key>
-            <PropertyRef Name="match_room_id" />
-          </Key>
-          <Property Name="match_room_id" Type="Int32" Nullable="false" />
-          <Property Name="max_time_of_seconds" Type="Int32" />
-          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__TimeTrial__match__25518C17" FromRole="TimeTrialConfig" ToRole="MatchRoom" />
-        </EntityType>
-        <EntityType Name="TriesConfig">
-          <Key>
-            <PropertyRef Name="match_room_id" />
-          </Key>
-          <Property Name="match_room_id" Type="Int32" Nullable="false" />
-          <Property Name="max_of_tries" Type="Int32" />
-          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__TriesConf__match__2645B050" FromRole="TriesConfig" ToRole="MatchRoom" />
+          <NavigationProperty Name="MatchRoom" Relationship="Self.FK__SecretCod__match__236943A5" FromRole="SecretCode" ToRole="MatchRoom" />
         </EntityType>
         <EntityType Name="VerificationCode">
           <Key>
@@ -943,9 +778,9 @@
           <Property Name="verification_code" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
           <Property Name="player_id" Type="Int32" Nullable="false" />
           <Property Name="created_at" Type="DateTime" Nullable="false" Precision="7" />
-          <NavigationProperty Name="Player" Relationship="Self.FK__Verificat__playe__14270015" FromRole="VerificationCode" ToRole="Player" />
+          <NavigationProperty Name="Player" Relationship="Self.FK__Verificat__playe__160F4887" FromRole="VerificationCode" ToRole="Player" />
         </EntityType>
-        <Association Name="FK__MatchRoom__diffi__2180FB33">
+        <Association Name="FK__MatchRoom__diffi__1F98B2C1">
           <End Role="DifficultiesCatalog" Type="Self.DifficultiesCatalog" Multiplicity="1" />
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="*" />
           <ReferentialConstraint>
@@ -957,7 +792,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Friendshi__addre__160F4887">
+        <Association Name="FK__Friendshi__addre__17F790F9">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="Friendship" Type="Self.Friendship" Multiplicity="*" />
           <ReferentialConstraint>
@@ -969,7 +804,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Friendshi__reque__151B244E">
+        <Association Name="FK__Friendshi__reque__17036CC0">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="Friendship" Type="Self.Friendship" Multiplicity="*" />
           <ReferentialConstraint>
@@ -981,7 +816,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Friendshi__statu__17036CC0">
+        <Association Name="FK__Friendshi__statu__18EBB532">
           <End Role="RequestStatusCatalog" Type="Self.RequestStatusCatalog" Multiplicity="1" />
           <End Role="Friendship" Type="Self.Friendship" Multiplicity="*" />
           <ReferentialConstraint>
@@ -993,57 +828,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__GameInvit__addre__18EBB532">
-          <End Role="Player" Type="Self.Player" Multiplicity="1" />
-          <End Role="GameInvitation" Type="Self.GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Player">
-              <PropertyRef Name="player_id" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="addressee_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__GameInvit__match__19DFD96B">
-          <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Role="GameInvitation" Type="Self.GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="MatchRoom">
-              <PropertyRef Name="match_room_id" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="match_room_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__GameInvit__reque__17F790F9">
-          <End Role="Player" Type="Self.Player" Multiplicity="1" />
-          <End Role="GameInvitation" Type="Self.GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Player">
-              <PropertyRef Name="player_id" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="requester_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__GameInvit__statu__1AD3FDA4">
-          <End Role="RequestStatusCatalog" Type="Self.RequestStatusCatalog" Multiplicity="1" />
-          <End Role="GameInvitation" Type="Self.GameInvitation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="RequestStatusCatalog">
-              <PropertyRef Name="request_status_id" />
-            </Principal>
-            <Dependent Role="GameInvitation">
-              <PropertyRef Name="status_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__MatchRoom__gamem__208CD6FA">
+        <Association Name="FK__MatchRoom__gamem__1EA48E88">
           <End Role="GameModesCatalog" Type="Self.GameModesCatalog" Multiplicity="1" />
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1055,7 +840,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchResu__match__29221CFB">
+        <Association Name="FK__MatchResu__match__25518C17">
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="0..1">
             <OnDelete Action="Cascade" />
           </End>
@@ -1069,7 +854,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchResu__playe__2A164134">
+        <Association Name="FK__MatchResu__playe__2645B050">
           <End Role="PlayerInMatch" Type="Self.PlayerInMatch" Multiplicity="1" />
           <End Role="MatchResults" Type="Self.MatchResults" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1081,7 +866,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchResu__playe__2B0A656D">
+        <Association Name="FK__MatchResu__playe__2739D489">
           <End Role="PlayerInMatch" Type="Self.PlayerInMatch" Multiplicity="1" />
           <End Role="MatchResults" Type="Self.MatchResults" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1093,7 +878,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchRoom__playe__22751F6C">
+        <Association Name="FK__MatchRoom__playe__208CD6FA">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1105,7 +890,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchRoom__playe__236943A5">
+        <Association Name="FK__MatchRoom__playe__2180FB33">
           <End Role="Player" Type="Self.Player" Multiplicity="0..1" />
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1117,7 +902,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__MatchRoom__room___245D67DE">
+        <Association Name="FK__MatchRoom__room___22751F6C">
           <End Role="PrivacyCatalog" Type="Self.PrivacyCatalog" Multiplicity="1" />
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1129,7 +914,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__SecretCod__match__2739D489">
+        <Association Name="FK__SecretCod__match__236943A5">
           <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
@@ -1139,34 +924,6 @@
               <PropertyRef Name="match_room_id" />
             </Principal>
             <Dependent Role="SecretCode">
-              <PropertyRef Name="match_room_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__TimeTrial__match__25518C17">
-          <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Role="TimeTrialConfig" Type="Self.TimeTrialConfig" Multiplicity="0..1" />
-          <ReferentialConstraint>
-            <Principal Role="MatchRoom">
-              <PropertyRef Name="match_room_id" />
-            </Principal>
-            <Dependent Role="TimeTrialConfig">
-              <PropertyRef Name="match_room_id" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK__TriesConf__match__2645B050">
-          <End Role="MatchRoom" Type="Self.MatchRoom" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Role="TriesConfig" Type="Self.TriesConfig" Multiplicity="0..1" />
-          <ReferentialConstraint>
-            <Principal Role="MatchRoom">
-              <PropertyRef Name="match_room_id" />
-            </Principal>
-            <Dependent Role="TriesConfig">
               <PropertyRef Name="match_room_id" />
             </Dependent>
           </ReferentialConstraint>
@@ -1185,7 +942,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerInM__playe__282DF8C2">
+        <Association Name="FK__PlayerInM__playe__245D67DE">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="PlayerInMatch" Type="Self.PlayerInMatch" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1197,7 +954,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerRep__repor__1BC821DD">
+        <Association Name="FK__PlayerRep__repor__19DFD96B">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="PlayerReport" Type="Self.PlayerReport" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1209,7 +966,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerRep__repor__1CBC4616">
+        <Association Name="FK__PlayerRep__repor__1AD3FDA4">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="PlayerReport" Type="Self.PlayerReport" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1221,7 +978,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerTim__playe__1EA48E88">
+        <Association Name="FK__PlayerTim__playe__1CBC4616">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="PlayerTimeTrialRecords" Type="Self.PlayerTimeTrialRecords" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1233,7 +990,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerTri__playe__1F98B2C1">
+        <Association Name="FK__PlayerTri__playe__1DB06A4F">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="PlayerTriesRecords" Type="Self.PlayerTriesRecords" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1245,7 +1002,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Verificat__playe__14270015">
+        <Association Name="FK__Verificat__playe__160F4887">
           <End Role="Player" Type="Self.Player" Multiplicity="1" />
           <End Role="VerificationCode" Type="Self.VerificationCode" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1257,7 +1014,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__RoundsTim__playe__2BFE89A6">
+        <Association Name="FK__RoundsTim__playe__282DF8C2">
           <End Role="PlayerInMatch" Type="Self.PlayerInMatch" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
@@ -1271,7 +1028,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__RoundsTri__playe__2CF2ADDF">
+        <Association Name="FK__RoundsTri__playe__29221CFB">
           <End Role="PlayerInMatch" Type="Self.PlayerInMatch" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
@@ -1285,7 +1042,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PlayerRep__reaso__1DB06A4F">
+        <Association Name="FK__PlayerRep__reaso__1BC821DD">
           <End Role="ReportReasonCatalog" Type="Self.ReportReasonCatalog" Multiplicity="1" />
           <End Role="PlayerReport" Type="Self.PlayerReport" Multiplicity="*" />
           <ReferentialConstraint>
@@ -1300,7 +1057,6 @@
         <EntityContainer Name="Entities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="DifficultiesCatalog" EntityType="Self.DifficultiesCatalog" />
           <EntitySet Name="Friendship" EntityType="Self.Friendship" />
-          <EntitySet Name="GameInvitation" EntityType="Self.GameInvitation" />
           <EntitySet Name="GameModesCatalog" EntityType="Self.GameModesCatalog" />
           <EntitySet Name="MatchResults" EntityType="Self.MatchResults" />
           <EntitySet Name="MatchRoom" EntityType="Self.MatchRoom" />
@@ -1316,118 +1072,92 @@
           <EntitySet Name="RoundsTimeResults" EntityType="Self.RoundsTimeResults" />
           <EntitySet Name="RoundsTriesResults" EntityType="Self.RoundsTriesResults" />
           <EntitySet Name="SecretCode" EntityType="Self.SecretCode" />
-          <EntitySet Name="TimeTrialConfig" EntityType="Self.TimeTrialConfig" />
-          <EntitySet Name="TriesConfig" EntityType="Self.TriesConfig" />
           <EntitySet Name="VerificationCode" EntityType="Self.VerificationCode" />
-          <AssociationSet Name="FK__MatchRoom__diffi__2180FB33" Association="Self.FK__MatchRoom__diffi__2180FB33">
+          <AssociationSet Name="FK__MatchRoom__diffi__1F98B2C1" Association="Self.FK__MatchRoom__diffi__1F98B2C1">
             <End Role="DifficultiesCatalog" EntitySet="DifficultiesCatalog" />
             <End Role="MatchRoom" EntitySet="MatchRoom" />
           </AssociationSet>
-          <AssociationSet Name="FK__Friendshi__addre__160F4887" Association="Self.FK__Friendshi__addre__160F4887">
+          <AssociationSet Name="FK__Friendshi__addre__17F790F9" Association="Self.FK__Friendshi__addre__17F790F9">
             <End Role="Player" EntitySet="Player" />
             <End Role="Friendship" EntitySet="Friendship" />
           </AssociationSet>
-          <AssociationSet Name="FK__Friendshi__reque__151B244E" Association="Self.FK__Friendshi__reque__151B244E">
+          <AssociationSet Name="FK__Friendshi__reque__17036CC0" Association="Self.FK__Friendshi__reque__17036CC0">
             <End Role="Player" EntitySet="Player" />
             <End Role="Friendship" EntitySet="Friendship" />
           </AssociationSet>
-          <AssociationSet Name="FK__Friendshi__statu__17036CC0" Association="Self.FK__Friendshi__statu__17036CC0">
+          <AssociationSet Name="FK__Friendshi__statu__18EBB532" Association="Self.FK__Friendshi__statu__18EBB532">
             <End Role="RequestStatusCatalog" EntitySet="RequestStatusCatalog" />
             <End Role="Friendship" EntitySet="Friendship" />
           </AssociationSet>
-          <AssociationSet Name="FK__GameInvit__addre__18EBB532" Association="Self.FK__GameInvit__addre__18EBB532">
-            <End Role="Player" EntitySet="Player" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK__GameInvit__match__19DFD96B" Association="Self.FK__GameInvit__match__19DFD96B">
-            <End Role="MatchRoom" EntitySet="MatchRoom" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK__GameInvit__reque__17F790F9" Association="Self.FK__GameInvit__reque__17F790F9">
-            <End Role="Player" EntitySet="Player" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK__GameInvit__statu__1AD3FDA4" Association="Self.FK__GameInvit__statu__1AD3FDA4">
-            <End Role="RequestStatusCatalog" EntitySet="RequestStatusCatalog" />
-            <End Role="GameInvitation" EntitySet="GameInvitation" />
-          </AssociationSet>
-          <AssociationSet Name="FK__MatchRoom__gamem__208CD6FA" Association="Self.FK__MatchRoom__gamem__208CD6FA">
+          <AssociationSet Name="FK__MatchRoom__gamem__1EA48E88" Association="Self.FK__MatchRoom__gamem__1EA48E88">
             <End Role="GameModesCatalog" EntitySet="GameModesCatalog" />
             <End Role="MatchRoom" EntitySet="MatchRoom" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchResu__match__29221CFB" Association="Self.FK__MatchResu__match__29221CFB">
+          <AssociationSet Name="FK__MatchResu__match__25518C17" Association="Self.FK__MatchResu__match__25518C17">
             <End Role="MatchRoom" EntitySet="MatchRoom" />
             <End Role="MatchResults" EntitySet="MatchResults" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchResu__playe__2A164134" Association="Self.FK__MatchResu__playe__2A164134">
+          <AssociationSet Name="FK__MatchResu__playe__2645B050" Association="Self.FK__MatchResu__playe__2645B050">
             <End Role="PlayerInMatch" EntitySet="PlayerInMatch" />
             <End Role="MatchResults" EntitySet="MatchResults" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchResu__playe__2B0A656D" Association="Self.FK__MatchResu__playe__2B0A656D">
+          <AssociationSet Name="FK__MatchResu__playe__2739D489" Association="Self.FK__MatchResu__playe__2739D489">
             <End Role="PlayerInMatch" EntitySet="PlayerInMatch" />
             <End Role="MatchResults" EntitySet="MatchResults" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchRoom__playe__22751F6C" Association="Self.FK__MatchRoom__playe__22751F6C">
+          <AssociationSet Name="FK__MatchRoom__playe__208CD6FA" Association="Self.FK__MatchRoom__playe__208CD6FA">
             <End Role="Player" EntitySet="Player" />
             <End Role="MatchRoom" EntitySet="MatchRoom" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchRoom__playe__236943A5" Association="Self.FK__MatchRoom__playe__236943A5">
+          <AssociationSet Name="FK__MatchRoom__playe__2180FB33" Association="Self.FK__MatchRoom__playe__2180FB33">
             <End Role="Player" EntitySet="Player" />
             <End Role="MatchRoom" EntitySet="MatchRoom" />
           </AssociationSet>
-          <AssociationSet Name="FK__MatchRoom__room___245D67DE" Association="Self.FK__MatchRoom__room___245D67DE">
+          <AssociationSet Name="FK__MatchRoom__room___22751F6C" Association="Self.FK__MatchRoom__room___22751F6C">
             <End Role="PrivacyCatalog" EntitySet="PrivacyCatalog" />
             <End Role="MatchRoom" EntitySet="MatchRoom" />
           </AssociationSet>
-          <AssociationSet Name="FK__SecretCod__match__2739D489" Association="Self.FK__SecretCod__match__2739D489">
+          <AssociationSet Name="FK__SecretCod__match__236943A5" Association="Self.FK__SecretCod__match__236943A5">
             <End Role="MatchRoom" EntitySet="MatchRoom" />
             <End Role="SecretCode" EntitySet="SecretCode" />
-          </AssociationSet>
-          <AssociationSet Name="FK__TimeTrial__match__25518C17" Association="Self.FK__TimeTrial__match__25518C17">
-            <End Role="MatchRoom" EntitySet="MatchRoom" />
-            <End Role="TimeTrialConfig" EntitySet="TimeTrialConfig" />
-          </AssociationSet>
-          <AssociationSet Name="FK__TriesConf__match__2645B050" Association="Self.FK__TriesConf__match__2645B050">
-            <End Role="MatchRoom" EntitySet="MatchRoom" />
-            <End Role="TriesConfig" EntitySet="TriesConfig" />
           </AssociationSet>
           <AssociationSet Name="FK_MatchRoundState_MatchRoom" Association="Self.FK_MatchRoundState_MatchRoom">
             <End Role="MatchRoom" EntitySet="MatchRoom" />
             <End Role="MatchRoundState" EntitySet="MatchRoundState" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerInM__playe__282DF8C2" Association="Self.FK__PlayerInM__playe__282DF8C2">
+          <AssociationSet Name="FK__PlayerInM__playe__245D67DE" Association="Self.FK__PlayerInM__playe__245D67DE">
             <End Role="Player" EntitySet="Player" />
             <End Role="PlayerInMatch" EntitySet="PlayerInMatch" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerRep__repor__1BC821DD" Association="Self.FK__PlayerRep__repor__1BC821DD">
+          <AssociationSet Name="FK__PlayerRep__repor__19DFD96B" Association="Self.FK__PlayerRep__repor__19DFD96B">
             <End Role="Player" EntitySet="Player" />
             <End Role="PlayerReport" EntitySet="PlayerReport" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerRep__repor__1CBC4616" Association="Self.FK__PlayerRep__repor__1CBC4616">
+          <AssociationSet Name="FK__PlayerRep__repor__1AD3FDA4" Association="Self.FK__PlayerRep__repor__1AD3FDA4">
             <End Role="Player" EntitySet="Player" />
             <End Role="PlayerReport" EntitySet="PlayerReport" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerTim__playe__1EA48E88" Association="Self.FK__PlayerTim__playe__1EA48E88">
+          <AssociationSet Name="FK__PlayerTim__playe__1CBC4616" Association="Self.FK__PlayerTim__playe__1CBC4616">
             <End Role="Player" EntitySet="Player" />
             <End Role="PlayerTimeTrialRecords" EntitySet="PlayerTimeTrialRecords" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerTri__playe__1F98B2C1" Association="Self.FK__PlayerTri__playe__1F98B2C1">
+          <AssociationSet Name="FK__PlayerTri__playe__1DB06A4F" Association="Self.FK__PlayerTri__playe__1DB06A4F">
             <End Role="Player" EntitySet="Player" />
             <End Role="PlayerTriesRecords" EntitySet="PlayerTriesRecords" />
           </AssociationSet>
-          <AssociationSet Name="FK__Verificat__playe__14270015" Association="Self.FK__Verificat__playe__14270015">
+          <AssociationSet Name="FK__Verificat__playe__160F4887" Association="Self.FK__Verificat__playe__160F4887">
             <End Role="Player" EntitySet="Player" />
             <End Role="VerificationCode" EntitySet="VerificationCode" />
           </AssociationSet>
-          <AssociationSet Name="FK__RoundsTim__playe__2BFE89A6" Association="Self.FK__RoundsTim__playe__2BFE89A6">
+          <AssociationSet Name="FK__RoundsTim__playe__282DF8C2" Association="Self.FK__RoundsTim__playe__282DF8C2">
             <End Role="PlayerInMatch" EntitySet="PlayerInMatch" />
             <End Role="RoundsTimeResults" EntitySet="RoundsTimeResults" />
           </AssociationSet>
-          <AssociationSet Name="FK__RoundsTri__playe__2CF2ADDF" Association="Self.FK__RoundsTri__playe__2CF2ADDF">
+          <AssociationSet Name="FK__RoundsTri__playe__29221CFB" Association="Self.FK__RoundsTri__playe__29221CFB">
             <End Role="PlayerInMatch" EntitySet="PlayerInMatch" />
             <End Role="RoundsTriesResults" EntitySet="RoundsTriesResults" />
           </AssociationSet>
-          <AssociationSet Name="FK__PlayerRep__reaso__1DB06A4F" Association="Self.FK__PlayerRep__reaso__1DB06A4F">
+          <AssociationSet Name="FK__PlayerRep__reaso__1BC821DD" Association="Self.FK__PlayerRep__reaso__1BC821DD">
             <End Role="ReportReasonCatalog" EntitySet="ReportReasonCatalog" />
             <End Role="PlayerReport" EntitySet="PlayerReport" />
           </AssociationSet>
@@ -1452,17 +1182,6 @@
                 <ScalarProperty Name="friendship_id" ColumnName="friendship_id" />
                 <ScalarProperty Name="requester_id" ColumnName="requester_id" />
                 <ScalarProperty Name="addressee_id" ColumnName="addressee_id" />
-                <ScalarProperty Name="status_id" ColumnName="status_id" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="GameInvitation">
-            <EntityTypeMapping TypeName="MasterMindModel.GameInvitation">
-              <MappingFragment StoreEntitySet="GameInvitation">
-                <ScalarProperty Name="game_invitation_id" ColumnName="game_invitation_id" />
-                <ScalarProperty Name="requester_id" ColumnName="requester_id" />
-                <ScalarProperty Name="addressee_id" ColumnName="addressee_id" />
-                <ScalarProperty Name="match_room_id" ColumnName="match_room_id" />
                 <ScalarProperty Name="status_id" ColumnName="status_id" />
               </MappingFragment>
             </EntityTypeMapping>
@@ -1626,22 +1345,6 @@
                 <ScalarProperty Name="second_color" ColumnName="second_color" />
                 <ScalarProperty Name="third_color" ColumnName="third_color" />
                 <ScalarProperty Name="fourth_color" ColumnName="fourth_color" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="TimeTrialConfig">
-            <EntityTypeMapping TypeName="MasterMindModel.TimeTrialConfig">
-              <MappingFragment StoreEntitySet="TimeTrialConfig">
-                <ScalarProperty Name="match_room_id" ColumnName="match_room_id" />
-                <ScalarProperty Name="max_time_of_seconds" ColumnName="max_time_of_seconds" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="TriesConfig">
-            <EntityTypeMapping TypeName="MasterMindModel.TriesConfig">
-              <MappingFragment StoreEntitySet="TriesConfig">
-                <ScalarProperty Name="match_room_id" ColumnName="match_room_id" />
-                <ScalarProperty Name="max_of_tries" ColumnName="max_of_tries" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

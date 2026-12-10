@@ -1,0 +1,14 @@
+
+== Lecciones aprendidas
+
+Durante este periodo creo que aprendí muchísimas cosas, es mi segunda vez cursando la matería y honestamente creo que abordé el proyecto de una forma muy distinta.
+
+La primera vez que me enfrenté a un proyecto de esta magnitud estaba muy perdido y confundido, no tenía idea ni de qué estaba haciendo. Pero esta vez, considero que ya entiendo mi proyecto, sé qué puede mejorar (intenté pulirlo lo más que pude) y sé qué esperar de él, estoy orgulloso del proyecto.
+
+Yo tenía una relación de amor odio con .NET, y en general con el ambiente de desarrollo de Microsoft, no me gusta, siento que siempre estás pendiendo de un hilo. Pero aprendí a anteponer esa desconfianza y construir herramientas como scripts para intentar tener el mayor control posible.
+
+Por otro lado, un poco más personal, aprendí la importancia de la disciplina, había y hubo días en los que no tenía ganas de trabajar, pero intentaba al menos pensar en las soluciones o en cómo resolver las cosas para avanzar y creo que eso me ayudó a no perder el ritmo.
+
+Por otro lado, como no tuve equipo sí tuve que aprender a utilizar la IA, incluso aprendí a utilizarla mediante agentes y honestamente descubrí una nueva forma de trabajo muy interesante, porque pasé de estar codificando por horas a mejor pensar en una solución buena y de calidad para que ella la implementara. También creo que mejoré mucho mi capacidad de revisar código y entender lo que hace otra persona (en este caso la IA).
+
+Estoy muy contento con el resultado final y mi avance ya prendizajes. También muy agradecido por la oportunidad de repetir el curso en este momento de mi carrera, creo que me ayudó a mejorar mucho y a aprender cosas que no había aprendido antes.

@@ -234,7 +234,7 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
-        public void TestGetMaxTriesRoomWithoutTriesConfigReturnsDifficultyLimit()
+        public void TestGetMaxTriesReturnsDifficultyLimit()
         {
             int maxTries = firstClient.Service.GetMaxTries(firstPlayer.username);
 

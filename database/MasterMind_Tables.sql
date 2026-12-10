@@ -30,15 +30,6 @@ CREATE TABLE [Friendship] (
 )
 GO
 
-CREATE TABLE [GameInvitation] (
-  [game_invitation_id] int PRIMARY KEY IDENTITY(1, 1),
-  [requester_id] int NOT NULL,
-  [addressee_id] int NOT NULL,
-  [match_room_id] int NOT NULL,
-  [status_id] int NOT NULL
-)
-GO
-
 CREATE TABLE [RequestStatusCatalog] (
   [request_status_id] int PRIMARY KEY IDENTITY(1, 1),
   [status] nvarchar(255) UNIQUE NOT NULL
@@ -108,18 +99,6 @@ CREATE TABLE [MatchRoom] (
   [player_two_tries] int NOT NULL DEFAULT 0,
   [room_privacy_id] int NOT NULL,
   [room_code] nvarchar(255)
-)
-GO
-
-CREATE TABLE [TimeTrialConfig] (
-  [match_room_id] int PRIMARY KEY,
-  [max_time_of_seconds] int
-)
-GO
-
-CREATE TABLE [TriesConfig] (
-  [match_room_id] int PRIMARY KEY,
-  [max_of_tries] int
 )
 GO
 CREATE TABLE [MatchRoundState] (
@@ -220,18 +199,6 @@ GO
 ALTER TABLE [Friendship] ADD FOREIGN KEY ([status_id]) REFERENCES [RequestStatusCatalog] ([request_status_id])
 GO
 
-ALTER TABLE [GameInvitation] ADD FOREIGN KEY ([requester_id]) REFERENCES [Player] ([player_id])
-GO
-
-ALTER TABLE [GameInvitation] ADD FOREIGN KEY ([addressee_id]) REFERENCES [Player] ([player_id])
-GO
-
-ALTER TABLE [GameInvitation] ADD FOREIGN KEY ([match_room_id]) REFERENCES [MatchRoom] ([match_room_id]) ON DELETE CASCADE
-GO
-
-ALTER TABLE [GameInvitation] ADD FOREIGN KEY ([status_id]) REFERENCES [RequestStatusCatalog] ([request_status_id])
-GO
-
 ALTER TABLE [PlayerReport] ADD FOREIGN KEY ([reported_player_id]) REFERENCES [Player] ([player_id])
 GO
 
@@ -260,12 +227,6 @@ ALTER TABLE [MatchRoom] ADD FOREIGN KEY ([player_two_id]) REFERENCES [Player] ([
 GO
 
 ALTER TABLE [MatchRoom] ADD FOREIGN KEY (room_privacy_id) REFERENCES [PrivacyCatalog] ([privacy_id])
-GO
-
-ALTER TABLE [TimeTrialConfig] ADD FOREIGN KEY ([match_room_id]) REFERENCES [MatchRoom] ([match_room_id]) ON DELETE CASCADE
-GO
-
-ALTER TABLE [TriesConfig] ADD FOREIGN KEY ([match_room_id]) REFERENCES [MatchRoom] ([match_room_id]) ON DELETE CASCADE
 GO
 
 ALTER TABLE [SecretCode] ADD FOREIGN KEY ([match_room_id]) REFERENCES [MatchRoom] ([match_room_id]) ON DELETE CASCADE

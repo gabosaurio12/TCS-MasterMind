@@ -1,0 +1,174 @@
+classDiagram
+    direction TB
+
+    %% ---------- Servicios WCF (implementan los contratos) ----------
+    class CodeService {
+        <<service>>
+    }
+    class FriendsService {
+        <<service>>
+    }
+    class MatchService {
+        <<service>>
+        +UpdateCode()
+        +ValidateTry()
+        +ReadyForRound()
+        +Subscribe(username)
+    }
+    class PlayerService {
+        <<service>>
+        +LoginPlayer()
+        +ReportPlayer(report)
+        +CreateGuest(username)
+        +DeletePlayer(playerId)
+    }
+    class LobbyService {
+        <<service>>
+    }
+    class RoomService {
+        <<service>>
+    }
+    class AvatarService {
+        <<service>>
+        +GetAvatar(playerId)
+        +SaveAvatar(playerId, bytes)
+    }
+    class MatchRestorer {
+        +RestoreAll()
+    }
+
+    %% ---------- Coordinación y utilidades ----------
+    class MatchRoundCoordinator {
+        +BeginMatch()
+        +Resolved()
+        +MarkReady()
+    }
+    class MatchCallbackRegistry {
+        <<static>>
+        +Subscribe(username)
+        +OpenRound()
+        +Notify()
+    }
+    class ConnectionGrace {
+        <<static>>
+        +Start(username, expired)
+        +Cancel(username)
+    }
+    class PlayerExitHandler {
+        +LeaveRoom()
+        +HandleLostConnection()
+    }
+    class EmailSender {
+        <<static>>
+        +Send(email, content)
+    }
+    class ProfanityFilter {
+        <<static>>
+        +Censor(text)
+    }
+    class ReportBlockPolicy {
+        <<static>>
+        +MaxReportsBeforeBlock : int
+    }
+    class VerificationCodeRepository {
+        <<static>>
+    }
+
+    %% ---------- Repositorios ----------
+    class IPlayerRepository {
+        <<interface>>
+    }
+    class PlayerRepository
+    class IRoomRepository {
+        <<interface>>
+    }
+    class RoomRepository
+    class ILobbyRepository {
+        <<interface>>
+    }
+    class LobbyRepository
+    class IFriendsRepository {
+        <<interface>>
+    }
+    class FriendsRepository
+    class IRecordsRepository {
+        <<interface>>
+        +SaveTriesRecords(dict)
+        +SaveTimeRecords(dict)
+    }
+    class RecordsRepository
+    class IMatchRepository {
+        <<interface>>
+    }
+    class MatchRepository
+    class IMatchRoundStateRepository {
+        <<interface>>
+    }
+    class MatchRoundStateRepository
+
+    %% ---------- Contratos (definidos en Contratos_WCF) ----------
+    class ICodeService {
+        <<interface>>
+    }
+    class IFriendsService {
+        <<interface>>
+    }
+    class IMatchService {
+        <<interface>>
+    }
+    class IPlayerService {
+        <<interface>>
+    }
+    class ILobbyService {
+        <<interface>>
+    }
+    class IRoomService {
+        <<interface>>
+    }
+    class IAvatarService {
+        <<interface>>
+    }
+
+    %% ---------- Realización de contratos ----------
+    CodeService ..|> ICodeService
+    FriendsService ..|> IFriendsService
+    MatchService ..|> IMatchService
+    PlayerService ..|> IPlayerService
+    LobbyService ..|> ILobbyService
+    RoomService ..|> IRoomService
+    AvatarService ..|> IAvatarService
+
+    %% ---------- Dependencias de servicios ----------
+    CodeService --> VerificationCodeRepository
+    CodeService --> EmailSender
+    RoomService --> EmailSender
+    FriendsService --> IFriendsRepository
+    FriendsRepository ..|> IFriendsRepository
+    MatchService --> MatchCallbackRegistry
+    MatchService --> MatchRoundCoordinator
+    MatchRestorer --> MatchRoundCoordinator
+    MatchRestorer --> MatchCallbackRegistry
+    MatchRoundCoordinator --> IMatchRoundStateRepository
+    MatchRoundCoordinator --> IRecordsRepository
+    PlayerService --> IPlayerRepository
+    PlayerService --> PlayerExitHandler
+    PlayerExitHandler --> MatchRoundCoordinator
+    PlayerExitHandler --> MatchCallbackRegistry
+    LobbyService --> ILobbyRepository
+    LobbyService --> ConnectionGrace
+    LobbyService --> PlayerExitHandler
+    RoomService --> IRoomRepository
+
+    %% ---------- Repositorios concretos ----------
+    PlayerRepository ..|> IPlayerRepository
+    PlayerRepository --> ReportBlockPolicy
+    RoomRepository ..|> IRoomRepository
+    RoomRepository --> ReportBlockPolicy
+    LobbyRepository ..|> ILobbyRepository
+    LobbyRepository --> ProfanityFilter
+    RecordsRepository ..|> IRecordsRepository
+    MatchRepository ..|> IMatchRepository
+    MatchRoundStateRepository ..|> IMatchRoundStateRepository
+    PlayerService ..> PlayerRepository
+    RoomService ..> RoomRepository
+    LobbyService ..> LobbyRepository

@@ -1,0 +1,22 @@
+classDiagram
+    direction LR
+
+    class Player
+    class Friends
+    class Report
+    class MatchRoom
+    class SecretCode
+    class Mode
+    class Records
+    class DecipherTry
+    class Clues
+
+    Player "1" o-- "1..*" Friends
+    Report "1" o-- "2" Player
+    Player "1" o-- "*" Records
+    MatchRoom "1" o-- "2" Player
+    MatchRoom o-- "1" SecretCode
+    MatchRoom o-- "1" Mode
+    Mode o-- "*" Records
+    Player --> DecipherTry : Makes
+    DecipherTry o-- "*" Clues

@@ -1,2 +1,28 @@
 
 == Justificación de Frameworks
+
+En esta sección se justifica la elección de los frameworks que se utilizaron en el proyecto.
+
+=== Frameworks
+
+==== Entity Framework
+
+Entity Framework (EF) es un framework de mapeo objeto-relacional (ORM) que permite trabajar con bases de datos utilizando objetos .NET, eliminando la necesidad de la mayor parte del código de acceso a datos que normalmente se necesita escribir. EF permite trabajar a un nivel más alto de abstracción, lo que facilita el desarrollo y mantenimiento de aplicaciones.
+
+EF es una gran herramienta porque permite hacer cambios constantes en la base de datos (si es necesario) y actualizar el código de forma rápida y segura, inmediateamente se podía encontrar si había un error o faltaba algo.
+
+Al utilizar un enfoque DatabaseFirst, solo hacía falta actualizar el EDMX para que el código y clases de la base de datos se actualizaran automáticamente, lo que me permitió ahorrar mucho tiempo y esfuerzo en el desarrollo del proyecto.
+
+==== WCF (Windows Communication Foundation)
+
+WCF es un framework para construir aplicaciones orientadas a servicios. Permite la comunicación entre aplicaciones a través de diferentes protocolos y formatos de datos, lo que facilita la creación de aplicaciones distribuidas y escalables.
+
+En este proyecto, se utilizó para comunicar el cliente con el servidor, utilizando un puerto distinto para cada servicio. WCF es un framework muy poderoso, tiene herramientas bastante útiles y completas, pero considero que no trabaja a un nivel tan alto de abstracción lo que me permitió aprender más sobre cómo funcionaba y qué estaba configurando y haciendo para cada servicio.
+
+==== WPF (Windows Presentation Foundation)
+
+WPF es un framework para construir interfaces de usuario en aplicaciones de escritorio. Permite crear interfaces gráficas utilizando XAML para definir la apariencia y el comportamiento de los controles.
+
+Es muy flexible y personalizable mediante el uso de Styles, los cuales me ayudaron mucho para definir elementos que usaba constantemente que tenían un estilo distinto al predeterminado.
+
+Como utilicé sprites para los elementos visuales, WPF me permitió adaptar los tamaños, atributos y configurar cada elemento con el estilo que necesitaba.

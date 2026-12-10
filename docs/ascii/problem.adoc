@@ -7,7 +7,7 @@ MasterMind es un juego de mesa de deducción lógica en el que un jugador oculta
 
 === Situación actual
 
-La versión de mesa limita la experiencia a las personas que comparten un mismo espacio físico. No ofrece emparejamiento remoto, comunicación entre jugadores, registro de puntuaciones ni una forma objetiva de conservar records. Además, organizar una partida exige coordinación presencial y no existe un mecanismo para moderar el comportamiento de los jugadores ni para sancionar el lenguaje inapropiado.
+La versión de mesa limita la experiencia a las personas que comparten un mismo espacio físico. No ofrece emparejamiento remoto, comunicación entre jugadores, registro de puntuaciones ni una forma objetiva de conservar records. Además, organizar una partida exige coordinación presencial y obliga a los jugadores a esperar su turno para descifrar. Tampoco existe un mecanismo para moderar el comportamiento de los jugadores ni para sancionar el lenguaje inapropiado.
 
 === Problema
 
