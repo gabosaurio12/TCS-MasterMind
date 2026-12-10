@@ -1,24 +1,86 @@
 
 == Declaración de IA
 
+Utilicé la IA principalmente para generar código (demasiado código) y ayudarme a redactar documentacion y generar los diagramas en Mermaid. Siempre lo audité y revisé lo que me entregaba para asegurarme de que el código fuera correcto y siguiera el estándar de desarrollo.
 
+=== Agentes
+
+Se utilizaron dos agentes: **Plan** y **Build**, el primero lo usaba para que creara el plan de implementación el cual validaba y ajustaba, y el segundo para que generara el código de acuerdo al plan que había generado.
+
+Utilizaba comandos (prompts) para indicarle al agente lo que quería hacer, y el agente me entregaba un plan o código de acuerdo a lo que le pedía. Siempre revisaba el plan antes de aprobarlo y que generara el código.
 
 === Prompts
 
-```
-Ahora revisa este archivo por favor. Específicamente la sección de ERS, considera que no es tan estricta ni formal, solo es una breve guía y consideraciones que se deben tener. Pero si alguno de los requisitos está mal ubicado, taggeado, redactado o no tiene sentido, indícalo por favor.
+==== feature
 
-También señala áreas de mejora.
+---
+description: Planifica una nueva funcionalidad antes de tocar código
+agent: plan
+---
 
-Revisa la vista de casos de uso e indica si falta uno.
+Quiero añadir esta funcionalidad: $ARGUMENTS
 
-Por otro lado, revisa los prototipos que se muestran y dime si hay algo que mejorar.
+Antes de escribir código, prepárame un plan con:
+1. Cómo la vas a implementar, respetando las reglas de AGENTS.md.
+2. Qué archivos vas a modificar y qué cambia en cada uno.
+3. Los casos límite y las dudas que debo decidir yo antes de empezar.
+4. Qué actualizarías en AGENTS.md y en MEMORY.md.
+5. Verifica y valida que no violes ninguna regla y todo vaya acorde con coding_standard_v2.md.
 
-Genera tu cadena de razonamiento auditable por favor.
-```
+Ten en cuenta el estado actual del proyecto: @MEMORY.md
 
-```
-Realiza por favor una última revisión técnica, de diseño e implementación de este script para la base de datos del proyecto MasterMind. Toma en cuenta que debe estar normalizada (respetando 1F, 2F y 3F). Debe respetar principios como OCP, cada tabla debe representar solo una entidad, los nombres deben ser claros y consistentes. También revisa que la lógica y funcionamiento de Inserts, Triggers y Checks sean correctos por favor.
+Indica si usarás skills y cuáles usarás.
 
-Genera tu cadena de razonamiento auditable por favor.
-```
+No modifiques ningún archivo hasta que apruebe el plan.
+
+==== refactor
+
+---
+description: Planifica una refactorización antes de tocar código
+agent: plan
+---
+
+Quiero hacer esta refactorización: $ARGUMENTS
+
+Antes de escribir código, prepárame un plan con:
+1. Cómo la vas a implementar, respetando las reglas de AGENTS.md.
+2. Qué archivos vas a modificar y qué cambia en cada uno.
+3. Los casos límite y las dudas que debo decidir yo antes de empezar.
+4. Qué actualizarías en AGENTS.md y en MEMORY.md.
+
+Toma en cuenta los siguientes principios:
+1. El comportamiento externo y de la aplicación no debe verse afectado.
+2. Aplica la regla del Boy Scout, deja el código más limpio de como lo encontraste, respetando el estándar de código mencionado en AGENTS.md.
+3. Sigue el principio DRY.
+4. Mantén la simplicidad KISS (Keep It Stupid Simple), escribe código fácil de leer y comprender, prioriza la legibilidad sobre la consición extrema.
+5. Respeta YAGNI (You Aren't Gonna Need It), no agregues funcionalidades ni abstracciones anticipadas hasta que las necesites.
+6. Avanza en pequeños pasos y ve verificando constantemente.
+7. Verifica y valida que no violes ninguna regla y todo vaya acorde con coding_standard_v2.md.
+
+Ten en cuenta el estado actual del proyecto: @MEMORY.md
+
+Indica si usarás skills y cuáles usarás.
+
+No modifiques ningún archivo hasta que apruebe el plan.
+
+==== debug_ex
+
+---
+description: Analiza, explica y propone una solución para una excepción
+agent: plan
+---
+
+Analiza, explica y propón una solución a esta excepción: $ARGUMENTS
+
+Antes de proponer la solución:
+1. Cómo la vas a implementar, respetando las reglas de AGENTS.md.
+2. Qué archivos vas a modificar y qué cambia en cada uno.
+3. Los casos límite y las dudas que debo decidir yo antes de empezar.
+4. Qué actualizarías en AGENTS.md y en MEMORY.md.
+5. Verifica y valida que no violes ninguna regla y todo vaya acorde con coding_standard_v2.md.
+
+Ten en cuenta el estado actual del proyecto: @MEMORY.md
+
+Indica si usarás skills y cuáles usarás.
+
+No modifiques ningún archivo hasta que apruebe el plan.

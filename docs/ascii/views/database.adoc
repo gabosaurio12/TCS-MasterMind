@@ -1,122 +1,120 @@
 
 == Vista de bases de datos
 
-MasterMind utiliza una base de datos relacional SQL Server llamada `MasterMind`. El servidor es el único componente que accede a ella: los clientes se comunican mediante servicios WCF y el servidor utiliza Entity Framework 6 con consultas LINQ y repositorios.
+MasterMind guarda sus datos en una base de datos SQL Server llamada `MasterMind`. Solo el servidor se conecta a ella. Los clientes piden los datos a los servicios WCF, y el servidor los lee y escribe con Entity Framework 6 mediante consultas LINQ.
 
-image::../imgs/views/EntityRelationView3.png[width=650, title="Modelo entidad-relación de la base de datos", align="center"]
+image::../imgs/views/database/EntityRelationView4.png[width=650, title="Modelo entidad-relación de la base de datos", align="center"]
 
-El modelo se organiza alrededor de `Player`, `MatchRoom` y las entidades que representan las partidas, las relaciones sociales y los catálogos del sistema. Las claves primarias son identificadores enteros autoincrementales, y las claves foráneas mantienen la integridad entre jugadores, salas, partidas y catálogos.
+El modelo gira alrededor de dos tablas: `Player` (jugadores) y `MatchRoom` (salas). Casi todo lo demás se relaciona con una de ellas: amistades, reportes, récords, código secreto o estado de la ronda.
+
+La mayoría de las claves primarias son identificadores enteros autoincrementales. `SecretCode` y `MatchRoundState` usan el identificador de la sala como clave primaria y foránea.
 
 === Catálogos
 
-Los catálogos almacenan valores controlados que son utilizados por las salas, las amistades, los reportes y los modos de juego.
+Los catálogos guardan los valores permitidos para ciertos campos. Se cargan una sola vez al crear la base.
 
 [cols="2,4,4",options="header"]
 |===
-|Tabla |Valores iniciales |Uso
+|Tabla |Valores |Para qué se usa
 
 |`RequestStatusCatalog`
 |`Pending`, `Accepted`, `Rejected`
-|Estado de solicitudes de amistad e invitaciones.
+|Estado de las solicitudes de amistad.
 
 |`ReportReasonCatalog`
 |`InappropriateLanguage`, `Cheating`
-|Razón de un reporte de jugador.
+|Motivo de un reporte.
 
 |`GameModesCatalog`
 |`TimeTrial`, `Tries`
-|Modo de juego de una sala.
+|Modo de juego de la sala.
 
 |`DifficultiesCatalog`
 |`Easy`, `Normal`, `Hard`, `Enigma`
-|Dificultad y reglas asociadas de la partida.
+|Dificultad de la sala. Define el tiempo (contrarreloj) o los intentos (modo Intentos).
 
 |`PrivacyCatalog`
 |`Public`, `Private`
-|Visibilidad y forma de acceso a una sala.
+|Visibilidad de la sala.
 |===
 
 === Tablas principales
 
 [cols="2,4,4",options="header"]
 |===
-|Tabla |Información almacenada |Reglas relevantes
+|Tabla |Qué guarda |Reglas importantes
 
 |`Player`
-|Cuentas registradas e invitados, credenciales, avatar, estado en línea y reportes.
-|`email` y `username` son únicos; `is_guest` tiene valor predeterminado `0`; `blocked_until` permite representar un bloqueo temporal.
+|Cuentas registradas e invitados, credenciales, avatar, estado en línea y reportes recibidos.
+|`email` y `username` son únicos. Las contraseñas de cuentas registradas se guardan como hash; los invitados tienen una contraseña aleatoria que no sirve para iniciar sesión. `is_guest` distingue invitados, `blocked_until` guarda hasta cuándo está bloqueado un jugador y `number_of_reports` es un contador actualizado por triggers.
 
 |`VerificationCode`
-|Código de verificación asociado a un jugador.
-|Un jugador tiene como máximo un código; `created_at` registra la fecha UTC de creación.
+|Código que se envía por correo para verificar la cuenta.
+|Cada jugador tiene como máximo un código. `created_at` (UTC) permite expirarlo a los 10 minutos.
 
 |`Friendship`
 |Solicitudes y amistades entre dos jugadores.
-|Relaciona dos filas de `Player` y un estado del catálogo de solicitudes.
-
-|`GameInvitation`
-|Invitaciones enviadas a un amigo para unirse a una sala.
-|Relaciona solicitante, destinatario, sala y estado; se elimina junto con la sala.
+|Usa dos referencias a `Player` (quien envía y quien recibe) y un estado de `RequestStatusCatalog`.
 
 |`PlayerReport`
-|Reportes emitidos por un jugador sobre otro.
-|Relaciona dos jugadores y una razón; el contador del jugador reportado se actualiza mediante triggers.
+|Reportes de un jugador hacia otro.
+|Tiene quién reporta, a quién, y el motivo. Al insertar o borrar un reporte, el contador del jugador reportado cambia por trigger.
 
 |`MatchRoom`
-|Nombre, modo, dificultad, privacidad, jugadores, estados, intentos y código de sala.
-|El nombre es único; `player_two_id` puede ser nulo mientras la sala está disponible.
+|Sala: nombre, modo, dificultad, privacidad, jugadores, estado de cada jugador, intentos y código de 6 dígitos.
+|El nombre es único. `player_two_id` queda vacío mientras la sala espera a su segundo jugador.
 
 |`SecretCode`
-|Las cuatro posiciones del código secreto de una sala.
-|Cada color debe pertenecer a `Blue`, `Green`, `Red`, `Yellow`, `Orange` o `White`.
+|Los cuatro colores del código secreto de una sala.
+|Solo acepta `Blue`, `Green`, `Red`, `Yellow`, `Orange` o `White`. Se borra con la sala.
 
 |`MatchRoundState`
-|Ronda actual, puntos, inicio, límite de tiempo y primer jugador que terminó.
-|Tiene una fila por sala y se elimina en cascada al eliminar la sala.
+|Ronda actual, puntos de cada jugador, inicio y límite de tiempo, y primer jugador que terminó.
+|Una fila por sala. Permite recuperar una partida si el servidor se reinicia.
 
-|`TimeTrialConfig` y `TriesConfig`
-|Configuración histórica de tiempo o intentos por sala.
-|Tienen una relación uno a uno con `MatchRoom` y eliminación en cascada.
-
-|`PlayerInMatch` y `MatchResults`
-|Participación de jugadores y asociación de los resultados finales de una partida.
-|`MatchResults` mantiene una asociación única con la sala y dos resultados de jugador.
-
-|`RoundsTimeResults` y `RoundsTriesResults`
-|Tiempo o cantidad de intentos por jugador y ronda.
-|Dependen de `PlayerInMatch` y se eliminan en cascada con su participación.
-
-|`PlayerTimeTrialRecords` y `PlayerTriesRecords`
-|Mejores récords de tiempo y de intentos por jugador.
-|`rank` está limitado al rango 1 a 3 y es único junto con `player_id`.
+|`PlayerTriesRecords` y `PlayerTimeTrialRecords`
+|Los mejores tres resultados de cada jugador: intentos (modo Intentos) y segundos (contrarreloj).
+|`rank` solo acepta 1, 2 o 3, y no se repite para el mismo jugador.
 |===
 
 === Relaciones principales
 
-`Player` se relaciona con códigos de verificación, amistades, invitaciones, reportes, récords y participaciones en partidas. Las tablas `Friendship`, `GameInvitation` y `PlayerReport` utilizan dos referencias a `Player`, porque representan relaciones entre un emisor o reportante y un receptor o reportado.
+* Un jugador tiene códigos de verificación, amistades, reportes, récords y participaciones en partidas.
+* Una sala tiene dos jugadores, un modo, una dificultad y una privacidad.
+* Una sala puede tener un código secreto y un estado de ronda, que se eliminan junto con ella.
+* `Friendship` y `PlayerReport` relacionan dos jugadores: quien origina la acción y quien la recibe.
 
-`MatchRoom` se relaciona con los catálogos de modo, dificultad y privacidad. También es la entidad principal de la partida: puede tener un código secreto, un estado de ronda, una configuración de tiempo o intentos, invitaciones y resultados. Las tablas dependientes de la sala utilizan `ON DELETE CASCADE` cuando sus datos no tienen sentido sin ella.
+Las relaciones que dependen de una sala o de una partida se borran en cascada (`ON DELETE CASCADE`), así no quedan datos huérfanos.
 
-Los resultados de una partida se dividen en un registro de participación por jugador y registros por ronda. Esta separación permite almacenar tanto el resultado global como el mejor tiempo, el menor número de intentos y el detalle de cada ronda.
+=== Reglas que aplica la base de datos
 
-=== Restricciones y automatismos
+La base de datos protege los datos con claves únicas, claves foráneas, valores por defecto y restricciones `CHECK`:
 
-La base de datos aplica restricciones mediante claves únicas, claves foráneas, valores predeterminados y cláusulas `CHECK`. Entre las reglas principales se encuentran:
+* `Player.email` y `Player.username` no se repiten.
+* `rank` de los récords solo acepta 1 a 3.
+* Cada color del código secreto debe ser uno de los seis colores del juego.
+* `VerificationCode.created_at` se llena automáticamente con la hora UTC.
+* `number_of_reports` se actualiza con `trigger_IncrementReportCount` y `trigger_DecreaseReportCount`.
 
-* `Player.email` y `Player.username` no pueden repetirse.
-* `PlayerTimeTrialRecords.rank` y `PlayerTriesRecords.rank` solo aceptan valores entre 1 y 3.
-* `SecretCode` limita cada posición a los seis colores válidos del juego.
-* `VerificationCode.created_at` se genera con `SYSUTCDATETIME()`.
-* `Player.number_of_reports` funciona como un contador almacenado, actualizado por `trigger_IncrementReportCount` después de insertar un reporte y por `trigger_DecreaseReportCount` después de eliminarlo.
-* Las configuraciones, secretos, invitaciones, estados de ronda y resultados dependientes de una sala se eliminan en cascada cuando corresponde.
+Otras reglas se validan en la aplicación, no en la base de datos. Por ejemplo, un jugador no puede reportar dos veces al mismo jugador, y los códigos de sala tienen 6 dígitos.
 
 === Scripts de instalación y actualización
 
-Para una instalación nueva se aplican los scripts en el siguiente orden:
+Para instalar la base de datos desde cero, se ejecutan los scripts en este orden:
 
-. `MasterMind_Database.sql` crea la base de datos `MasterMind`.
-. `MasterMind_Tables.sql` crea las tablas, restricciones, relaciones y catálogos iniciales.
-. `MasterMind_Data.sql` inserta datos de prueba y relaciones de ejemplo.
-. `MasterMind_Triggers.sql` crea los triggers de actualización del contador de reportes.
+. `MasterMind_Database.sql`: crea la base de datos. *Si ya existe, la borra.*
+. `MasterMind_Tables.sql`: crea las tablas, relaciones y catálogos.
+. `MasterMind_Data.sql`: inserta datos de prueba.
+. `MasterMind_Triggers.sql`: crea los triggers del contador de reportes.
 
-Los cambios incrementales para bases existentes se encuentran en los scripts `MasterMind_Alter*.sql`. Estos agregan `VerificationCode.created_at`, `Player.is_guest`, `Player.blocked_until` y `MatchRoundState` cuando todavía no existen. `MasterMind_Login.sql` contiene la configuración del login de SQL Server y debe ejecutarse de manera controlada, ya que las credenciales no forman parte de la configuración de la aplicación.
+Si ya existe una base de datos y no se quieren perder la información se recomienda ejecutar los scripts `MasterMind_Alter*.sql` correspondientes a los cambios que le falten:
+
+* `MasterMind_AlterVerificationCode.sql`: agrega `created_at`.
+* `MasterMind_AlterPlayerIsGuest.sql`: agrega `is_guest`.
+* `MasterMind_AlterPlayerBlockedUntil.sql`: agrega `blocked_until`.
+* `MasterMind_AlterMatchRoundState.sql`: crea `MatchRoundState`.
+* `MasterMind_AlterDropObsoleteTables.sql`: elimina `GameInvitation`, `TimeTrialConfig` y `TriesConfig` de una base existente. Haz una copia de seguridad antes de ejecutarlo.
+
+Los scripts de actualización revisan si la columna o tabla que crean ya existe. El script de eliminación revisa cada tabla antes de borrarla, por lo que se puede repetir; sus datos se perderán al ejecutarlo.
+
+`MasterMind_Login.sql` crea el usuario de SQL Server que usa la aplicación. Su contraseña debe cambiarse antes de ejecutarlo y nunca debe quedar en el repositorio.

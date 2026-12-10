@@ -739,7 +739,7 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *FA01 - Nombre inválido o ocupado:* el CLIENTE informa el error y permite intentar con otro nombre.
 *FA02 - Cancelar:* PLAYER cierra el diálogo y permanece en *LoginPage*.
 
-*Postcondiciones:* Existe una sesión de invitado activa; no se crea una cuenta registrada ni se habilitan perfil y amigos.
+*Postcondiciones:* Existe una sesión de invitado activa. El PLAYER puede continuar con los flujos de salas y partida descritos en CU13–CU20; no se crea una cuenta registrada ni se habilitan las funciones de perfil y amigos.
 
 ---
 
@@ -906,7 +906,7 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Actores secundarios:* oponente, CLIENTE, SERVIDOR +
 *Descripción:* Permite adivinar el código secreto mediante intentos y recibir pistas por posición y color. +
 *Disparador:* El SERVIDOR inicia una ronda de una sala configurada en modo `Tries`. +
-*Precondiciones:* Dos jugadores iniciaron la partida; el servidor tiene el código secreto y la ronda activa.
+*Precondiciones:* Dos jugadores (con cuenta o invitados) iniciaron la partida; el servidor tiene el código secreto y la ronda activa.
 
 *Flujo Normal* +
 . El CLIENTE muestra el tablero y obtiene del SERVIDOR el máximo de intentos según la dificultad.
@@ -934,7 +934,7 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 *Actores secundarios:* oponente, CLIENTE, SERVIDOR +
 *Descripción:* Permite competir por adivinar primero el código secreto dentro del tiempo definido por la dificultad. +
 *Disparador:* El SERVIDOR inicia una ronda de una sala configurada en modo `TimeTrial`. +
-*Precondiciones:* Dos jugadores iniciaron la partida y ambos notificaron que sus tableros están listos.
+*Precondiciones:* Dos jugadores (con cuenta o invitados) iniciaron la partida y ambos notificaron que sus tableros están listos.
 
 *Flujo Normal* +
 . El CLIENTE se suscribe a la partida y notifica que está listo para la ronda.
@@ -1080,4 +1080,75 @@ POST01: Se actualizó en la base de datos el _Status_ de la _Amistad_ a Rechazad
 
 El código del servidor expone `DeletePlayer`, pero no se encontró una acción de interfaz para que PLAYER elimine su cuenta; por eso no se añadió como caso de uso de usuario. La operación de limpieza de cuentas de prueba no forma parte del flujo normal del juego.
 
-El diagrama `UseCasesView.png` incluye algunos flujos que ahora están descritos aquí, pero no representa el conjunto completo (por ejemplo, registro, verificación, idioma, sala por código, rondas, récords y audio). El diagrama se conserva sin cambios y deberá actualizarse para reflejar el índice CU01–CU25.
+La siguiente tabla relaciona cada caso visible en `UseCasesView2.png` con su descripción. “Play Match” se detalla en la preparación del lobby y en los dos modos de juego; “Play as Guest” inicia la sesión de invitado, que después usa los mismos flujos de salas y partida.
+
+[cols="3,2,5",options="header"]
+|===
+|Caso del diagrama |Descripción |Correspondencia
+
+|Customize Profile
+|<<cu04,CU04>>
+|Personalizar Perfil
+
+|Create Account
+|<<cu01,CU01>>
+|Crear Cuenta
+
+|Verify Account
+|<<cu03,CU03>>
+|Verificar cuenta con código. CU01 y CU02 incluyen esta verificación; CU05 también solicita un código para autorizar el cambio de contraseña.
+
+|Change Password
+|<<cu05,CU05>>
+|Cambiar Contraseña
+
+|Login
+|<<cu02,CU02>>
+|Iniciar Sesión
+
+|Create Room
+|<<cu14,CU14>>
+|Crear sala
+
+|Join to a Public Room
+|<<cu15,CU15>>
+|Unirse a una sala pública
+
+|Join to a Private Room
+|<<cu16,CU16>>
+|Unirse a una sala mediante código
+
+|Chat at the Lobby
+|<<cu17,CU17>>
+|Comunicarse en el lobby; puede usarse después de entrar a una sala pública o privada.
+
+|Play Match
+|<<cu18,CU18>>, <<cu19,CU19>>, <<cu20,CU20>>
+|Preparar la partida y jugar en modo Intentos o Contrarreloj.
+
+|Play as Guest
+|<<cu12,CU12>>
+|Iniciar sesión como invitado y continuar con los flujos de salas y partida (CU13–CU20).
+
+|Add Friend
+|<<cu07,CU07>>
+|Enviar Solicitud de Amistad
+
+|Invite Friend to Play
+|<<cu08,CU08>>
+|Invitar Amigo a una Sala
+
+|Delete Friend
+|<<cu09,CU09>>
+|Eliminar Amigo
+
+|Change Language
+|<<cu06,CU06>>
+|Cambiar Idioma
+
+|Report Player
+|<<cu22,CU22>>
+|Reportar a un jugador
+|===
+
+El diagrama es de alto nivel: no muestra cada acción como un óvalo independiente. Por eso aceptar o rechazar solicitudes (CU10 y CU11), consultar salas (CU13), consultar perfil y récords (CU21), cerrar sesión o salir (CU23), configurar audio (CU24) y consultar amigos y solicitudes (CU25) aparecen como descripciones adicionales, aunque no tengan un nodo propio en ese diagrama. No falta ninguna descripción para los casos que sí aparecen en él.

@@ -18,7 +18,6 @@ namespace MasterMind_Server.Data
         public RequestStatusCatalog()
         {
             this.Friendship = new HashSet<Friendship>();
-            this.GameInvitation = new HashSet<GameInvitation>();
         }
     
         public int request_status_id { get; set; }
@@ -26,7 +25,5 @@ namespace MasterMind_Server.Data
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Friendship> Friendship { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<GameInvitation> GameInvitation { get; set; }
     }
 }

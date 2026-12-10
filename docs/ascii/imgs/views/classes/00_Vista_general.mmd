@@ -1,0 +1,37 @@
+classDiagram
+    direction LR
+
+    class Cliente_WPF {
+        <<package>>
+        ViewModels, Páginas y Modales WPF
+        Proxies WCF generados
+    }
+
+    class Contratos_WCF {
+        <<package>>
+        Interfaces de servicio y callbacks
+        DTOs y ErrorMessage
+    }
+
+    class Servidor_WCF {
+        <<package>>
+        Servicios autoalojados
+        Repositorios y reglas de partida
+    }
+
+    class Dominio_y_Datos {
+        <<package>>
+        MasterMindEntities (EF6)
+        Entidades de la base de datos
+    }
+
+    class SQL_Server {
+        <<database>>
+        Base de datos MasterMind
+    }
+
+    Cliente_WPF ..> Contratos_WCF : usa contratos (proxy WCF)
+    Contratos_WCF <|.. Servidor_WCF : implementa servicios
+    Servidor_WCF ..> Dominio_y_Datos : consulta y persiste (LINQ)
+    Dominio_y_Datos --> SQL_Server : Entity Framework 6
+    Servidor_WCF ..> Cliente_WPF : callbacks duplex (IMatchCallbackService)

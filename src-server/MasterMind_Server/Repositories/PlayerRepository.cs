@@ -309,8 +309,6 @@ namespace MasterMind_Server.Repositories
                 context.VerificationCode.Where(code => code.player_id == playerId));
             context.Friendship.RemoveRange(context.Friendship.Where(friendship =>
                 friendship.requester_id == playerId || friendship.addressee_id == playerId));
-            context.GameInvitation.RemoveRange(context.GameInvitation.Where(invitation =>
-                invitation.requester_id == playerId || invitation.addressee_id == playerId));
             context.PlayerReport.RemoveRange(context.PlayerReport.Where(report =>
                 report.reported_player_id == playerId || report.reported_by_player_id == playerId));
         }

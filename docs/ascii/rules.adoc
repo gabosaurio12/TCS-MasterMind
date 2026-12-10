@@ -78,7 +78,17 @@ En este modo la dificultad varía según el número de intentos. Consta de cuatr
 
 === Final del juego y ganador
 
-Dependiendo del modo de juego es como se decide el ganador de la ronda, para ganar la partida deben ganar tres rondas.
+Dependiendo del modo de juego es como se decide el ganador de la ronda. Pero, para ganar la partida deben ganarse **dos** rondas (es al mejor de tres).
+
+Estas rondas permiten empates bajo ciertas circunstancias como un resultado en número de intentos igual.
+
+Otro posible descenlace es empatar la partida, lo cual sucederá bajo los siguientes escenarios:
+
+* Desconexión del servidor
+
+* Desconexión de un jugador (accidental)
+
+En caso de que uno de los jugadores abandonde la partida o cierre el juego, el otro jugador será declarado ganador de la ronda y de la partida.
 
 ==== Contrarreloj
 

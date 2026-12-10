@@ -22,7 +22,6 @@
 :tip-caption: Consejo
 :warning-caption: Advertencia
 
-include::cover.adoc[]
 include::introduction.adoc[]
 include::problem.adoc[]
 include::goal.adoc[]
@@ -36,7 +35,6 @@ include::sustest.adoc[]
 include::views/static.adoc[]
 include::views/database.adoc[]
 include::views/deployment.adoc[]
-include::views/sequence.adoc[]
 include::frameworks.adoc[]
 include::tests.adoc[]
 include::codeReport.adoc[]

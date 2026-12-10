@@ -27,7 +27,6 @@ namespace MasterMind_Server.Data
     
         public virtual DbSet<DifficultiesCatalog> DifficultiesCatalog { get; set; }
         public virtual DbSet<Friendship> Friendship { get; set; }
-        public virtual DbSet<GameInvitation> GameInvitation { get; set; }
         public virtual DbSet<GameModesCatalog> GameModesCatalog { get; set; }
         public virtual DbSet<MatchResults> MatchResults { get; set; }
         public virtual DbSet<MatchRoom> MatchRoom { get; set; }
@@ -43,8 +42,6 @@ namespace MasterMind_Server.Data
         public virtual DbSet<RoundsTimeResults> RoundsTimeResults { get; set; }
         public virtual DbSet<RoundsTriesResults> RoundsTriesResults { get; set; }
         public virtual DbSet<SecretCode> SecretCode { get; set; }
-        public virtual DbSet<TimeTrialConfig> TimeTrialConfig { get; set; }
-        public virtual DbSet<TriesConfig> TriesConfig { get; set; }
         public virtual DbSet<VerificationCode> VerificationCode { get; set; }
     }
 }

@@ -1,0 +1,6 @@
+
+== Reporte de código
+
+Se utilizó SonarQube para analizar el código y obtener métricas de calidad. A continuación se presentan los resultados obtenidos tomados a las 11:18 PM del día 9 de diciembre del 2026:
+
+image::../imgs/CodeCoverage.png[width=600, title="Resultado de SonarQube", align="center"]

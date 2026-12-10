@@ -1,0 +1,66 @@
+classDiagram
+    direction TB
+
+    class ICodeService {
+        <<interface>>
+        +SendVerificationCode(playerId)
+        +AuthVerificationCode()
+    }
+    class IFriendsService {
+        <<interface>>
+        +SendFriendRequest()
+        +Subscribe(username)
+    }
+    class IPlayerService {
+        <<interface>>
+        +LoginPlayer()
+        +ReportPlayer(Report)
+        +CreateGuest(username)
+        +DeletePlayer(playerId)
+    }
+    class IMatchService {
+        <<interface>>
+        +UpdateCode()
+        +ValidateTry()
+        +ReadyForRound(username)
+        +Subscribe(username)
+    }
+    class IMatchCallbackService {
+        <<interface>>
+        +OnRoundResolvedCallback(RoundResult)
+        +OnTimeTrialStartedCallback(ms)
+    }
+    class IRoomService {
+        <<interface>>
+        +CreateRoom()
+        +JoinRoomWithCode(room, username, code)
+        +InviteFriendToRoom(roomId, inviter, friend)
+    }
+    class ILobbyService {
+        <<interface>>
+        +SendMessage(ChatMessage)
+        +ChangePlayerStatus()
+    }
+    class IAvatarService {
+        <<interface>>
+        +GetAvatar(playerId)
+        +SaveAvatar(playerId, bytes)
+    }
+    class ErrorMessage {
+        +Message
+    }
+
+    class IFriendsCallbackService {
+        <<interface>>
+    }
+    class ILobbyCallbackService {
+        <<interface>>
+    }
+
+    IMatchService ..> IMatchCallbackService : CallbackContract
+    IFriendsService ..> IFriendsCallbackService : CallbackContract
+    ILobbyService ..> ILobbyCallbackService : CallbackContract
+    IRoomService ..> ErrorMessage : FaultException
+    IPlayerService ..> ErrorMessage : FaultException
+    ILobbyService ..> ErrorMessage : FaultException
+    IMatchService ..> ErrorMessage : FaultException

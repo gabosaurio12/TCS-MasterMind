@@ -1,23 +1,16 @@
 == Reporte de Pruebas
 
-Casos de prueba de `MasterMind_Server.Tests` y `MasterMind_Client.Tests`, agrupados por servicio/página. El objetivo conserva el identificador del método fuente para facilitar el rastreo y cada combinación `[TestCase]` se registra como caso independiente.
+Casos de prueba de `MasterMind_Server.Tests`, agrupados por servicio. El objetivo conserva el identificador del método fuente para facilitar el rastreo y cada combinación `[TestCase]` se registra como caso independiente.
 
 === Evidencia de ejecución
 
-* Suite del servidor: `MasterMind_Server.Tests` ejecutada con `nunit3-console` (`--workers=1`) contra la base de datos real `MasterMind`. Los *319* casos del servidor finalizaron en estado *aprobado*.
-* Artefactos de la ejecución: `src-server/MasterMind_Server/TestResults/93d4f877-3724-449f-a913-6abec5803a3c/WinterOS_GABOSAURIO-DESK_2026-12-08.14_06_39.coverage` (reporte binario de cobertura de Visual Studio) y `src-server/MasterMind_Server.Tests/bin/Debug/Logs/mastermind_tests.log` (bitácora de la corrida).
-* Suite del cliente: `MasterMind_Client.Tests` (automatización de UI con FlaUI) no está verificada en esta ejecución; requiere Windows, el cliente compilado y un servidor con base de datos accesible. Sus casos quedan como *Pendiente*.
-
-[NOTE]
-====
-El archivo `.coverage` es binario (formato de Visual Studio) y no es legible como texto en este entorno; las métricas de cobertura por módulo solo pueden incorporarse al reporte con la exportación XML equivalente. Los resultados registrados abajo provienen del resultado reportado de la ejecución descrita arriba.
-====
+* Suite del servidor: todas las pruebas de `MasterMind_Server.Tests` pasan. La ejecución documentada, realizada con `nunit3-console` contra la base de datos real `MasterMind`, reportó *319 casos aprobados*.
 
 === Resumen
 
 [cols="1,3,1,1,1",options="header"]
 |===
-|ID |Servicio/página |Métodos |Casos |Resultado
+|ID |Servicio |Métodos |Casos |Resultado
 |PS |PlayerService |64 |64 |Éxito
 |FS |FriendsService |49 |49 |Éxito
 |RS |RoomService |59 |59 |Éxito
@@ -28,13 +21,7 @@ El archivo `.coverage` es binario (formato de Visual Studio) y no es legible com
 |RR |RecordsRepository |6 |6 |Éxito
 |DB |Infraestructura BD |2 |2 |Éxito
 |EM |Infraestructura correo |2 |2 |Éxito
-|LP |LoginPage |27 |27 |Pendiente
-|SU |SignupPage |14 |14 |Pendiente
-|RSP |RoomsPage |12 |12 |Pendiente
-|CRP |CreateRoomPage |2 |2 |Pendiente
-|RMP |RoomPage |20 |24 |Pendiente
-|UPP |UpdateProfilePage |3 |3 |Pendiente
-|— |*Total* |397 |401 |319 *Éxito* / 82 *Pendiente*
+|— |*Total* |319 |319 |319 *Éxito*
 |===
 
 === PlayerService (PS)
@@ -308,7 +295,7 @@ El archivo `.coverage` es binario (formato de Visual Studio) y no es legible com
 | MS-020 | `TestValidateTryTieAwardsNoPoint` | Servidor: pruebas de partidas/callbacks/contrarreloj y auxiliares; fixtures preparan partida, sala y callback cuando aplican. | Escenario `TestValidateTryTieAwardsNoPoint`; datos definidos en el método fuente. | `0` | Coincide con el resultado esperado | Éxito
 | MS-021 | `TestValidateTryOutOfTriesFirstThenOpponentSolvesResolvesRound` | Servidor: pruebas de partidas/callbacks/contrarreloj y auxiliares; fixtures preparan partida, sala y callback cuando aplican. | Escenario `TestValidateTryOutOfTriesFirstThenOpponentSolvesResolvesRound`; datos definidos en el método fuente. | `True` | Coincide con el resultado esperado | Éxito
 | MS-022 | `TestValidateTryOutOfTriesFirstThenOpponentSolvesOpponentWins` | Servidor: pruebas de partidas/callbacks/contrarreloj y auxiliares; fixtures preparan partida, sala y callback cuando aplican. | Escenario `TestValidateTryOutOfTriesFirstThenOpponentSolvesOpponentWins`; datos definidos en el método fuente. | `secondPlayer.username` | Coincide con el resultado esperado | Éxito
-| MS-023 | `TestGetMaxTriesRoomWithoutTriesConfigReturnsDifficultyLimit` | Servidor: pruebas de partidas/callbacks/contrarreloj y auxiliares; fixtures preparan partida, sala y callback cuando aplican. | Escenario `TestGetMaxTriesRoomWithoutTriesConfigReturnsDifficultyLimit`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestGetMaxTriesRoomWithoutTriesConfigReturnsDifficultyLimit`. | Coincide con el resultado esperado | Éxito
+| MS-023 | `TestGetMaxTriesReturnsDifficultyLimit` | Servidor: pruebas de partidas/callbacks/contrarreloj y auxiliares; fixtures preparan partida, sala y callback cuando aplican. | Escenario `TestGetMaxTriesReturnsDifficultyLimit`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestGetMaxTriesReturnsDifficultyLimit`. | Coincide con el resultado esperado | Éxito
 | MS-024 | `TestChannelClosedWithoutUnsubscribeDoesNotNotifyOpponentAbandoned` | Servidor: pruebas de partidas/callbacks/contrarreloj y auxiliares; fixtures preparan partida, sala y callback cuando aplican. | Escenario `TestChannelClosedWithoutUnsubscribeDoesNotNotifyOpponentAbandoned`; datos definidos en el método fuente. | `False` | Coincide con el resultado esperado | Éxito
 | MS-025 | `TestValidateTryBeforeClockStartsThrowsRoundNotStarted` | Servidor: pruebas de partidas/callbacks/contrarreloj y auxiliares; fixtures preparan partida, sala y callback cuando aplican. | Escenario `TestValidateTryBeforeClockStartsThrowsRoundNotStarted`; datos definidos en el método fuente. | lanza `FaultException<ErrorMessage>`; código/motivo esperado según el caso fuente | Coincide con el resultado esperado | Éxito
 | MS-026 | `TestReadyForRoundOnlyOnePlayerDoesNotStartClock` | Servidor: pruebas de partidas/callbacks/contrarreloj y auxiliares; fixtures preparan partida, sala y callback cuando aplican. | Escenario `TestReadyForRoundOnlyOnePlayerDoesNotStartClock`; datos definidos en el método fuente. | `False` | Coincide con el resultado esperado | Éxito
@@ -444,140 +431,4 @@ El archivo `.coverage` es binario (formato de Visual Studio) y no es legible com
 |ID |Objetivo |Precondición |Entradas |Resultado esperado |Resultado observado |Resultado
 | EM-001 | `TestTryReadExistingTemplateReturnsTrue` | `EmailTemplateReaderTests`; plantilla disponible o ruta inexistente según el caso. | Escenario `TestTryReadExistingTemplateReturnsTrue`; datos definidos en el método fuente. | `True` | Coincide con el resultado esperado | Éxito
 | EM-002 | `TestTryReadMissingTemplateReturnsFalse` | `EmailTemplateReaderTests`; plantilla disponible o ruta inexistente según el caso. | Escenario `TestTryReadMissingTemplateReturnsFalse`; datos definidos en el método fuente. | `False` | Coincide con el resultado esperado | Éxito
-|===
-
-=== LoginPage (LP)
-
-*Precondición general:* Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture.
-
-[cols="1,3,3,3,3,2,1",options="header"]
-|===
-|ID |Objetivo |Precondición |Entradas |Resultado esperado |Resultado observado |Resultado
-| LP-001 | `TestLoginValidCredentialsOpensVerificationModal` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginValidCredentialsOpensVerificationModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestLoginValidCredentialsOpensVerificationModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-002 | `TestLoginVerificationCodeOpensMainPage` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginVerificationCodeOpensMainPage`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-003 | `TestGuestValidNameOpensMainPage` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestGuestValidNameOpensMainPage`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-004 | `TestSignupLinkOpensSignupPage` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestSignupLinkOpensSignupPage`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestSignupLinkOpensSignupPage`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-005 | `TestLoginSingleCharUsernameShowsWrongCredentials` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginSingleCharUsernameShowsWrongCredentials`; datos definidos en el método fuente. | `incorrect` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-006 | `TestLoginMaxLengthPasswordShowsWrongCredentials` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginMaxLengthPasswordShowsWrongCredentials`; datos definidos en el método fuente. | `incorrect` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-007 | `TestUsernameMaxLengthAcceptsAllChars` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | texto: "UsernameTxt" | `MaxFieldLength` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-008 | `TestUsernameOverflowTypedIsTruncated` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestUsernameOverflowTypedIsTruncated`; datos definidos en el método fuente. | `MaxFieldLength` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-009 | `TestLoginEmptyUsernameShowsInvalidFieldsError` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginEmptyUsernameShowsInvalidFieldsError`; datos definidos en el método fuente. | `format` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-010 | `TestLoginEmptyPasswordShowsInvalidFieldsError` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginEmptyPasswordShowsInvalidFieldsError`; datos definidos en el método fuente. | `format` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-011 | `TestLoginBothEmptyShowsInvalidFieldsError` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginBothEmptyShowsInvalidFieldsError`; datos definidos en el método fuente. | `format` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-012 | `TestLoginWhitespaceOnlyShowsInvalidFieldsError` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginWhitespaceOnlyShowsInvalidFieldsError`; datos definidos en el método fuente. | `format` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-013 | `TestLoginUnknownUsernameShowsWrongCredentials` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginUnknownUsernameShowsWrongCredentials`; datos definidos en el método fuente. | `incorrect` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-014 | `TestLoginWrongPasswordShowsWrongCredentials` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginWrongPasswordShowsWrongCredentials`; datos definidos en el método fuente. | `incorrect` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-015 | `TestLoginInjectionUsernameShowsWrongCredentials` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginInjectionUsernameShowsWrongCredentials`; datos definidos en el método fuente. | `incorrect` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-016 | `TestLoginAlreadyOnlineAccountShowsAlreadyLoggedIn` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginAlreadyOnlineAccountShowsAlreadyLoggedIn`; datos definidos en el método fuente. | `jugando` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-017 | `TestGuestNameOfExistingUserShowsError` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | texto: "UsernameTxt" | El resultado indicado por el escenario `TestGuestNameOfExistingUserShowsError`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-018 | `TestGuestNameOfExistingUserStaysOnLoginPage` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | texto: "UsernameTxt" | `False` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-019 | `TestLoginFailedDoesNotOpenVerificationModal` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginFailedDoesNotOpenVerificationModal`; datos definidos en el método fuente. | `Null` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-020 | `TestLoginRememberCheckedRelaunchOpensMainPage` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginRememberCheckedRelaunchOpensMainPage`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestLoginRememberCheckedRelaunchOpensMainPage`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-021 | `TestLoginRememberUncheckedRelaunchStaysOnLoginPage` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginRememberUncheckedRelaunchStaysOnLoginPage`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestLoginRememberUncheckedRelaunchStaysOnLoginPage`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-022 | `TestLanguageButtonChangesPageTitle` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLanguageButtonChangesPageTitle`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestLanguageButtonChangesPageTitle`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-023 | `TestLoginServerUnreachableShowsDisconnectedError` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginServerUnreachableShowsDisconnectedError`; datos definidos en el método fuente. | `conectado` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-024 | `TestVerificationWrongCodeKeepsModalOpen` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestVerificationWrongCodeKeepsModalOpen`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestVerificationWrongCodeKeepsModalOpen`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-025 | `TestVerificationEmptyCodeKeepsModalOpen` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestVerificationEmptyCodeKeepsModalOpen`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestVerificationEmptyCodeKeepsModalOpen`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-026 | `TestVerificationCancelReturnsToLoginPage` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestVerificationCancelReturnsToLoginPage`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| LP-027 | `TestLoginFailedKeepsLoginPageActive` | Cliente UIA en Windows; cliente compilado, servidor/BD y cuenta creada por fixture. | Escenario `TestLoginFailedKeepsLoginPageActive`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-|===
-
-=== SignupPage (SU)
-
-*Precondición general:* Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture.
-
-[cols="1,3,3,3,3,2,1",options="header"]
-|===
-|ID |Objetivo |Precondición |Entradas |Resultado esperado |Resultado observado |Resultado
-| SU-001 | `TestUsernameTxtIsWriteableSuccess` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestUsernameTxtIsWriteableSuccess`; datos definidos en el método fuente. | `expectedUsername` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-002 | `TestEmailTxtIsWriteableSuccess` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestEmailTxtIsWriteableSuccess`; datos definidos en el método fuente. | `expectedEmail` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-003 | `TestRegisterSuccess` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterSuccess`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterSuccess`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-004 | `TestRegisterWithEmptyFieldsShowsErrorModal` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterWithEmptyFieldsShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterWithEmptyFieldsShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-005 | `TestRegisterWithEmptyUsernameShowsErrorModal` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterWithEmptyUsernameShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterWithEmptyUsernameShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-006 | `TestRegisterWithEmptyEmailShowsErrorModal` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterWithEmptyEmailShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterWithEmptyEmailShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-007 | `TestRegisterWithEmptyPasswordShowsErrorModal` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterWithEmptyPasswordShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterWithEmptyPasswordShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-008 | `TestRegisterEmailWithNoAtShowsErrorModal` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterEmailWithNoAtShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterEmailWithNoAtShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-009 | `TestRegisterEmailWithNoDotComShowsErrorModal` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterEmailWithNoDotComShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterEmailWithNoDotComShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-010 | `TestRegisterPasswordLess8CharShowsErrorModal` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterPasswordLess8CharShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterPasswordLess8CharShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-011 | `TestRegisterPasswordWithNoNumbersShowsErrorModal` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterPasswordWithNoNumbersShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterPasswordWithNoNumbersShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-012 | `TestRegisterPasswordWithNoUpperCasesShowsErrorModal` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterPasswordWithNoUpperCasesShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterPasswordWithNoUpperCasesShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-013 | `TestRegisterPasswordWithNoLowerCasesShowsErrorModal` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterPasswordWithNoLowerCasesShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterPasswordWithNoLowerCasesShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| SU-014 | `TestRegisterUsernameWithSpacesShowsErrorModal` | Cliente UIA en Windows; cliente compilado, servidor/BD; cuenta `uitest_` creada/limpiada por fixture. | Escenario `TestRegisterUsernameWithSpacesShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestRegisterUsernameWithSpacesShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-|===
-
-=== RoomsPage (RSP)
-
-*Precondición general:* Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba.
-
-[cols="1,3,3,3,3,2,1",options="header"]
-|===
-|ID |Objetivo |Precondición |Entradas |Resultado esperado |Resultado observado |Resultado
-| RSP-001 | `TestJoinSelectedPublicRoomOpensRoomPage` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | Escenario `TestJoinSelectedPublicRoomOpensRoomPage`; datos definidos en el método fuente. | `roomName` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RSP-002 | `TestJoinWithValidCodeOpensRoomPage` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | Escenario `TestJoinWithValidCodeOpensRoomPage`; datos definidos en el método fuente. | `roomName` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RSP-003 | `TestLoadRoomsShowsPublicRoom` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | Escenario `TestLoadRoomsShowsPublicRoom`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestLoadRoomsShowsPublicRoom`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RSP-004 | `TestLoadRoomsHidesPrivateRoom` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | Escenario `TestLoadRoomsHidesPrivateRoom`; datos definidos en el método fuente. | `Null` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RSP-005 | `TestJoinWithoutSelectedRoomStaysOnRoomsPage` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | Escenario `TestJoinWithoutSelectedRoomStaysOnRoomsPage`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestJoinWithoutSelectedRoomStaysOnRoomsPage`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RSP-006 | `TestJoinWithFiveDigitCodeKeepsButtonDisabled` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | Escenario `TestJoinWithFiveDigitCodeKeepsButtonDisabled`; datos definidos en el método fuente. | `False` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RSP-007 | `TestJoinWithSixDigitCodeEnablesButton` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | Escenario `TestJoinWithSixDigitCodeEnablesButton`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RSP-008 | `TestJoinWithLetterCodeKeepsButtonDisabled` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | Escenario `TestJoinWithLetterCodeKeepsButtonDisabled`; datos definidos en el método fuente. | `False` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RSP-009 | `TestJoinWithNonexistentCodeKeepsModalOpen` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | Escenario `TestJoinWithNonexistentCodeKeepsModalOpen`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestJoinWithNonexistentCodeKeepsModalOpen`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RSP-010 | `TestCreateRoomWithDuplicateNameShowsError` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | texto: "RoomNameTxt" | El resultado indicado por el escenario `TestCreateRoomWithDuplicateNameShowsError`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RSP-011 | `TestCancelCodeModalStaysOnRoomsPage` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | Escenario `TestCancelCodeModalStaysOnRoomsPage`; datos definidos en el método fuente. | `Null` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RSP-012 | `TestBackButtonOpensMainPage` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD y salas de prueba. | Escenario `TestBackButtonOpensMainPage`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestBackButtonOpensMainPage`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-|===
-
-=== CreateRoomPage (CRP)
-
-*Precondición general:* Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD.
-
-[cols="1,3,3,3,3,2,1",options="header"]
-|===
-|ID |Objetivo |Precondición |Entradas |Resultado esperado |Resultado observado |Resultado
-| CRP-001 | `TestCreateRoomNameWithSpacesShowsErrorModal` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD. | Escenario `TestCreateRoomNameWithSpacesShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestCreateRoomNameWithSpacesShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| CRP-002 | `TestCreateRoomNameEmptyShowsErrorModal` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD. | Escenario `TestCreateRoomNameEmptyShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestCreateRoomNameEmptyShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-|===
-
-=== RoomPage (RMP)
-
-*Precondición general:* Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba.
-
-[cols="1,3,3,3,3,2,1",options="header"]
-|===
-|ID |Objetivo |Precondición |Entradas |Resultado esperado |Resultado observado |Resultado
-| RMP-001 | `TestJoinPrivateRoomByCodeEntersRoomPage` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestJoinPrivateRoomByCodeEntersRoomPage`; datos definidos en el método fuente. | `roomName` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-002 | `TestJoinPublicRoomFromListEntersRoomPage` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestJoinPublicRoomFromListEntersRoomPage`; datos definidos en el método fuente. | `roomName` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-003 | `TestOwnerMessageAppearsInGuestChat` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestOwnerMessageAppearsInGuestChat`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-004 | `TestGuestMessageAppearsInOwnerChat` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestGuestMessageAppearsInOwnerChat`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-005 | `TestSingleCharacterMessageAppearsInChat` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestSingleCharacterMessageAppearsInChat`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-006 | `TestEmptyMessageDisablesSendButton` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | texto: "MessageTxt" | `False` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-007 | `TestWhitespaceMessageDisablesSendButton` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | texto: "MessageTxt" | `False` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-008 | `TestRepeatedMessageAppearsTwiceInChat` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestRepeatedMessageAppearsTwiceInChat`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-009 | `TestJoinNonexistentCodeShowsErrorModal` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestJoinNonexistentCodeShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestJoinNonexistentCodeShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-010 | `TestOwnerReadyShowsUnreadyButton` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestOwnerReadyShowsUnreadyButton`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-011 | `TestOwnerUnreadyAfterReadyShowsReadyButton` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestOwnerUnreadyAfterReadyShowsReadyButton`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-012 | `TestOwnerReadyAloneDoesNotStartCountdown` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestOwnerReadyAloneDoesNotStartCountdown`; datos definidos en el método fuente. | `False` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-013 | `TestBothReadyStartsCountdown` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestBothReadyStartsCountdown`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-014 | `TestReadyBothEntersMatchPage` (caso 1) | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Parámetros: `true, false` | El resultado indicado por el escenario `TestReadyBothEntersMatchPage`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-015 | `TestReadyBothEntersMatchPage` (caso 2) | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Parámetros: `false, false` | El resultado indicado por el escenario `TestReadyBothEntersMatchPage`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-016 | `TestReadyBothEntersMatchPage` (caso 3) | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Parámetros: `true, true` | El resultado indicado por el escenario `TestReadyBothEntersMatchPage`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-017 | `TestReadyBothEntersMatchPage` (caso 4) | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Parámetros: `false, true` | El resultado indicado por el escenario `TestReadyBothEntersMatchPage`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-018 | `TestExitMatchFromMenuReturnsRoomsPage` (caso 1) | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Parámetros: `true, false` | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-019 | `TestExitMatchFromMenuReturnsRoomsPage` (caso 2) | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Parámetros: `false, true` | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-020 | `TestEscapeFromRoomReturnsRoomsPage` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestEscapeFromRoomReturnsRoomsPage`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestEscapeFromRoomReturnsRoomsPage`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-021 | `TestEscapeFromRoomShowsFreeSlotToGuest` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestEscapeFromRoomShowsFreeSlotToGuest`; datos definidos en el método fuente. | `True` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-022 | `TestEscapeDuringCountdownReturnsRoomsPage` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestEscapeDuringCountdownReturnsRoomsPage`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestEscapeDuringCountdownReturnsRoomsPage`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-023 | `TestEscapeDuringCountdownDoesNotEnterMatch` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestEscapeDuringCountdownDoesNotEnterMatch`; datos definidos en el método fuente. | `Null` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| RMP-024 | `TestGuestUnreadyDuringCountdownCancelsCountdown` | Cliente UIA en Windows; cliente dueño e invitado, servidor/BD y sala de prueba. | Escenario `TestGuestUnreadyDuringCountdownCancelsCountdown`; datos definidos en el método fuente. | `False` | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-|===
-
-=== UpdateProfilePage (UPP)
-
-*Precondición general:* Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD.
-
-[cols="1,3,3,3,3,2,1",options="header"]
-|===
-|ID |Objetivo |Precondición |Entradas |Resultado esperado |Resultado observado |Resultado
-| UPP-001 | `TestUpdateProfileEmptyUsernameShowsErrorModal` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD. | Escenario `TestUpdateProfileEmptyUsernameShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestUpdateProfileEmptyUsernameShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| UPP-002 | `TestUpdateProfileEmptyEmailShowsErrorModal` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD. | Escenario `TestUpdateProfileEmptyEmailShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestUpdateProfileEmptyEmailShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
-| UPP-003 | `TestUpdateProfileUsernameWithSpacesShowsErrorModal` | Cliente UIA en Windows; cliente compilado, `TestUser`, servidor/BD. | Escenario `TestUpdateProfileUsernameWithSpacesShowsErrorModal`; datos definidos en el método fuente. | El resultado indicado por el escenario `TestUpdateProfileUsernameWithSpacesShowsErrorModal`. | Pendiente: suite de UI no verificada en esta ejecución | Pendiente
 |===

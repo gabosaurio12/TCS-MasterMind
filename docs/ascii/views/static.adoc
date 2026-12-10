@@ -1,100 +1,170 @@
 
 == Vista Estática
 
-La vista estática muestra los elementos que componen MasterMind y las relaciones entre ellos. El sistema se divide en un cliente WPF, responsable de la presentación y la interacción con el usuario, y un servidor WCF, responsable de la lógica de negocio, la comunicación remota y el acceso a datos.
+La vista estática muestra de qué partes se compone MasterMind y cómo se relacionan. El sistema tiene dos aplicaciones que se comunican por red:
+
+* Un *cliente WPF* que muestra las pantallas y responde a lo que hace el jugador.
+* Un *servidor WCF* que guarda las reglas del juego, decide el resultado de las partidas y accede a la base de datos.
 
 === Modelo de dominio
 
-image::../imgs/views/DomainModel2.png[width=650, title="Modelo de dominio de MasterMind", align="center"]
+image::../imgs/views/classes/05_Modelo_dominio.png[width=650, title="Modelo de dominio de MasterMind", align="center"]
 
-El modelo de dominio representa los conceptos principales del juego: el jugador, las salas, las partidas, las rondas, el código secreto, los intentos y las pistas. También contempla las funciones sociales y de administración, como las amistades, las invitaciones, los reportes, los códigos de verificación y los récords.
+El modelo de dominio muestra los conceptos del juego: el jugador, la sala, la partida, la ronda y el código secreto. También incluye las funciones sociales y de moderación: amistades, reportes y récords.
 
-Un jugador puede ser una cuenta registrada o un invitado. Una sala define el modo de juego, la dificultad, la privacidad y los jugadores que participan. Cuando comienza una partida, el servidor administra las rondas, el código secreto, los intentos, el tiempo disponible y el resultado, manteniendo la autoridad sobre las reglas del juego.
+Un jugador puede ser una cuenta registrada o un invitado. Una sala define el modo de juego, la dificultad, la privacidad y los jugadores. Durante una partida, el servidor controla las rondas, el código secreto, los intentos, el tiempo y el resultado.
 
-=== Modelo de clases
+=== Diagrama de clases general
 
-image::../imgs/views/ClassesView3.png[width=650, title="Modelo de clases del sistema", align="center"]
+image::../imgs/views/classes/00_Vista_general.png[width=650, title="Vista general de paquetes de MasterMind", align="center"]
 
-El modelo de clases muestra cómo los conceptos del dominio se distribuyen en la implementación. En el servidor, las entidades de Entity Framework representan las tablas de la base de datos, mientras que los contratos y servicios exponen las operaciones WCF. Los repositorios aíslan el acceso a datos y las clases auxiliares concentran reglas específicas, como la validación de salas, las reglas de partidas y el procesamiento de avatares.
+El diagrama general divide el sistema en cuatro paquetes:
 
-En el cliente, las páginas y ventanas modales representan la interfaz; sus ViewModels contienen el estado y las acciones de cada pantalla. La navegación, los diálogos, la música, los efectos de sonido y la creación de proxies WCF se centralizan mediante servicios de aplicación para evitar que la lógica de presentación dependa directamente de detalles de infraestructura.
+* *Cliente_WPF*: pantallas, ViewModels y servicios de la aplicación de escritorio.
+* *Contratos_WCF*: interfaces de los servicios y de los callbacks. Es el único punto en común entre cliente y servidor.
+* *Servidor_WCF*: servicios, reglas de partida y repositorios.
+* *Dominio_y_Datos*: entidades y contexto de Entity Framework, que se conectan a SQL Server.
 
-=== Estructura estática del servidor
+El cliente solo conoce los contratos. El servidor implementa esos contratos y es el único que llega a la base de datos.
+
+=== Servidor WCF
+
+image::../imgs/views/classes/01_Servidor_WCF.png[width=850, title="Clases del servidor WCF", align="center"]
+
+Los servicios reciben las llamadas del cliente y delegan el trabajo:
+
+* Los *servicios* (`PlayerService`, `FriendsService`, `RoomService`, `LobbyService`, `CodeService`, `AvatarService` y `MatchService`) implementan un contrato cada uno.
+* Los *ayudantes* concentran reglas que no pertenecen a un solo servicio, como `MatchRoundCoordinator` (rondas), `MatchCallbackRegistry` (callbacks de partida), `ConnectionGrace` (ventana de reconexión), `PlayerExitHandler` (salida de salas) y `ProfanityFilter` (filtro del chat).
+* Los *repositorios* hacen las consultas y escrituras con Entity Framework. Cada uno tiene una interfaz en `Repositories/Interfaces`, de modo que los servicios no dependen de la implementación concreta.
+
+=== Dominio y datos
+
+image::../imgs/views/classes/02_Dominio_y_Datos.png[width=650, title="Entidades y contexto de datos", align="center"]
+
+`MasterMindEntities` es el contexto de Entity Framework. Expone una colección por cada tabla relevante: jugadores, salas, código secreto, estado de ronda, amistades, reportes, récords y códigos de verificación.
+
+Las relaciones principales son:
+
+* Una sala tiene como máximo un código secreto y, si hay partida, un estado de ronda. Participan dos jugadores.
+* Un jugador tiene sus amistades, reportes, récords y códigos de verificación.
+
+=== Contratos WCF
+
+image::../imgs/views/classes/03_Contratos_WCF.png[width=650, title="Contratos WCF", align="center"]
+
+Los contratos son la frontera entre el cliente y el servidor. Definen:
+
+* Las *operaciones* que el cliente puede pedir, por ejemplo `IPlayerService.LoginPlayer` o `IMatchService.ValidateTry`.
+* Los *callbacks* que el servidor envía al cliente durante una partida, un chat o una amistad (`IMatchCallbackService`, `ILobbyCallbackService` e `IFriendsCallbackService`).
+* El error de dominio `ErrorMessage`, que viaja dentro de un `FaultException`.
+
+=== Cliente WPF
+
+image::../imgs/views/classes/04_Cliente_WPF.png[width=650, title="Clases del cliente WPF", align="center"]
+
+El cliente sigue el patrón MVVM:
+
+* Las *páginas* y *modales* muestran la interfaz. Su código solo conecta los controles con un ViewModel.
+* Los *ViewModels* guardan el estado de cada pantalla y ejecutan sus acciones. Heredan de `ViewModelBase` o `ModalViewModelBase`.
+* Los *servicios de aplicación* (`IDialogService`, `INavigationService`, `IMusicService` y `ISoundEffectService`) se agrupan en `AppServices` y son los únicos que manejan ventanas, navegación, música y sonidos.
+* Los *proxies WCF* se crean desde `ServiceClientFactory`. Ningún ViewModel crea un cliente WCF por su cuenta.
+
+Durante una partida, `MatchConnectionGuard` mantiene la conexión: si se pierde, intenta reconectarse durante unos segundos y avisa al ViewModel del resultado.
+
+=== Estructura de carpetas del servidor
 
 [cols="1,3,4",options="header"]
 |===
-|Carpeta |Contenido principal |Responsabilidad
+|Carpeta |Contenido |Responsabilidad
 
 |`Contracts`
-|Interfaces de los servicios WCF, como `IPlayerService`, `IRoomService`, `IMatchService` y sus contratos de callback.
-|Define las operaciones remotas, los DTOs intercambiados y la comunicación duplex con el cliente.
+|Interfaces de los siete servicios y de sus callbacks.
+|Define las operaciones disponibles para el cliente.
 
 |`Services`
-|Implementaciones de `PlayerService`, `FriendsService`, `RoomService`, `LobbyService`, `CodeService`, `AvatarService` y `MatchService`.
-|Contiene la lógica de negocio y coordina repositorios, validaciones, callbacks y manejo de errores.
+|Implementación de los servicios WCF.
+|Aplica las reglas de negocio y coordina repositorios y callbacks.
 
 |`Services/*Helpers`
-|Reglas de partidas, callbacks, tiempo, chat, correo, avatares, conexiones, invitados y desconexiones.
-|Separa políticas y procesos especializados de las clases principales de servicio.
+|Reglas y procesos específicos: partidas, chat, correo, avatares, conexiones, invitados, salidas de sala y errores de base de datos.
+|Separa la lógica de apoyo de los servicios.
+
+|`Services/Network`
+|`ServerAddressProvider` y `ServicePorts`.
+|Obtiene la dirección IP del servidor y los puertos de cada servicio.
 
 |`Repositories`
-|Repositorios de jugadores, amistades, salas, lobby, partidas, códigos de verificación y récords.
-|Abstrae el acceso a Entity Framework y concentra las operaciones de persistencia.
+|Implementación de los repositorios de jugadores, amistades, salas, lobby, partidas, códigos de verificación y récords.
+|Hace el acceso a datos con LINQ sobre Entity Framework.
 
-|`Repositories/Interfaces`, `Dtos`, `Enums` y `ClassHelpers`
-|Contratos de repositorio, objetos de transferencia, enumeraciones y tipos auxiliares.
-|Evita acoplar los servicios a detalles concretos y mantiene consistentes los valores del dominio.
+|`Repositories/Interfaces`
+|Interfaces de los repositorios.
+|Permite que los servicios no dependan de la implementación.
+
+|`Repositories/ClassHelpers`
+|Políticas y objetos auxiliares de los repositorios, como `ReportBlockPolicy`.
+|Concentra reglas de persistencia reutilizables.
+
+|`Repositories/Dtos` y `Repositories/Enums`
+|Objetos de transferencia y enumeraciones de los repositorios.
+|Mantiene consistentes los valores del dominio.
 
 |`Data`
-|`MasterMindModel.edmx`, entidades generadas por T4 y el contexto personalizado.
-|Representa el modelo de Entity Framework y la conexión configurada mediante variables de entorno.
+|Modelo `MasterMindModel.edmx`, entidades generadas por T4 y el contexto personalizado.
+|Representa las tablas y la conexión configurada con variables de entorno.
 
 |`ErrorMessages`
-|Códigos y objetos de error compartidos por los servicios.
-|Permite devolver fallos WCF con mensajes de dominio controlados.
+|Códigos de error compartidos.
+|Permite devolver fallos WCF con mensajes controlados.
+
+|`Emails`
+|Plantillas HTML de los correos.
+|Se copia junto al ejecutable para enviar verificaciones e invitaciones.
 
 |`Program.cs` y `App.config`
-|Punto de entrada, autoalojamiento de servicios, bindings y endpoints `net.tcp`.
-|Inicializa el servidor, resuelve su dirección de red y publica los siete servicios WCF.
+|Punto de entrada, autoalojamiento de los servicios y configuración de bindings y endpoints `net.tcp`.
+|Arranca el servidor y publica los siete servicios.
 |===
 
-=== Estructura estática del cliente
+=== Estructura de carpetas del cliente
 
 [cols="1,3,4",options="header"]
 |===
-|Carpeta |Contenido principal |Responsabilidad
+|Carpeta |Contenido |Responsabilidad
 
 |`Pages`
-|Páginas XAML de login, registro, perfil, salas y partidas, además de sus controles de página.
-|Presenta los flujos principales de la aplicación.
+|Páginas XAML de inicio de sesión, registro, menú principal, perfil, salas y partidas.
+|Muestra los flujos principales de la aplicación.
 
 |`ViewModels`
-|ViewModels de páginas, modales, controles de usuario, servicios y clases base MVVM.
-|Mantiene el estado de la interfaz, comandos, validaciones y navegación.
+|ViewModels de páginas, modales y controles de usuario, además de `Base` y `Services`.
+|Mantiene el estado, los comandos y la navegación de cada pantalla.
 
 |`Modals`
-|Ventanas XAML para notificaciones, amigos, verificación, contraseña, código de sala y resultados.
-|Muestra operaciones secundarias sin abandonar la página actual.
+|Ventanas de notificación, amigos, verificación, cambio de contraseña, código de sala, menú de partida y resultados.
+|Muestra operaciones secundarias sin salir de la página actual.
 
 |`ServerEndpoints` y `Connected Services`
-|`ServiceClientFactory` y proxies de los servicios WCF.
-|Centraliza la creación de clientes remotos y el acceso del cliente al servidor.
+|`ServiceClientFactory` y los proxies generados de los servicios WCF.
+|Centraliza la creación de clientes remotos.
 
-|`Helpers`, `AvatarManagement`, `Controls` y `Enums`
-|Validadores, conversores, carga y caché de avatares, controles visuales y enumeraciones.
-|Agrupa funcionalidad reutilizable y evita duplicación entre páginas.
+|`AvatarManagement`
+|`AvatarLoader` y `AvatarCache`.
+|Carga los avatares desde el servidor y los guarda en caché.
+
+|`Helpers`, `Controls` y `Enums`
+|Validadores, conversores, controles personalizados y enumeraciones.
+|Reúne funciones reutilizables.
 
 |`Assets`, `Properties` y `App.xaml`
 |Paleta, estilos, imágenes, audio, fuentes y recursos localizados.
-|Define la apariencia, los recursos compartidos, la internacionalización y la composición de la aplicación.
+|Define la apariencia, los recursos compartidos y el idioma de la aplicación.
 |===
 
 === Dependencias entre capas
 
-El cliente sigue un enfoque MVVM. Las páginas y modales enlazan sus controles con ViewModels; estos utilizan servicios de navegación, diálogos, música y sonido, y acceden al servidor mediante los proxies creados por `ServiceClientFactory`. El cliente no consulta directamente la base de datos.
+El cliente nunca consulta la base de datos. El flujo de una petición es:
 
-En el servidor, los contratos definen la frontera WCF, los servicios aplican las reglas de negocio y los repositorios realizan las operaciones de persistencia sobre el modelo Entity Framework. El flujo principal es:
+image::../imgs/views/classes/PetitionFlow.png[width=850, title="Flujo de petición de MasterMind", align="center"]
 
-`Cliente WPF -> Proxy WCF -> Contrato -> Servicio -> Repositorio -> Entity Framework -> SQL Server`
-
-Esta separación permite que la interfaz evolucione sin duplicar las reglas del servidor y que el acceso a datos permanezca aislado de los contratos de comunicación.
+Esta separación permite cambiar la interfaz sin tocar las reglas del servidor, y cambiar el acceso a datos sin tocar los contratos de comunicación.

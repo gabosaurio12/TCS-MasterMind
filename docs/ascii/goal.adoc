@@ -1,7 +1,7 @@
 
 == Objetivo
 
-El objetivo del proyecto es construir un port del juego de mesa MasterMind a un videojuego mulitjugador en LAN. El objetivo es que cada jugador pueda jugar en tiempo real con sus amigos en su computadora.
+El objetivo del proyecto es construir un port del juego de mesa MasterMind a un videojuego mulitjugador en LAN, en el cual cada jugador pueda jugar en tiempo real con sus amigos en su computadora.
 
 *El proyecto debe cumplir con las siguientes métricas:*
 
@@ -34,11 +34,11 @@ El objetivo del proyecto es construir un port del juego de mesa MasterMind a un 
 
 ** Manejar presencia: saber cuándo está conectado o cuando no
 
-- Expulsión de jugadores por comportamiento inapropiado
+- Banneo de jugadores por comportamiento inapropiado
 
 ** Las reglas del banneo deben ser claras y estar bien definidas
 
-** Se expulsará a un jugador si acumula 5 reportes por uso de lenguaje inapropiado
+** Se suspenderá a un jugador si acumula 5 reportes por uso de lenguaje inapropiado
 
 - Lobby
 
@@ -46,7 +46,7 @@ El objetivo del proyecto es construir un port del juego de mesa MasterMind a un 
 
 - Unirse a la partida
 
-- Marcadores / tabla de ganadores
+- Marcador de la partida
 
 - Iniciar juego
 
@@ -94,6 +94,6 @@ El objetivo del proyecto es construir un port del juego de mesa MasterMind a un 
 
 	- Se debe usar un usuario en la bd con permisos limitados
 
-	- No se debe entrar como super admin a menos que se vayan a realizar cambios mayores
+	- No se debe entrar como super admin a menos que se vayan a realizar cambios mayores (esto únicamente durante el desarrollo)
 
 - Evitar el uso de antipatrones
