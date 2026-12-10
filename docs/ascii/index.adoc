@@ -42,5 +42,3 @@ include::learning.adoc[]
 include::conclusions.adoc[]
 include::aiDeclaration.adoc[]
 include::references.adoc[]
-
-include::i18n.adoc[]
