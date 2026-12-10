@@ -79,12 +79,12 @@ namespace MasterMind_Client
                 catch (FaultException faultException)
                 {
                     logger.Error(faultException);
-                    MessageBox.Show("Unexpected error occurred.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show("An unexpected error occurred.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
                 catch (CommunicationException communicationException)
                 {
                     logger.Error(communicationException);
-                    MessageBox.Show("Unexpected error occurred.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show("An unexpected error occurred.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
 
             }

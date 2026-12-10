@@ -1,6 +1,5 @@
 using DotNetEnv;
 using log4net;
-using MasterMind_Server.Contracts;
 using MasterMind_Server.Exceptions;
 using System;
 using System.IO;

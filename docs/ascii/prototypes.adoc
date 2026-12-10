@@ -57,13 +57,13 @@ El tablero es equivalente al del modo de intentos, pero en lugar de mostrar los 
 
 === Modales
 
-image::new_prototypes/modals/SuccessNotificationModal.jpg[width=600, title="Modal de notificación de éxito (SuccessNotificationModal)", align="center"]
+image::new_prototypes/modals/SuccessNotificationModal.png[width=600, title="Modal de notificación de éxito (SuccessNotificationModal)", align="center"]
 
-_NotificationMessage_ se sustituye por el mensaje que se desee mostrar al jugador, por ejemplo "¡Has agregado un amigo!". El modal se cierra con el botón "Continue".
+El texto que se muestra se sustituye por el mensaje que se desee mostrar al jugador, por ejemplo "¡Has agregado un amigo!". El modal se cierra con el botón "Continue".
 
-image::new_prototypes/modals/ErrorNotificationModal.jpg[width=600, title="Modal de notificación de error (ErrorNotificationModal)", align="center"]
+image::new_prototypes/modals/ErrorNotificationModal.png[width=600, title="Modal de notificación de error (ErrorNotificationModal)", align="center"]
 
-_NotificationMessage_ se sustituye por el mensaje de error correspondiente, por ejemplo "¡No se pudo agregar al amigo!". El modal se cierra con el botón "Continue".
+El texto que se muestra se sustituye por el mensaje de error correspondiente, por ejemplo "¡No se pudo agregar al amigo!". El modal se cierra con el botón "Continue".
 
 image::new_prototypes/modals/VerificationCodeModal.png[width=600, title="Modal de verificación de código (VerificationCodeModal)", align="center"]
 
@@ -71,11 +71,7 @@ El modal solicita el código de verificación en cinco casillas y se confirma co
 
 image::new_prototypes/modals/FriendsModal.png[width=600, title="Modal de lista de amigos (FriendsModal)", align="center"]
 
-El modal muestra la lista de amigos con su avatar y dos acciones por amigo: invitar a la partida y eliminar de la lista. También permite abrir las solicitudes de amistad.
-
-image::new_prototypes/modals/FriendsModal2.png[width=600, title="Modal de lista de amigos con invitación (FriendsModal)", align="center"]
-
-Variante del modal de amigos en la que se aprecia la acción de invitar a un amigo a la partida actual.
+El modal muestra la lista de amigos con su avatar (o el avatar por defecto) y dos acciones por amigo: invitar a la partida y eliminar de la lista. También permite abrir las solicitudes de amistad.
 
 image::new_prototypes/modals/FriendRequestsModal.png[width=600, title="Modal de solicitudes de amistad (FriendRequestsModal)", align="center"]
 
@@ -85,17 +81,25 @@ image::new_prototypes/modals/LogOutModal.png[width=600, title="Modal de salida d
 
 El modal pregunta al jugador qué desea hacer y ofrece las opciones "Salir" y "Cerrar sesión".
 
-image::new_prototypes/modals/MatchMenuModal.jpg[width=600, title="Menú de pausa de la partida (MatchMenuModal)", align="center"]
+image::new_prototypes/modals/MatchMenuModal.png[width=600, title="Menú de pausa de la partida (MatchMenuModal)", align="center"]
 
 El menú de pausa se abre durante la partida y permite continuar, activar o desactivar la música y salir de la partida.
 
-image::new_prototypes/modals/YouWonTriesModal.jpg[width=600, title="Modal de victoria en modo de intentos (YouWonTriesModal)", align="center"]
+image::new_prototypes/modals/YouWonModal.png[width=600, title="Modal de victoria en modo de intentos (YouWonTriesModal)", align="center"]
 
 Al ganar una ronda en el modo de intentos se muestra este modal, que revela el _código secreto_ y permite continuar con el botón "Continue".
 
-image::new_prototypes/modals/GameOverTriesModal.jpg[width=600, title="Modal de derrota en modo de intentos (GameOverTriesModal)", align="center"]
+image::new_prototypes/modals/GameOverModal.png[width=600, title="Modal de derrota en ambos modos)", align="center"]
 
-Cuando el jugador agota sus intentos en el modo de intentos se muestra este modal de derrota, que permite continuar con el botón "Continue".
+Cuando el jugador agota sus intentos o se le acaba el tiempo en cualquier modo se muestra este modal de derrota, que permite continuar con el botón "Continue".
+
+image::new_prototypes/modals/TieTimeTrialModal.png[width=600, title="Modal de empate en modo contrarreloj", align="center"]
+
+Cuando a los jugadores se les agota el tiempo en el modo contrarreloj se muestra este modal, que permite continuar con el botón "Continue".
+
+image::new_prototypes/modals/TieTriesModal.png[width=600, title="Modal de empate en modo de intentos", align="center"]
+
+Cuando a los jugadores se les agotan los intentos o descifran el código en la misma cantidad de intentos en el modo de intentos se muestra este modal, que permite continuar con el botón "Continue".
 
 === Elementos de la interfaz
 
