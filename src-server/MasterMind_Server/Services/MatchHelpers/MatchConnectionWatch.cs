@@ -10,7 +10,7 @@ namespace MasterMind_Server.Services.MatchHelpers
     internal static class MatchConnectionWatch
     {
         private static readonly ILog logger = LogManager.GetLogger(typeof(MatchConnectionWatch));
-        private static readonly ConnectionGrace grace = new ConnectionGrace(TimeSpan.FromSeconds(10));
+        private static readonly ConnectionGrace grace = new ConnectionGrace(TimeSpan.FromSeconds(15));
 
         public static void Start(string username)
         {

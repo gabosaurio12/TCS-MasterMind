@@ -12,6 +12,7 @@ namespace MasterMind_Server.Services.EmailHelpers
     internal static class EmailSender
     {
         private static readonly ILog logger = LogManager.GetLogger(typeof(EmailSender));
+        private const int SmtpTimeoutMilliseconds = 5 * 1000;
 
         public static void Send(string email, EmailContent content)
         {
@@ -28,6 +29,11 @@ namespace MasterMind_Server.Services.EmailHelpers
                     throw BuildFault(ErrorMessages.SendEmailError);
                 }
                 catch (SmtpException ex)
+                {
+                    logger.Error(ex);
+                    throw BuildFault(ErrorMessages.SmtpServerError);
+                }
+                catch (IOException ex)
                 {
                     logger.Error(ex);
                     throw BuildFault(ErrorMessages.SmtpServerError);
@@ -73,7 +79,8 @@ namespace MasterMind_Server.Services.EmailHelpers
                     Environment.GetEnvironmentVariable("SMTP_LOGIN"),
                     Environment.GetEnvironmentVariable("SMTP_KEY")),
                 DeliveryMethod = SmtpDeliveryMethod.Network,
-                EnableSsl = true
+                EnableSsl = true,
+                Timeout = SmtpTimeoutMilliseconds
             });
         }
 

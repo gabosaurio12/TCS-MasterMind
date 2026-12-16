@@ -303,13 +303,19 @@ namespace MasterMind_Server.Services
 
             return new MatchSnapshot
             {
-                IsActive = true,
+                IsActive = !match.IsMatchOver,
+                IsMatchOver = match.IsMatchOver,
                 IsTimeTrial = info.IsTimeTrial,
                 IsClockRunning = round.IsClockRunning,
                 RemainingMs = round.GetRemainingMs(),
                 RoundNumber = match.RoundNumber,
                 Scores = new[] { info.PlayerOneUsername, info.PlayerTwoUsername }
-                    .Select(name => new PlayerScore { Username = name, Points = match.GetPoints(name) })
+                    .Select(name => new PlayerScore
+                    {
+                        Username = name,
+                        Points = match.GetPoints(name),
+                        PersonalRecordStatus = match.GetPersonalRecordStatus(name)
+                    })
                     .ToArray()
             };
         }

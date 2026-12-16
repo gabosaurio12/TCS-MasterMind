@@ -403,8 +403,7 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Helpers\UtilsUI.cs" />
-    <Compile Include="Helpers\PasswordValidator.cs" />
-    <Compile Include="Helpers\UsernameValidator.cs" />
+    <Compile Include="Helpers\PlayerValidator.cs" />
     <Compile Include="ViewModels\Modals\GuestNameViewModel.cs" />
     <Compile Include="AvatarManagement\AvatarImageCompressor.cs" />
     <Compile Include="AvatarManagement\AvatarCache.cs" />
@@ -766,9 +765,9 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <None Include=".env" Condition="Exists('.env')">
+    <Content Include=".env" Condition="Exists('.env')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    </Content>
     <None Include=".env.example" />
     <None Include="App.config" />
   </ItemGroup>

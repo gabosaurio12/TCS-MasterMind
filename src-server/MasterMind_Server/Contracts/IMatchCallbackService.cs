@@ -52,6 +52,7 @@ namespace MasterMind_Server.Contracts
 
         [DataMember]
         public bool IsMatchOver { get; set; }
+
     }
 
     [DataContract]
@@ -62,5 +63,8 @@ namespace MasterMind_Server.Contracts
 
         [DataMember]
         public int Points { get; set; }
+
+        [DataMember]
+        public PersonalRecordStatus PersonalRecordStatus { get; set; }
     }
 }

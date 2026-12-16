@@ -1,4 +1,5 @@
 ﻿using MasterMind_Client.Modals;
+using MasterMind_Client.MatchService;
 using MasterMind_Client.PlayerService;
 using MasterMind_Client.RoomService;
 using MasterMind_Client.ViewModels.Modals;
@@ -26,10 +27,11 @@ namespace MasterMind_Client.ViewModels.Services
             new Dictionary<string, Func<string>>
             {
                 { "DataBaseError", () => Properties.Resources.ErrorNotification_DatabaseError },
+                { "CatalogError", () => Properties.Resources.ErrorNotification_CatalogError },
                 { "DbServerError", () => Properties.Resources.ErrorNotification_DbServerError },
                 { "SendEmailError", () => Properties.Resources.ErrorNotification_SendEmailError },
                 { "SmtpServerError", () => Properties.Resources.ErrorNotification_SmtpServerError },
-                { "HashError", () => Properties.Resources.ErrorNotification_Timeout },
+                { "HashError", () => Properties.Resources.ErrorNotification_CatalogError },
                 { "VerificationCodeExpired", () => Properties.Resources.ErrorNotification_CodeExpired },
                 { "InvalidImage", () => Properties.Resources.ErrorNotification_InvalidImage },
                 { "ImageTooLarge", () => Properties.Resources.ErrorNotification_ImageTooLarge },
@@ -75,6 +77,25 @@ namespace MasterMind_Client.ViewModels.Services
             }
 
             modal.Show();
+        }
+
+        public void ShowMatchRecordStatus(PersonalRecordStatus status)
+        {
+            switch (status)
+            {
+                case PersonalRecordStatus.Saved:
+                    ShowSuccess(Properties.Resources.Match_RecordSaved);
+                    break;
+                case PersonalRecordStatus.SaveFailed:
+                    ShowError(Properties.Resources.Match_RecordSaveFailed);
+                    break;
+                case PersonalRecordStatus.NotSaved:
+                    ShowError(Properties.Resources.Match_RecordNotSaved);
+                    break;
+                case PersonalRecordStatus.Unknown:
+                    ShowError(Properties.Resources.Match_ReconnectStatusUnknown);
+                    break;
+            }
         }
 
         public void ShowVerificationCode(string username, Action<Player> verificationSucceded)

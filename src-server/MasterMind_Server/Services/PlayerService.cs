@@ -13,6 +13,7 @@ using System.Data.SqlClient;
 using System.ServiceModel;
 using MasterMind_Server.Services.ClassHelpers;
 using MasterMind_Server.Services.PlayerHelpers;
+using System;
 
 namespace MasterMind_Server.Services
 {
@@ -20,6 +21,7 @@ namespace MasterMind_Server.Services
     {
         private readonly static ILog logger = LogManager.GetLogger(typeof(PlayerService));
         private readonly PlayerRepository playerRepository = new PlayerRepository();
+        private const string RegistrationEmailFailedResult = "SuccessEmailFailed";
 
         public string RegisterPlayer(Player player)
         {
@@ -51,9 +53,22 @@ namespace MasterMind_Server.Services
         private string SendRegistrationCode(string username)
         {
             var playerRegistered = GetPlayerByUsername(username);
-            new CodeService().SendVerificationCode(playerRegistered.PlayerId);
 
-            return RepositoriesMessages.Success.ToString();
+            try
+            {
+                new CodeService().SendVerificationCode(playerRegistered.PlayerId);
+                return RepositoriesMessages.Success.ToString();
+            }
+            catch (FaultException<ErrorMessage> ex) when (IsEmailFault(ex))
+            {
+                return RegistrationEmailFailedResult;
+            }
+        }
+
+        private static bool IsEmailFault(FaultException<ErrorMessage> ex)
+        {
+            return ex.Detail.Message == ErrorMessages.SendEmailError.ToString()
+                || ex.Detail.Message == ErrorMessages.SmtpServerError.ToString();
         }
 
         public bool LoginPlayer(string username, string password)
@@ -248,6 +263,11 @@ namespace MasterMind_Server.Services
                 ThrowIfReportRejected(result);
             }
             catch (EntityException ex)
+            {
+                logger.Error(ex);
+                throw BuildFault(DbFaultClassifier.Classify(ex));
+            }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
             {
                 logger.Error(ex);
                 throw BuildFault(DbFaultClassifier.Classify(ex));

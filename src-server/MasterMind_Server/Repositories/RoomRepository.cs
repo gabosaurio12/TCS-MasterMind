@@ -30,14 +30,10 @@ namespace MasterMind_Server.Repositories
             using (var dbContext = new MasterMindEntities(true))
             {
                 var privacyId = FindPrivacyId(dbContext, RoomPrivacy.Public);
-                if (!privacyId.HasValue)
-                {
-                    return new List<Room>();
-                }
 
                 var rooms = RoomsWithDetails(dbContext)
                     .AsNoTracking()
-                    .Where(room => room.room_privacy_id == privacyId.Value)
+                    .Where(room => room.room_privacy_id == privacyId)
                     .ToList();
 
                 return rooms.Select(RoomEntityToContract).ToList();
@@ -435,8 +431,6 @@ namespace MasterMind_Server.Repositories
                 return null;
             }
 
-            int? privacyId = FindPrivacyId(dbContext, privacy.Value);
-
             var gamemodeId = FindGameModeId(dbContext, room.Gamemode);
             var difficultyId = FindDifficultyId(dbContext, room.Difficulty);
             if (!gamemodeId.HasValue || !difficultyId.HasValue)
@@ -450,7 +444,7 @@ namespace MasterMind_Server.Repositories
             {
                 RoomName = roomName,
                 Privacy = privacy.Value,
-                PrivacyId = privacyId.Value,
+                PrivacyId = FindPrivacyId(dbContext, privacy.Value),
                 GamemodeId = gamemodeId.Value,
                 DifficultyId = difficultyId.Value,
                 PlayerOneId = player != null ? player.player_id : 0
@@ -469,9 +463,6 @@ namespace MasterMind_Server.Repositories
             bool isValid = true;
 
             if (data.RoomName.Length > MaxRoomNameLength ||
-                data.PrivacyId == 0 ||
-                data.GamemodeId == 0 ||
-                data.DifficultyId == 0 ||
                 data.PlayerOneId == 0)
             {
                 isValid = false;
@@ -593,54 +584,38 @@ namespace MasterMind_Server.Repositories
             return null;
         }
 
-        private static int? FindPrivacyId(MasterMindEntities dbContext, RoomPrivacy privacy)
+        private static int FindPrivacyId(MasterMindEntities dbContext, RoomPrivacy privacy)
         {
-            var catalog = dbContext.PrivacyCatalog
-                .FirstOrDefault(entity => entity.privacy == privacy.ToString());
+            var name = privacy.ToString();
+            var catalog = dbContext.PrivacyCatalog.FirstOrDefault(entity => entity.privacy == name);
 
-            int id = 0;
-
-            if (catalog != null)
-            {
-                id = catalog.privacy_id;
-            }
-            return id;
+            return CatalogLookup.Require(catalog, "PrivacyCatalog", name).privacy_id;
         }
 
         private static int? FindGameModeId(MasterMindEntities dbContext, string gamemode)
         {
-            if (string.IsNullOrWhiteSpace(gamemode))
+            if (!CatalogLookup.IsKnownValue(gamemode, CatalogLookup.GameModes))
             {
                 return null;
             }
 
-            var catalog = dbContext.GameModesCatalog
-                .FirstOrDefault(entity => entity.gamemode == gamemode.Trim());
+            var name = gamemode.Trim();
+            var catalog = dbContext.GameModesCatalog.FirstOrDefault(entity => entity.gamemode == name);
 
-            int id;
-
-            if (catalog == null)
-            {
-                id = 0;
-            }
-            else
-            {
-                id = catalog.gamemode_id;
-            }
-
-            return id;
+            return CatalogLookup.Require(catalog, "GameModesCatalog", name).gamemode_id;
         }
 
         private static int? FindDifficultyId(MasterMindEntities dbContext, string difficulty)
         {
-            if (string.IsNullOrWhiteSpace(difficulty))
+            if (!CatalogLookup.IsKnownValue(difficulty, CatalogLookup.Difficulties))
             {
                 return null;
             }
 
-            var catalog = dbContext.DifficultiesCatalog
-                .FirstOrDefault(entity => entity.difficulty == difficulty.Trim());
-            return catalog?.difficulty_id;
+            var name = difficulty.Trim();
+            var catalog = dbContext.DifficultiesCatalog.FirstOrDefault(entity => entity.difficulty == name);
+
+            return CatalogLookup.Require(catalog, "DifficultiesCatalog", name).difficulty_id;
         }
 
         private static IQueryable<MatchRoom> RoomsWithDetails(MasterMindEntities dbContext)

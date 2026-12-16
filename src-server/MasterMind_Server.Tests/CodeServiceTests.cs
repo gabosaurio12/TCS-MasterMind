@@ -1,4 +1,5 @@
 ﻿using MasterMind_Server.Exceptions;
+using MasterMind_Server.Repositories;
 using MasterMind_Server.Services;
 using MasterMind_Server.Tests.TestSupport;
 using NUnit.Framework;
@@ -49,14 +50,31 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
-        public void TestSendVerificationCodeInvalidEmailDoesNotThrow()
+        public void TestSendVerificationCodeInvalidEmailThrowsSendEmailError()
         {
             PlayerEntity invalidEmailPlayer = TestDatabase.CreatePlayer(
                 TestDataFactory.CreateUniqueUsername(),
                 "not-an-email",
                 TestDataFactory.DefaultPassword);
 
-            Assert.DoesNotThrow(() => codeService.SendVerificationCode(invalidEmailPlayer.player_id));
+            var fault = Assert.Throws<FaultException<ErrorMessage>>(
+                () => codeService.SendVerificationCode(invalidEmailPlayer.player_id));
+
+            Assert.That(fault.Detail.Message, Is.EqualTo(ErrorMessages.SendEmailError.ToString()));
+        }
+
+        [Test]
+        public void TestSendVerificationCodeInvalidEmailRemovesCode()
+        {
+            PlayerEntity invalidEmailPlayer = TestDatabase.CreatePlayer(
+                TestDataFactory.CreateUniqueUsername(),
+                "not-an-email",
+                TestDataFactory.DefaultPassword);
+
+            Assert.Throws<FaultException<ErrorMessage>>(
+                () => codeService.SendVerificationCode(invalidEmailPlayer.player_id));
+
+            Assert.That(TestDatabase.DoesVerificationCodeExist(invalidEmailPlayer.player_id), Is.False);
         }
 
         [Test]
@@ -368,16 +386,9 @@ namespace MasterMind_Server.Tests
             Assert.That(result, Is.True);
         }
 
-        private void SendCode(int playerId)
+        private static void SendCode(int playerId)
         {
-            try
-            {
-                codeService.SendVerificationCode(playerId);
-            }
-            catch (FaultException<ErrorMessage>)
-            {
-                // The test SMTP server is unreachable; the code is stored before the email is attempted.
-            }
+            VerificationCodeRepository.CreateVerificationCode(playerId);
         }
 
         private static void ConfigureTestVerification(string username)

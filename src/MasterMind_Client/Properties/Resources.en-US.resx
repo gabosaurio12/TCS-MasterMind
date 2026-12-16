@@ -186,6 +186,9 @@
   <data name="SuccessNotification_Register" xml:space="preserve">
     <value>Your account was successfully registered! A verification code was sent to your email</value>
   </data>
+  <data name="SuccessNotification_RegisterEmailFailed" xml:space="preserve">
+    <value>Your account was registered, but the verification code could not be sent to your email. Use the resend option.</value>
+  </data>
   <data name="UI_Continue" xml:space="preserve">
     <value>Continue</value>
   </data>
@@ -450,6 +453,9 @@
   <data name="ErrorNotification_DatabaseError" xml:space="preserve">
     <value>Database error. Try again later.</value>
   </data>
+  <data name="ErrorNotification_CatalogError" xml:space="preserve">
+    <value>Error reading game data. Try again later or call technical service.</value>
+  </data>
   <data name="ErrorNotification_UnexpectedError" xml:space="preserve">
     <value>There was an unexpected error, try again later or contact tech support.</value>
   </data>
@@ -477,8 +483,17 @@
   <data name="MatchTimeTrial_Reconnecting" xml:space="preserve">
     <value>Reconnecting to the server...</value>
   </data>
-  <data name="MatchTimeTrial_ReconnectFailed" xml:space="preserve">
-    <value>The connection to the match was lost. The match was not recorded.</value>
+  <data name="Match_RecordSaved" xml:space="preserve">
+    <value>The match ended and your personal record was saved.</value>
+  </data>
+  <data name="Match_RecordSaveFailed" xml:space="preserve">
+    <value>The match ended, but an error occurred while saving your personal record.</value>
+  </data>
+  <data name="Match_RecordNotSaved" xml:space="preserve">
+    <value>The match ended after a server interruption. No result from this match will be saved.</value>
+  </data>
+  <data name="Match_ReconnectStatusUnknown" xml:space="preserve">
+    <value>There was an error with the server connection and we are not sure that the record of your match was registered. We are sorry.</value>
   </data>
   <data name="MatchTimeTrial_TimeIsUp" xml:space="preserve">
     <value>Time is up!</value>
@@ -569,5 +584,8 @@
   </data>
   <data name="ErrorNotification_PlayerAlreadyLoggedIn" xml:space="preserve">
     <value>There is already a player playing with this account</value>
+  </data>
+  <data name="ErrorNotification_ServerDisconnectionForGuest" xml:space="preserve">
+    <value>The server is disconnected. You'll have to close the game and login again as a guest to be able to play (or as a registered player)</value>
   </data>
 </root>

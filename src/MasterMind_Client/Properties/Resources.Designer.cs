@@ -124,6 +124,15 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Error al leer los datos del juego. Intenta de nuevo más tarde o contacta al servicio técnico..
+        /// </summary>
+        public static string ErrorNotification_CatalogError {
+            get {
+                return ResourceManager.GetString("ErrorNotification_CatalogError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to El código de verificación ha caducado, solicita uno nuevo..
         /// </summary>
         public static string ErrorNotification_CodeExpired {
@@ -390,6 +399,15 @@ namespace MasterMind_Client.Properties {
         public static string ErrorNotification_ServerDisconnected {
             get {
                 return ResourceManager.GetString("ErrorNotification_ServerDisconnected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El servidor está desconectado. Tendrá que cerrar la aplicación y volver a iniciar sesión como invitado para poder jugar (o como un jugador registrado).
+        /// </summary>
+        public static string ErrorNotification_ServerDisconnectionForGuest {
+            get {
+                return ResourceManager.GetString("ErrorNotification_ServerDisconnectionForGuest", resourceCulture);
             }
         }
         
@@ -709,6 +727,42 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Hubo un error en la conexión con el servidor y no es seguro que se haya guardado el record de la partida, lo sentimos..
+        /// </summary>
+        public static string Match_ReconnectStatusUnknown {
+            get {
+                return ResourceManager.GetString("Match_ReconnectStatusUnknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La partida terminó después de una interrupción del servidor. No se guardará ningún resultado de esta partida..
+        /// </summary>
+        public static string Match_RecordNotSaved {
+            get {
+                return ResourceManager.GetString("Match_RecordNotSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La partida terminó y tu récord personal se guardó..
+        /// </summary>
+        public static string Match_RecordSaved {
+            get {
+                return ResourceManager.GetString("Match_RecordSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La partida terminó, pero ocurrió un error al registrar tu récord personal..
+        /// </summary>
+        public static string Match_RecordSaveFailed {
+            get {
+                return ResourceManager.GetString("Match_RecordSaveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Salir del juego.
         /// </summary>
         public static string MatchMenu_ExitGame {
@@ -741,15 +795,6 @@ namespace MasterMind_Client.Properties {
         public static string MatchMenu_Title {
             get {
                 return ResourceManager.GetString("MatchMenu_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Se perdió la conexión con la partida. La partida no se registró..
-        /// </summary>
-        public static string MatchTimeTrial_ReconnectFailed {
-            get {
-                return ResourceManager.GetString("MatchTimeTrial_ReconnectFailed", resourceCulture);
             }
         }
         
@@ -808,7 +853,7 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tu rival perdió la conexión y la partida no se registró. ¡Ganas por defecto!.
+        ///   Looks up a localized string similar to Tu rival perdió la conexión. La partida se canceló y nadie gana..
         /// </summary>
         public static string MatchTries_OpponentConnectionLost {
             get {
@@ -1263,6 +1308,15 @@ namespace MasterMind_Client.Properties {
         public static string SuccessNotification_Register {
             get {
                 return ResourceManager.GetString("SuccessNotification_Register", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tu cuenta fue registrada, pero no se pudo enviar el código de verificación a tu correo. Usa la opción de reenviar el código.
+        /// </summary>
+        public static string SuccessNotification_RegisterEmailFailed {
+            get {
+                return ResourceManager.GetString("SuccessNotification_RegisterEmailFailed", resourceCulture);
             }
         }
         

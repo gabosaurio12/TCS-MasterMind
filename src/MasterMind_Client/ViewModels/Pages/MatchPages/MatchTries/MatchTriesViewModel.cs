@@ -39,6 +39,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
         private bool isWaitingForOpponent;
         private bool isMenuOpen;
         private bool isReconnecting;
+        private bool hadConnectionInterruption;
         private RoundResult pendingResult;
         private IReadOnlyList<PinColour> lastCode;
         private PaletteColourViewModel selectedColour;
@@ -129,31 +130,62 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
         public void OnReconnectingChanged(bool isReconnecting)
         {
             IsReconnecting = isReconnecting;
+            if (isReconnecting)
+            {
+                hadConnectionInterruption = true;
+            }
         }
 
-        public Task OnReconnected(MatchSession session)
+        public async Task OnReconnected(MatchSession session)
         {
+            isSubscribed = true;
+            logger.InfoFormat(
+                "The match reconnected. Active: {0}; match over: {1}.",
+                session.Snapshot.IsActive,
+                session.Snapshot.IsMatchOver);
+            if (session.Snapshot.IsMatchOver)
+            {
+                LeaveAfterMatchOver(session.Snapshot);
+                return;
+            }
+
             if (!session.Snapshot.IsActive)
             {
                 LeaveAfterConnectionLost(NavigateToRoomsPage);
-                return Task.CompletedTask;
+                return;
             }
 
             Score.Update(session.Snapshot.Scores, CurrentPlayer.Instance.Username);
-            return Task.CompletedTask;
+            if (maxTries == 0)
+            {
+                await LoadRemainingTriesAsync();
+            }
         }
 
         public void OnConnectionLost()
         {
             CloseRound();
-            dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+            dialogService.ShowError(Properties.Resources.Match_ReconnectStatusUnknown);
             NavigateToMainPage();
+        }
+
+        private void LeaveAfterMatchOver(MatchSnapshot snapshot)
+        {
+            CloseRound();
+            if (!CurrentPlayer.Instance.IsGuest)
+            {
+                PersonalRecordStatus status = MatchScoreViewModel.GetPersonalRecordStatus(
+                    snapshot.Scores, CurrentPlayer.Instance.Username);
+                dialogService.ShowMatchRecordStatus(status);
+            }
+
+            NavigateToRoomsPage();
         }
 
         private void LeaveAfterConnectionLost(Action destination)
         {
             CloseRound();
-            dialogService.ShowError(Properties.Resources.MatchTimeTrial_ReconnectFailed);
+            dialogService.ShowError(Properties.Resources.Match_ReconnectStatusUnknown);
             destination();
         }
 
@@ -249,7 +281,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             }
             catch (FaultException<MatchService.ErrorMessage> faultException)
             {
-                logger.WarnFormat(faultException.Detail.Message);
+                logger.WarnFormat("{0}", faultException.Detail.Message);
                 LeaveAfterError(faultException.Detail.Message);
             }
             catch (FaultException faultException)
@@ -261,7 +293,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
                 when (MatchConnectionGuard.IsConnectionFailure(communicationException))
             {
                 logger.Error(communicationException);
-                LeaveAfterError(string.Empty);
+                connection.NotifyConnectionFailure(communicationException);
             }
 
             return isSubscribed;
@@ -287,7 +319,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             }
             catch (FaultException<ErrorMessage> faultException)
             {
-                logger.WarnFormat(faultException.Detail.Message);
+                logger.WarnFormat("{0}", faultException.Detail.Message);
                 LeaveAfterError(faultException.Detail.Message);
             }
             catch (FaultException faultException)
@@ -299,7 +331,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
                 when (MatchConnectionGuard.IsConnectionFailure(communicationException))
             {
                 logger.Error(communicationException);
-                LeaveAfterError(string.Empty);
+                connection.NotifyConnectionFailure(communicationException);
             }
         }
 
@@ -328,7 +360,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             }
             catch (FaultException<MatchService.ErrorMessage> faultException)
             {
-                logger.WarnFormat(faultException.Detail.Message);
+                logger.WarnFormat("{0}", faultException.Detail.Message);
                 HandleFault(faultException.Detail.Message);
             }
             catch (FaultException faultException)
@@ -340,7 +372,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
                 when (MatchConnectionGuard.IsConnectionFailure(communicationException))
             {
                 logger.Error(communicationException);
-                dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+                connection.NotifyConnectionFailure(communicationException);
             }
         }
 
@@ -478,7 +510,16 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             CloseRound();
             string ownUsername = CurrentPlayer.Instance.Username;
             Score.Update(result.Scores, ownUsername);
-            Action continued = result.IsMatchOver ? (Action)ReturnToRoom : StartNextRound;
+            Action continued;
+            if (result.IsMatchOver)
+            {
+                continued = () => ContinueAfterMatchOver(result);
+            }
+            else
+            {
+                continued = StartNextRound;
+            }
+
             if (string.Equals(result.WinnerUsername, ownUsername, StringComparison.OrdinalIgnoreCase))
             {
                 dialogService.ShowYouWon(lastCode, continued);
@@ -486,6 +527,21 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             }
 
             dialogService.ShowGameOver(BuildLossTitle(result), continued);
+        }
+
+        private void ContinueAfterMatchOver(RoundResult result)
+        {
+            if (!CurrentPlayer.Instance.IsGuest)
+            {
+                PersonalRecordStatus status = MatchScoreViewModel.GetPersonalRecordStatus(
+                    result.Scores, CurrentPlayer.Instance.Username);
+                if (hadConnectionInterruption || status == PersonalRecordStatus.SaveFailed)
+                {
+                    dialogService.ShowMatchRecordStatus(status);
+                }
+            }
+
+            ReturnToRoom();
         }
 
         private static string BuildLossTitle(RoundResult result)
@@ -502,23 +558,21 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
 
         private void StartNextRound()
         {
-            if (disposed)
+            if (!disposed)
             {
-                return;
-            }
+                foreach (var row in TriesRows)
+                {
+                    row.Clear();
+                }
 
-            foreach (var row in TriesRows)
-            {
-                row.Clear();
+                currentRowIndex = 0;
+                pendingResult = null;
+                lastCode = null;
+                isRoundClosed = false;
+                isFinished = false;
+                RemainingTries = maxTries;
+                CommandManager.InvalidateRequerySuggested();
             }
-
-            currentRowIndex = 0;
-            pendingResult = null;
-            lastCode = null;
-            isRoundClosed = false;
-            isFinished = false;
-            RemainingTries = maxTries;
-            CommandManager.InvalidateRequerySuggested();
         }
 
         private void ReturnToRoom()

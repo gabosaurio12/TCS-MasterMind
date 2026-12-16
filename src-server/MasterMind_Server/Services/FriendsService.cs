@@ -46,6 +46,11 @@ namespace MasterMind_Server.Services
                 logger.Error(ex);
                 throw BuildDatabaseFault(ex);
             }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
         }
 
         private void NotifyRequesterOf(int requestId)
@@ -139,6 +144,11 @@ namespace MasterMind_Server.Services
                 logger.Error(ex);
                 throw BuildDatabaseFault(ex);
             }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
         }
 
         public List<Player> GetFriendRequests(int playerId)
@@ -148,6 +158,11 @@ namespace MasterMind_Server.Services
                 return friendsRepository.GetFriendRequests(playerId);
             }
             catch (EntityException ex)
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
             {
                 logger.Error(ex);
                 throw BuildDatabaseFault(ex);
@@ -165,6 +180,11 @@ namespace MasterMind_Server.Services
                 logger.Error(ex);
                 throw BuildDatabaseFault(ex);
             }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
         }
 
         public List<Player> GetFriendships(int playerId)
@@ -174,6 +194,11 @@ namespace MasterMind_Server.Services
                 return friendsRepository.GetFriendships(playerId);
             }
             catch (EntityException ex)
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
             {
                 logger.Error(ex);
                 throw BuildDatabaseFault(ex);
@@ -196,6 +221,11 @@ namespace MasterMind_Server.Services
                 logger.Error(ex);
                 throw BuildDatabaseFault(ex);
             }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
         }
 
         public string RemoveFriendship(string addresseeUsername, string requesterUsername)
@@ -214,6 +244,11 @@ namespace MasterMind_Server.Services
                 return result;
             }
             catch (EntityException ex)
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
             {
                 logger.Error(ex);
                 throw BuildDatabaseFault(ex);
@@ -243,6 +278,11 @@ namespace MasterMind_Server.Services
                 logger.Error(ex);
                 throw BuildDatabaseFault(ex);
             }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
         }
 
         private void NotifyAddresseeOf(int addresseeId)
@@ -264,6 +304,11 @@ namespace MasterMind_Server.Services
                 return friendsRepository.GetAllFriendshipsAndRequests(playerId);
             }
             catch (EntityException ex)
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
             {
                 logger.Error(ex);
                 throw BuildDatabaseFault(ex);
