@@ -164,7 +164,7 @@ namespace MasterMind_Server.Services
                     return new MatchSnapshot { Scores = new PlayerScore[0] };
                 }
 
-                return BuildSnapshot(matchRepository.GetRoomInfo(participation.RoomId), username);
+                return BuildSnapshot(matchRepository.GetRoomInfo(participation.RoomId));
             }
             catch (InvalidOperationException ex)
             {
@@ -292,7 +292,7 @@ namespace MasterMind_Server.Services
             }
         }
 
-        private static MatchSnapshot BuildSnapshot(MatchRoomInfo info, string username)
+        private static MatchSnapshot BuildSnapshot(MatchRoomInfo info)
         {
             var round = MatchCallbackRegistry.GetRound(info.RoomId);
             var match = MatchCallbackRegistry.GetMatch(info.RoomId);

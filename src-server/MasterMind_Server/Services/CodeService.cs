@@ -59,9 +59,9 @@ namespace MasterMind_Server.Services
             {
                 EmailSender.Send(email, VerificationEmailBuilder.Build(code, email));
             }
-            catch (FaultException<ErrorMessage> ex)
+            catch (FaultException<ErrorMessage>)
             {
-                logger.Warn("The verification code was discarded because its email could not be sent.", ex);
+                logger.Warn("The verification code was discarded because its email could not be sent.");
                 VerificationCodeRepository.DeleteVerificationCode(playerId, code);
                 throw;
             }

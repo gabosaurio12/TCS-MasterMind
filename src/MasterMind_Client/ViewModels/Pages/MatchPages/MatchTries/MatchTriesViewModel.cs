@@ -174,7 +174,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
             CloseRound();
             if (!CurrentPlayer.Instance.IsGuest)
             {
-                PersonalRecordStatus status = Score.GetPersonalRecordStatus(
+                PersonalRecordStatus status = MatchScoreViewModel.GetPersonalRecordStatus(
                     snapshot.Scores, CurrentPlayer.Instance.Username);
                 dialogService.ShowMatchRecordStatus(status);
             }
@@ -533,7 +533,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
         {
             if (!CurrentPlayer.Instance.IsGuest)
             {
-                PersonalRecordStatus status = Score.GetPersonalRecordStatus(
+                PersonalRecordStatus status = MatchScoreViewModel.GetPersonalRecordStatus(
                     result.Scores, CurrentPlayer.Instance.Username);
                 if (hadConnectionInterruption || status == PersonalRecordStatus.SaveFailed)
                 {

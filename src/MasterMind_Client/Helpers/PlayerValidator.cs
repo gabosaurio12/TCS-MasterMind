@@ -44,17 +44,19 @@ namespace MasterMind_Client.Helpers
             {
                 isValid = false;
             }
-
-            if (!EmailRegex.IsMatch(email))
+            else
             {
-                isValid = false;
-            }
+                if (!EmailRegex.IsMatch(email))
+                {
+                    isValid = false;
+                }
 
-            var substringEmail = email.Split('@');
-            if (substringEmail.Length > 2)
-            {
-                isValid = false;
-            }    
+                var substringEmail = email.Split('@');
+                if (substringEmail.Length > 2)
+                {
+                    isValid = false;
+                }
+            } 
 
             return isValid;
         }
