@@ -401,7 +401,7 @@ namespace MasterMind_Server.Repositories
 
             var reasonEntity = Context.ReportReasonCatalog.FirstOrDefault(r => r.reason == reason);
 
-            return reasonEntity?.report_reason_id ?? NoReasonId;
+            return CatalogLookup.Require(reasonEntity, "ReportReasonCatalog", reason).report_reason_id;
         }
 
         private void BlockIfLimitReached(int reportedPlayerId)

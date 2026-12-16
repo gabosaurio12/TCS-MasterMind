@@ -1,6 +1,5 @@
 ﻿using MasterMind_Client.MatchService;
 using MasterMind_Client.ViewModels.Base;
-using MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,6 +30,12 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
             var opponent = allScores.FirstOrDefault(score => !IsSameUser(score.Username, ownUsername));
             OwnLights = BuildLights(own?.Points ?? 0);
             OpponentLights = BuildLights(opponent?.Points ?? 0);
+        }
+
+        public static PersonalRecordStatus GetPersonalRecordStatus(IEnumerable<PlayerScore> scores, string username)
+        {
+            var playerScore = scores?.FirstOrDefault(score => IsSameUser(score.Username, username));
+            return playerScore?.PersonalRecordStatus ?? PersonalRecordStatus.Unknown;
         }
 
         private static bool IsSameUser(string first, string second)

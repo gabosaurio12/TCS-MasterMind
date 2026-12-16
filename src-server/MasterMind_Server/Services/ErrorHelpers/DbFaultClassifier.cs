@@ -38,9 +38,20 @@ namespace MasterMind_Server.Services.ErrorHelpers
 
         public static ErrorMessages Classify(Exception exception)
         {
+            if (IsCatalogError(exception))
+            {
+                return ErrorMessages.CatalogError;
+            }
+
             return SqlExceptionsIn(exception).Any(IsConnectionError)
                 ? ErrorMessages.DbServerError
                 : ErrorMessages.DataBaseError;
+        }
+
+        public static bool IsCatalogError(Exception exception)
+        {
+            return exception is InvalidOperationException
+                && exception.Message == ErrorMessages.CatalogError.ToString();
         }
 
         public static bool IsUniqueViolation(Exception exception)

@@ -29,6 +29,7 @@
         NotRoomMember,
         GuestCannotReport,
         PlayerInRoom,
-        PlayerAlreadyLoggedIn
+        PlayerAlreadyLoggedIn,
+        CatalogError
     }
 }

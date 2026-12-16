@@ -37,7 +37,6 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
             {
                 while (true)
                 {
-                    await Task.Delay(RetryIntervalMilliseconds, token);
                     var session = await TryConnectAsync(username, token);
                     if (session != null)
                     {
@@ -45,6 +44,7 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
                     }
 
                     logger.Warn("Reconnection attempt failed.");
+                    await Task.Delay(RetryIntervalMilliseconds, token);
                 }
             }
             catch (OperationCanceledException ex)

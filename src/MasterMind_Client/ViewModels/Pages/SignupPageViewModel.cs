@@ -12,10 +12,6 @@ namespace MasterMind_Client.ViewModels.Pages
 {
     public class SignupPageViewModel : ViewModelBase
     {
-        private static readonly Regex EmailRegex = new Regex(
-            @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$",
-            RegexOptions.None,
-            TimeSpan.FromMilliseconds(100));
 
         private readonly static ILog logger = LogManager.GetLogger(typeof(SignupPageViewModel));
 
@@ -110,6 +106,11 @@ namespace MasterMind_Client.ViewModels.Pages
                         Properties.Resources.SuccessNotification_Register,
                         () => ShowVerificationCode(username));
                     break;
+                case "SuccessEmailFailed":
+                    dialogService.ShowSuccess(
+                        Properties.Resources.SuccessNotification_RegisterEmailFailed,
+                        () => ShowVerificationCode(username));
+                    break;
                 case "UsernameTaken":
                     dialogService.ShowError(Properties.Resources.ErrorNotification_UsernameTaken);
                     break;
@@ -144,27 +145,20 @@ namespace MasterMind_Client.ViewModels.Pages
                 isValid = false;
             }
 
-            if (UsernameValidator.HasWhitespace(Username))
+            if (PlayerValidator.UsernameHasWhitespace(Username))
             {
                 dialogService.ShowError(Properties.Resources.ErrorNotification_NoSpaces);
                 isValid = false;
             }
 
             var email = Email;
-            var substringEmail = email.Split('@');
-            if (!EmailRegex.IsMatch(email))
+            if (!PlayerValidator.IsEmailValid(email))
             {
                 dialogService.ShowError(Properties.Resources.ErrorNotification_InvalidEmail);
                 isValid = false;
             }
 
-            if (substringEmail.Length > 2)
-            {
-                dialogService.ShowError(Properties.Resources.ErrorNotification_InvalidEmail);
-                isValid = false;
-            }
-
-            if (!PasswordValidator.IsValid(Password))
+            if (!PlayerValidator.IsPasswordValid(Password))
             {
                 dialogService.ShowError(Properties.Resources.ErrorNotification_InvalidPassword);
                 isValid = false;

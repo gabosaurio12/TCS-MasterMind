@@ -1,4 +1,5 @@
 ﻿using MasterMind_Server.Data;
+using MasterMind_Server.Repositories.ClassHelpers;
 using MasterMind_Server.Repositories.Enums;
 using MasterMind_Server.Repositories.Interfaces;
 using System.Collections.Generic;
@@ -17,25 +18,20 @@ namespace MasterMind_Server.Repositories
 
             List<Contracts.Player> friends = new List<Contracts.Player>();
 
-            if (acceptedStatusId > 0)
+            var friendships = Context.Friendship.Where(friendship => (
+                friendship.requester_id == playerId ||
+                friendship.addressee_id == playerId) &&
+                friendship.status_id == acceptedStatusId)
+                .ToList();
+
+            List<int> friendsIds = GetFriendsIds(friendships, playerId);
+
+            foreach (var friendId in friendsIds)
             {
-                var friendships = Context.Friendship.Where(friendship => (
-                    friendship.requester_id == playerId ||
-                    friendship.addressee_id == playerId) &&
-                    friendship.status_id == acceptedStatusId)
-                    .ToList();
-
-                List<int> friendsIds = GetFriendsIds(friendships, playerId);
-
-
-                foreach (var friendId in friendsIds)
+                var friend = playerRepository.GetPlayerById(friendId);
+                if (friend != null)
                 {
-                    var friend = playerRepository.GetPlayerById(friendId);
-                    if (friend != null)
-                    {
-
-                        friends.Add(PlayerEntityToPlayerContract(friend));
-                    }
+                    friends.Add(PlayerEntityToPlayerContract(friend));
                 }
             }
 
@@ -44,33 +40,19 @@ namespace MasterMind_Server.Repositories
 
         private int GetAcceptedStatusId()
         {
-            var acceptedStatusEntity = Context.RequestStatusCatalog
-                    .FirstOrDefault(rq => rq.status == FriendshipStatus.Accepted
-                    .ToString());
-
-            int id = 0;
-
-            if (acceptedStatusEntity != null)
-            {
-                id = acceptedStatusEntity.request_status_id;
-            }
-
-            return id;
+            return GetRequestStatusId(FriendshipStatus.Accepted.ToString());
         }
 
         private int GetPendingStatusId()
         {
-            var pendingStatusEntity = Context.RequestStatusCatalog
-                        .FirstOrDefault(rq => rq.status == FriendshipStatus.Pending.ToString());
+            return GetRequestStatusId(FriendshipStatus.Pending.ToString());
+        }
 
-            int id = 0;
+        private int GetRequestStatusId(string status)
+        {
+            var statusEntity = Context.RequestStatusCatalog.FirstOrDefault(rq => rq.status == status);
 
-            if (pendingStatusEntity != null)
-            {
-                id = pendingStatusEntity.request_status_id;
-            }
-
-            return id;
+            return CatalogLookup.Require(statusEntity, "RequestStatusCatalog", status).request_status_id;
         }
 
 
@@ -91,19 +73,12 @@ namespace MasterMind_Server.Repositories
         {
             int pendingStatusId = GetPendingStatusId();
 
-            List<Contracts.Player> friends = new List<Contracts.Player>();
+            var friendships = Context.Friendship.Where(friendship => friendship.addressee_id == playerId
+            && friendship.status_id == pendingStatusId).ToList();
 
-            if (pendingStatusId > 0)
-            {
-                var friendships = Context.Friendship.Where(friendship => friendship.addressee_id == playerId
-                && friendship.status_id == pendingStatusId).ToList();
+            List<int> friendsIds = GetFriendsIds(friendships, playerId);
 
-                List<int> friendsIds = GetFriendsIds(friendships, playerId);
-
-                friends = GetFriendshipsAsPlayersFromIds(friendsIds);
-            }
-
-            return friends;
+            return GetFriendshipsAsPlayersFromIds(friendsIds);
         }
 
         private static List<int> GetFriendsIds(List<Friendship> friendships, int playerId)
@@ -182,26 +157,23 @@ namespace MasterMind_Server.Repositories
                 FriendshipId = 0
             };
 
-            if (acceptedStatusId > 0)
-            {
-                var requestEntity = Context.Friendship.FirstOrDefault(
-                            req => (
-                            (req.requester_id == requesterId &&
-                            req.addressee_id == addresseeId) ||
-                            req.requester_id == addresseeId &&
-                            req.addressee_id == requesterId) &&
-                            req.status_id == acceptedStatusId);
+            var requestEntity = Context.Friendship.FirstOrDefault(
+                        req => (
+                        (req.requester_id == requesterId &&
+                        req.addressee_id == addresseeId) ||
+                        req.requester_id == addresseeId &&
+                        req.addressee_id == requesterId) &&
+                        req.status_id == acceptedStatusId);
 
-                if (requestEntity != null)
+            if (requestEntity != null)
+            {
+                request = new Contracts.Friendship
                 {
-                    request = new Contracts.Friendship
-                    {
-                        FriendshipId = requestEntity.friendship_id,
-                        AddresseeUsername = playerRepository.GetPlayerById(requestEntity.addressee_id).username,
-                        RequesterUsername = playerRepository.GetPlayerById(requestEntity.requester_id).username,
-                        Status = FriendshipStatus.Accepted.ToString()
-                    };
-                }
+                    FriendshipId = requestEntity.friendship_id,
+                    AddresseeUsername = playerRepository.GetPlayerById(requestEntity.addressee_id).username,
+                    RequesterUsername = playerRepository.GetPlayerById(requestEntity.requester_id).username,
+                    Status = FriendshipStatus.Accepted.ToString()
+                };
             }
 
             return request;
@@ -216,23 +188,20 @@ namespace MasterMind_Server.Repositories
                 FriendshipId = 0
             };
 
-            if (pendingStatusId > 0)
-            {
-                var requestEntity = Context.Friendship.FirstOrDefault(
-                            req => req.requester_id == requesterId &&
-                            req.addressee_id == addresseeId &&
-                            req.status_id == pendingStatusId);
+            var requestEntity = Context.Friendship.FirstOrDefault(
+                        req => req.requester_id == requesterId &&
+                        req.addressee_id == addresseeId &&
+                        req.status_id == pendingStatusId);
 
-                if (requestEntity != null)
+            if (requestEntity != null)
+            {
+                request = new Contracts.Friendship
                 {
-                    request = new Contracts.Friendship
-                    {
-                        FriendshipId = requestEntity.friendship_id,
-                        AddresseeUsername = playerRepository.GetPlayerById(requestEntity.addressee_id).username,
-                        RequesterUsername = playerRepository.GetPlayerById(requestEntity.requester_id).username,
-                        Status = FriendshipStatus.Pending.ToString()
-                    };
-                }
+                    FriendshipId = requestEntity.friendship_id,
+                    AddresseeUsername = playerRepository.GetPlayerById(requestEntity.addressee_id).username,
+                    RequesterUsername = playerRepository.GetPlayerById(requestEntity.requester_id).username,
+                    Status = FriendshipStatus.Pending.ToString()
+                };
             }
 
             return request;
@@ -247,22 +216,19 @@ namespace MasterMind_Server.Repositories
                 FriendshipId = 0
             };
 
-            if (pendingStatusId > 0)
-            {
-                var requestEntity = Context.Friendship.FirstOrDefault(
-                            req => req.friendship_id == requestId &&
-                            req.status_id == pendingStatusId);
+            var requestEntity = Context.Friendship.FirstOrDefault(
+                        req => req.friendship_id == requestId &&
+                        req.status_id == pendingStatusId);
 
-                if (requestEntity != null)
+            if (requestEntity != null)
+            {
+                request = new Contracts.Friendship
                 {
-                    request = new Contracts.Friendship
-                    {
-                        FriendshipId = requestEntity.friendship_id,
-                        AddresseeUsername = playerRepository.GetPlayerById(requestEntity.addressee_id).username,
-                        RequesterUsername = playerRepository.GetPlayerById(requestEntity.requester_id).username,
-                        Status = FriendshipStatus.Pending.ToString()
-                    };
-                }
+                    FriendshipId = requestEntity.friendship_id,
+                    AddresseeUsername = playerRepository.GetPlayerById(requestEntity.addressee_id).username,
+                    RequesterUsername = playerRepository.GetPlayerById(requestEntity.requester_id).username,
+                    Status = FriendshipStatus.Pending.ToString()
+                };
             }
 
             return request;
@@ -278,39 +244,34 @@ namespace MasterMind_Server.Repositories
             int pendingStatusId = GetPendingStatusId();
             int acceptedStatusId = GetAcceptedStatusId();
 
-            if (pendingStatusId > 0 && acceptedStatusId > 0)
+            var existingRequest = Context.Friendship.FirstOrDefault(req =>
+            (req.requester_id == requesterId && req.addressee_id == addresseeId) ||
+            (req.requester_id == addresseeId && req.addressee_id == requesterId));
+
+            if (existingRequest != null)
             {
-                var existingRequest = Context.Friendship.FirstOrDefault(req =>
-                (req.requester_id == requesterId && req.addressee_id == addresseeId) ||
-                (req.requester_id == addresseeId && req.addressee_id == requesterId));
-
-                if (existingRequest != null)
+                if (existingRequest.status_id == pendingStatusId)
                 {
-                    if (existingRequest.status_id == pendingStatusId)
-                    {
-                        return RepositoriesMessages.Pending.ToString();
-                    }
-
-                    if (existingRequest.status_id == acceptedStatusId)
-                    {
-                        return RepositoriesMessages.FriendshipAccepted.ToString();
-                    }
-
-                    return RepositoriesMessages.Error.ToString();
+                    return RepositoriesMessages.Pending.ToString();
                 }
 
-                Context.Friendship.Add(new Friendship
+                if (existingRequest.status_id == acceptedStatusId)
                 {
-                    requester_id = requesterId,
-                    addressee_id = addresseeId,
-                    status_id = pendingStatusId
-                });
+                    return RepositoriesMessages.FriendshipAccepted.ToString();
+                }
 
-                Context.SaveChanges();
-                return RepositoriesMessages.Success.ToString();
+                return RepositoriesMessages.Error.ToString();
             }
 
-            return RepositoriesMessages.Error.ToString();
+            Context.Friendship.Add(new Friendship
+            {
+                requester_id = requesterId,
+                addressee_id = addresseeId,
+                status_id = pendingStatusId
+            });
+
+            Context.SaveChanges();
+            return RepositoriesMessages.Success.ToString();
         }
 
         private bool IsAnyGuest(int firstPlayerId, int secondPlayerId)
@@ -324,17 +285,14 @@ namespace MasterMind_Server.Repositories
             int pendingStatusId = GetPendingStatusId();
             int acceptedStatusId = GetAcceptedStatusId();
 
-            if (pendingStatusId > 0 && acceptedStatusId > 0)
-            {
-                var requestEntity = Context.Friendship.FirstOrDefault(req =>
-                                    req.friendship_id == requestId && req.status_id == pendingStatusId);
+            var requestEntity = Context.Friendship.FirstOrDefault(req =>
+                                req.friendship_id == requestId && req.status_id == pendingStatusId);
 
-                if (requestEntity != null)
-                {
-                    requestEntity.status_id = acceptedStatusId;
-                    Context.SaveChanges();
-                    return RepositoriesMessages.Success.ToString();
-                }
+            if (requestEntity != null)
+            {
+                requestEntity.status_id = acceptedStatusId;
+                Context.SaveChanges();
+                return RepositoriesMessages.Success.ToString();
             }
 
             return RepositoriesMessages.Error.ToString();
@@ -360,17 +318,14 @@ namespace MasterMind_Server.Repositories
         {
             int pendingStatusId = GetPendingStatusId();
 
-            if (pendingStatusId > 0)
-            {
-                var requestEntity = Context.Friendship.FirstOrDefault(req =>
-                req.friendship_id == requestId && req.status_id == pendingStatusId);
+            var requestEntity = Context.Friendship.FirstOrDefault(req =>
+            req.friendship_id == requestId && req.status_id == pendingStatusId);
 
-                if (requestEntity != null)
-                {
-                    Context.Friendship.Remove(requestEntity);
-                    Context.SaveChanges();
-                    return RepositoriesMessages.Success.ToString();
-                }
+            if (requestEntity != null)
+            {
+                Context.Friendship.Remove(requestEntity);
+                Context.SaveChanges();
+                return RepositoriesMessages.Success.ToString();
             }
 
             return RepositoriesMessages.Error.ToString();
@@ -388,19 +343,16 @@ namespace MasterMind_Server.Repositories
 
             int acceptedStatusId = GetAcceptedStatusId();
 
-            if (acceptedStatusId > 0)
-            {
-                var friendshipEntity = Context.Friendship.FirstOrDefault(friendship =>
-                ((friendship.requester_id == requester.player_id && friendship.addressee_id == addressee.player_id) ||
-                (friendship.requester_id == addressee.player_id && friendship.addressee_id == requester.player_id)) &&
-                friendship.status_id == acceptedStatusId);
+            var friendshipEntity = Context.Friendship.FirstOrDefault(friendship =>
+            ((friendship.requester_id == requester.player_id && friendship.addressee_id == addressee.player_id) ||
+            (friendship.requester_id == addressee.player_id && friendship.addressee_id == requester.player_id)) &&
+            friendship.status_id == acceptedStatusId);
 
-                if (friendshipEntity != null)
-                {
-                    Context.Friendship.Remove(friendshipEntity);
-                    Context.SaveChanges();
-                    return RepositoriesMessages.Success.ToString();
-                }
+            if (friendshipEntity != null)
+            {
+                Context.Friendship.Remove(friendshipEntity);
+                Context.SaveChanges();
+                return RepositoriesMessages.Success.ToString();
             }
 
             return RepositoriesMessages.Error.ToString();

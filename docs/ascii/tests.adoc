@@ -4,7 +4,7 @@ Casos de prueba de `MasterMind_Server.Tests`, agrupados por servicio. El objetiv
 
 === Evidencia de ejecución
 
-* Suite del servidor: todas las pruebas de `MasterMind_Server.Tests` pasan. La ejecución documentada, realizada desde la suite de pruebas de Visual Studio 2026 contra la base de datos real `MasterMind`, reportó *877 casos aprobados*.
+* La ejecución documentada anterior, realizada desde Visual Studio 2026 contra la base de datos real `MasterMind`, reportó *877 casos aprobados*. Esta actualización añade *10 casos pendientes de ejecutar en Windows*.
 
 === Resumen
 
@@ -16,15 +16,15 @@ Casos de prueba de `MasterMind_Server.Tests`, agrupados por servicio. El objetiv
 |RS |RoomService (RS) |120 |120 |Éxito
 |LS |LobbyService (LS) |34 |34 |Éxito
 |MS |MatchService (MS) |110 |110 |Éxito
-|MH |Auxiliares de partida (MH) |288 |288 |Éxito
+|MH |Auxiliares de partida (MH) |295 |295 |Éxito; 7 pendientes
 |PH |Auxiliares de jugador (PH) |63 |63 |Éxito
 |CS |CodeService (CS) |33 |33 |Éxito
 |AV |AvatarService (AV) |19 |19 |Éxito
 |AH |Auxiliares de avatar (AH) |47 |47 |Éxito
-|RR |RecordsRepository (RR) |6 |6 |Éxito
+|RR |RecordsRepository (RR) |9 |9 |Éxito; 3 pendientes
 |DB |Infraestructura BD (DB) |42 |42 |Éxito
 |EM |Infraestructura correo (EM) |2 |2 |Éxito
-|— |*Total* |877 |877 |877 *Éxito*
+|— |*Total* |887 |887 |877 *Éxito*; 10 pendientes
 |===
 
 === PlayerService (PS)
@@ -744,6 +744,13 @@ Casos de prueba de `MasterMind_Server.Tests`, agrupados por servicio. El objetiv
 | MH-286 | `TestGetMaxTriesEmptyReturnsNormal` | Servidor: auxiliares de partida; reglas puras en memoria, o estado estático y base de datos de prueba según la fixture. | Escenario `TestGetMaxTriesEmptyReturnsNormal`; datos definidos en el método fuente. | `NormalMaxTries` | Coincide con el resultado esperado | Éxito
 | MH-287 | `TestGetMaxTriesUnknownDifficultyReturnsNormal` | Servidor: auxiliares de partida; reglas puras en memoria, o estado estático y base de datos de prueba según la fixture. | Escenario `TestGetMaxTriesUnknownDifficultyReturnsNormal`; datos definidos en el método fuente. | `NormalMaxTries` | Coincide con el resultado esperado | Éxito
 | MH-288 | `TestGetMaxTriesLowercaseNameReturnsNormal` | Servidor: auxiliares de partida; reglas puras en memoria, o estado estático y base de datos de prueba según la fixture. | Escenario `TestGetMaxTriesLowercaseNameReturnsNormal`; datos definidos en el método fuente. | `NormalMaxTries` | Coincide con el resultado esperado | Éxito
+| MH-289 | `TestResolveMatchOverSnapshotReportsSavedPersonalRecord` | Servidor: `MatchRoundCoordinatorTests`; base de datos y partida de prueba. | Escenario `TestResolveMatchOverSnapshotReportsSavedPersonalRecord`; datos definidos en el método fuente. | `PersonalRecordStatus.Saved` | Sin ejecutar | Pendiente
+| MH-290 | `TestResolveTimeTrialMatchOverSnapshotReportsSavedPersonalRecord` | Servidor: `MatchRoundCoordinatorTests`; base de datos y partida de prueba. | Escenario `TestResolveTimeTrialMatchOverSnapshotReportsSavedPersonalRecord`; datos definidos en el método fuente. | `PersonalRecordStatus.Saved` | Sin ejecutar | Pendiente
+| MH-291 | `TestResolveMatchOverSnapshotIsInactive` | Servidor: `MatchRoundCoordinatorTests`; base de datos y partida de prueba. | Escenario `TestResolveMatchOverSnapshotIsInactive`; datos definidos en el método fuente. | `False` | Sin ejecutar | Pendiente
+| MH-292 | `TestResolveMatchOverSnapshotReportsRecordSaveFailure` | Servidor: `MatchRoundCoordinatorTests`; base de datos y repositorio de records simulado. | Escenario `TestResolveMatchOverSnapshotReportsRecordSaveFailure`; datos definidos en el método fuente. | `PersonalRecordStatus.SaveFailed` | Sin ejecutar | Pendiente
+| MH-293 | `TestResolveRestoredMatchDoesNotSavePersonalRecord` | Servidor: `MatchRoundCoordinatorTests`; partida restaurada y base de datos de prueba. | Escenario `TestResolveRestoredMatchDoesNotSavePersonalRecord`; datos definidos en el método fuente. | `Empty` | Sin ejecutar | Pendiente
+| MH-294 | `TestResolveRestoredMatchSnapshotReportsNoRecordSaved` | Servidor: `MatchRoundCoordinatorTests`; partida restaurada y base de datos de prueba. | Escenario `TestResolveRestoredMatchSnapshotReportsNoRecordSaved`; datos definidos en el método fuente. | `PersonalRecordStatus.NotSaved` | Sin ejecutar | Pendiente
+| MH-295 | `TestResolveRestoredMatchResultReportsNoRecordSaved` | Servidor: `MatchRoundCoordinatorTests`; partida restaurada y base de datos de prueba. | Escenario `TestResolveRestoredMatchResultReportsNoRecordSaved`; datos definidos en el método fuente. | `PersonalRecordStatus.NotSaved` | Sin ejecutar | Pendiente
 |===
 
 === Auxiliares de jugador (PH)
@@ -957,6 +964,9 @@ Casos de prueba de `MasterMind_Server.Tests`, agrupados por servicio. El objetiv
 | RR-004 | `TestSaveTriesRecordsIgnoresWorseValueWhenFull` | Servidor: `RecordsRepositoryTests`; base de datos y jugadores de prueba. | Datos de `TestDataFactory.CreatePlayer()`; escenario `TestSaveTriesRecordsIgnoresWorseValueWhenFull`. | new[] { 3, 4, 5 } | Coincide con el resultado esperado | Éxito
 | RR-005 | `TestSaveTriesRecordsIgnoresGuest` | Servidor: `RecordsRepositoryTests`; base de datos y jugadores de prueba. | Datos de `TestDataFactory.CreateUniqueUsername()`; escenario `TestSaveTriesRecordsIgnoresGuest`. | `Empty` | Coincide con el resultado esperado | Éxito
 | RR-006 | `TestGetPlayerRecordsReturnsStoredValue` | Servidor: `RecordsRepositoryTests`; base de datos y jugadores de prueba. | Datos de `TestDataFactory.CreatePlayer()`; escenario `TestGetPlayerRecordsReturnsStoredValue`. | new[] { 6 } | Coincide con el resultado esperado | Éxito
+| RR-007 | `TestSaveTimeRecordsReportsStoredUsername` | Servidor: `RecordsRepositoryTests`; base de datos y jugadores de prueba. | Datos de `TestDataFactory.CreatePlayer()`; escenario `TestSaveTimeRecordsReportsStoredUsername`. | El username del jugador | Sin ejecutar | Pendiente
+| RR-008 | `TestSaveTriesRecordsReportsUsernameWhenRecordIsInTopThree` | Servidor: `RecordsRepositoryTests`; base de datos y jugadores de prueba. | Datos de `TestDataFactory.CreatePlayer()`; escenario `TestSaveTriesRecordsReportsUsernameWhenRecordIsInTopThree`. | El username del jugador | Sin ejecutar | Pendiente
+| RR-009 | `TestSaveTriesRecordsDoesNotReportUsernameWhenRecordIsOutsideTopThree` | Servidor: `RecordsRepositoryTests`; base de datos y jugadores de prueba. | Datos de `TestDataFactory.CreatePlayer()`; escenario `TestSaveTriesRecordsDoesNotReportUsernameWhenRecordIsOutsideTopThree`. | Username no incluido | Sin ejecutar | Pendiente
 |===
 
 === Infraestructura BD (DB)

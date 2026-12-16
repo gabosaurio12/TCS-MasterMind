@@ -63,6 +63,8 @@ namespace MasterMind_Server.Repositories
                     throw new InvalidOperationException(ErrorMessages.RoomNotFound.ToString());
                 }
 
+                RequireCatalogs(room);
+
                 return new MatchRoomInfo
                 {
                     RoomId = room.match_room_id,
@@ -70,15 +72,17 @@ namespace MasterMind_Server.Repositories
                     PlayerTwoUsername = room.Player1?.username,
                     PlayerOneTries = room.player_one_tries,
                     PlayerTwoTries = room.player_two_tries,
-                    IsTimeTrial = TimeTrialRules.IsTimeTrial(room.GameModesCatalog?.gamemode),
-                    RoundSeconds = TimeTrialRules.GetRoundSeconds(room.DifficultiesCatalog?.difficulty)
+                    IsTimeTrial = TimeTrialRules.IsTimeTrial(room.GameModesCatalog.gamemode),
+                    RoundSeconds = TimeTrialRules.GetRoundSeconds(room.DifficultiesCatalog.difficulty)
                 };
             }
         }
 
         private MatchParticipation BuildParticipation(MatchRoom room, int playerId)
         {
-            bool isTimeTrial = TimeTrialRules.IsTimeTrial(room.GameModesCatalog?.gamemode);
+            RequireCatalogs(room);
+
+            bool isTimeTrial = TimeTrialRules.IsTimeTrial(room.GameModesCatalog.gamemode);
             return new MatchParticipation
             {
                 RoomId = room.match_room_id,
@@ -86,10 +90,21 @@ namespace MasterMind_Server.Repositories
                 OpponentUsername = GetOpponentUsername(room, playerId),
                 PlayerOneStatus = room.player_one_status,
                 PlayerTwoStatus = room.player_two_status,
-                MaxTries = isTimeTrial ? int.MaxValue : TriesRules.GetMaxTries(room.DifficultiesCatalog?.difficulty),
+                MaxTries = isTimeTrial ? int.MaxValue : TriesRules.GetMaxTries(room.DifficultiesCatalog.difficulty),
                 IsTimeTrial = isTimeTrial,
-                RoundSeconds = TimeTrialRules.GetRoundSeconds(room.DifficultiesCatalog?.difficulty)
+                RoundSeconds = TimeTrialRules.GetRoundSeconds(room.DifficultiesCatalog.difficulty)
             };
+        }
+
+        private static void RequireCatalogs(MatchRoom room)
+        {
+            var roomId = room.match_room_id.ToString();
+            CatalogLookup.Require(room.GameModesCatalog, "GameModesCatalog", roomId);
+            CatalogLookup.Require(room.DifficultiesCatalog, "DifficultiesCatalog", roomId);
+            CatalogLookup.RequireKnownName(
+                "GameModesCatalog", room.GameModesCatalog.gamemode, CatalogLookup.GameModes);
+            CatalogLookup.RequireKnownName(
+                "DifficultiesCatalog", room.DifficultiesCatalog.difficulty, CatalogLookup.Difficulties);
         }
 
         public void SaveSecretCode(int roomId, string[] code)

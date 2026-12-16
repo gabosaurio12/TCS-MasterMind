@@ -43,6 +43,9 @@ namespace MasterMind_Server.Contracts
         public bool IsActive { get; set; }
 
         [DataMember]
+        public bool IsMatchOver { get; set; }
+
+        [DataMember]
         public bool IsTimeTrial { get; set; }
 
         [DataMember]
@@ -56,6 +59,25 @@ namespace MasterMind_Server.Contracts
 
         [DataMember]
         public PlayerScore[] Scores { get; set; }
+    }
+
+    [DataContract]
+    public enum PersonalRecordStatus
+    {
+        [EnumMember]
+        Unknown,
+
+        [EnumMember]
+        Saved,
+
+        [EnumMember]
+        SaveFailed,
+
+        [EnumMember]
+        NotApplicable,
+
+        [EnumMember]
+        NotSaved
     }
 
     [DataContract]

@@ -186,6 +186,9 @@
   <data name="SuccessNotification_Register" xml:space="preserve">
     <value>¡Tu cuenta fue registrada con éxito! Se envió un correo de verificación a tu correo</value>
   </data>
+  <data name="SuccessNotification_RegisterEmailFailed" xml:space="preserve">
+    <value>Tu cuenta fue registrada, pero no se pudo enviar el código de verificación a tu correo. Usa la opción de reenviar el código.</value>
+  </data>
   <data name="UI_Continue" xml:space="preserve">
     <value>Continuar</value>
   </data>
@@ -450,6 +453,9 @@
   <data name="ErrorNotification_DatabaseError" xml:space="preserve">
     <value>Error de base de datos. Intenta de nuevo más tarde.</value>
   </data>
+  <data name="ErrorNotification_CatalogError" xml:space="preserve">
+    <value>Error al leer los datos del juego. Intenta de nuevo más tarde o contacta al servicio técnico.</value>
+  </data>
   <data name="ErrorNotification_UnexpectedError" xml:space="preserve">
     <value>Hubo un error insesperado, intente de nuevo más tarde o contacte a soporte técnico.</value>
   </data>
@@ -477,8 +483,17 @@
   <data name="MatchTimeTrial_Reconnecting" xml:space="preserve">
     <value>Reconectando con el servidor...</value>
   </data>
-  <data name="MatchTimeTrial_ReconnectFailed" xml:space="preserve">
-    <value>Se perdió la conexión con la partida. La partida no se registró.</value>
+  <data name="Match_RecordSaved" xml:space="preserve">
+    <value>La partida terminó y tu récord personal se guardó.</value>
+  </data>
+  <data name="Match_RecordSaveFailed" xml:space="preserve">
+    <value>La partida terminó, pero ocurrió un error al registrar tu récord personal.</value>
+  </data>
+  <data name="Match_RecordNotSaved" xml:space="preserve">
+    <value>La partida terminó después de una interrupción del servidor. No se guardará ningún resultado de esta partida.</value>
+  </data>
+  <data name="Match_ReconnectStatusUnknown" xml:space="preserve">
+    <value>Hubo un error en la conexión con el servidor y no es seguro que se haya guardado el record de la partida, lo sentimos.</value>
   </data>
   <data name="MatchTimeTrial_TimeIsUp" xml:space="preserve">
     <value>¡Se acabó el tiempo!</value>

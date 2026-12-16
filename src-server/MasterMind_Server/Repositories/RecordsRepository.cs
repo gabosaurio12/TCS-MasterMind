@@ -11,70 +11,97 @@ namespace MasterMind_Server.Repositories
     {
         private const int MaxRecordsPerPlayer = 3;
 
-        public void SaveTriesRecords(IReadOnlyDictionary<string, int> bestTriesByUsername)
+        public IReadOnlyCollection<string> SaveTriesRecords(IReadOnlyDictionary<string, int> bestTriesByUsername)
         {
             if (bestTriesByUsername == null || bestTriesByUsername.Count == 0)
             {
-                return;
+                return new List<string>();
             }
 
+            var savedUsernames = new List<string>();
             using (var context = new MasterMindEntities(true))
             using (var transaction = context.Database.BeginTransaction(IsolationLevel.Serializable))
             {
                 foreach (var entry in bestTriesByUsername)
                 {
-                    SavePlayerTries(context, entry.Key, entry.Value);
+                    if (SavePlayerTries(context, entry.Key, entry.Value))
+                    {
+                        savedUsernames.Add(entry.Key);
+                    }
                 }
 
                 transaction.Commit();
             }
+
+            return savedUsernames;
         }
 
-        public void SaveTimeRecords(IReadOnlyDictionary<string, int> bestSecondsByUsername)
+        public IReadOnlyCollection<string> SaveTimeRecords(IReadOnlyDictionary<string, int> bestSecondsByUsername)
         {
             if (bestSecondsByUsername == null || bestSecondsByUsername.Count == 0)
             {
-                return;
+                return new List<string>();
             }
 
+            var savedUsernames = new List<string>();
             using (var context = new MasterMindEntities(true))
             using (var transaction = context.Database.BeginTransaction(IsolationLevel.Serializable))
             {
                 foreach (var entry in bestSecondsByUsername)
                 {
-                    SavePlayerTime(context, entry.Key, entry.Value);
+                    if (SavePlayerTime(context, entry.Key, entry.Value))
+                    {
+                        savedUsernames.Add(entry.Key);
+                    }
                 }
 
                 transaction.Commit();
             }
+
+            return savedUsernames;
         }
 
-        private static void SavePlayerTime(MasterMindEntities context, string username, int seconds)
+        private static bool SavePlayerTime(MasterMindEntities context, string username, int seconds)
         {
             var player = context.Player.FirstOrDefault(candidate => candidate.username == username);
             if (player == null || player.is_guest)
             {
-                return;
+                return false;
             }
 
             var existing = context.PlayerTimeTrialRecords
                 .Where(record => record.player_id == player.player_id)
                 .OrderBy(record => record.rank)
                 .ToList();
-            var values = existing
+            var values = BuildTopTimes(existing, seconds);
+            ApplyTimeValues(context, player.player_id, existing, values);
+            return values.Contains(seconds);
+        }
+
+        private static List<int> BuildTopTimes(List<PlayerTimeTrialRecords> existing, int seconds)
+        {
+            return existing
                 .Where(record => record.time_record.HasValue)
                 .Select(record => record.time_record.Value)
                 .Concat(new[] { seconds })
                 .OrderBy(value => value)
                 .Take(MaxRecordsPerPlayer)
                 .ToList();
+        }
+
+        private static void ApplyTimeValues(
+            MasterMindEntities context,
+            int playerId,
+            List<PlayerTimeTrialRecords> existing,
+            List<int> values)
+        {
             context.PlayerTimeTrialRecords.RemoveRange(existing);
             context.SaveChanges();
             for (int index = 0; index < values.Count; index++)
             {
                 context.PlayerTimeTrialRecords.Add(new PlayerTimeTrialRecords
                 {
-                    player_id = player.player_id,
+                    player_id = playerId,
                     time_record = values[index],
                     rank = index + 1
                 });
@@ -83,12 +110,12 @@ namespace MasterMind_Server.Repositories
             context.SaveChanges();
         }
 
-        private static void SavePlayerTries(MasterMindEntities context, string username, int tries)
+        private static bool SavePlayerTries(MasterMindEntities context, string username, int tries)
         {
             var player = context.Player.FirstOrDefault(candidate => candidate.username == username);
             if (player == null || player.is_guest)
             {
-                return;
+                return false;
             }
 
             var existing = context.PlayerTriesRecords
@@ -98,6 +125,7 @@ namespace MasterMind_Server.Repositories
             var values = BuildTopValues(existing, tries);
 
             ApplyValues(context, player.player_id, existing, values);
+            return values.Contains(tries);
         }
 
         private static List<int> BuildTopValues(List<PlayerTriesRecords> existing, int tries)

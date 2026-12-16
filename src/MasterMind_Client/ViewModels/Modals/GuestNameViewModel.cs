@@ -76,7 +76,7 @@ namespace MasterMind_Client.ViewModels.Modals
                 return false;
             }
 
-            if (UsernameValidator.HasWhitespace(Username.Trim()))
+            if (PlayerValidator.UsernameHasWhitespace(Username.Trim()))
             {
                 dialogService.ShowError(Properties.Resources.ErrorNotification_NoSpaces);
                 return false;

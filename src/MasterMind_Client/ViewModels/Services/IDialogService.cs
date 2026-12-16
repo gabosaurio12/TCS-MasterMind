@@ -1,5 +1,6 @@
 using MasterMind_Client.PlayerService;
 using MasterMind_Client.RoomService;
+using MasterMind_Client.MatchService;
 using MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers;
 using System;
 using System.Collections.Generic;
@@ -14,6 +15,8 @@ namespace MasterMind_Client.ViewModels.Services
         void ShowServerError(string detailMessage);
 
         void ShowSuccess(string message, Action modalClosed = null);
+
+        void ShowMatchRecordStatus(PersonalRecordStatus status);
 
         void ShowVerificationCode(string username, Action<Player> verificationSucceded);
 

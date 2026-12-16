@@ -1,10 +1,14 @@
 using MasterMind_Server.Contracts;
 using MasterMind_Server.Repositories;
 using MasterMind_Server.Repositories.ClassHelpers;
+using MasterMind_Server.Repositories.Interfaces;
+using MasterMind_Server.Services;
 using MasterMind_Server.Services.MatchHelpers;
 using MasterMind_Server.Tests.TestSupport;
 using NUnit.Framework;
 using System;
+using System.Collections.Generic;
+using System.Data.Entity.Core;
 using System.Linq;
 using System.Threading.Tasks;
 using PlayerEntity = MasterMind_Server.Data.Player;
@@ -238,6 +242,99 @@ namespace MasterMind_Server.Tests
             coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
 
             Assert.That(TestDatabase.GetTriesRecords(firstPlayer.player_id), Is.EqualTo(new[] { TriesFirst }));
+        }
+
+        [Test]
+        public void TestResolveMatchOverSnapshotReportsSavedPersonalRecord()
+        {
+            CreateTriesRoom();
+            coordinator.BeginMatch(room.RoomId);
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+
+            var snapshot = new MatchService().GetMatchSnapshot(firstPlayer.username);
+
+            Assert.That(snapshot.Scores[0].PersonalRecordStatus, Is.EqualTo(PersonalRecordStatus.Saved));
+        }
+
+        [Test]
+        public void TestResolveTimeTrialMatchOverSnapshotReportsSavedPersonalRecord()
+        {
+            CreateTimeTrialRoom();
+            coordinator.BeginMatch(room.RoomId);
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+
+            var snapshot = new MatchService().GetMatchSnapshot(firstPlayer.username);
+
+            Assert.That(snapshot.Scores[0].PersonalRecordStatus, Is.EqualTo(PersonalRecordStatus.Saved));
+        }
+
+        [Test]
+        public void TestResolveMatchOverSnapshotIsInactive()
+        {
+            CreateTriesRoom();
+            coordinator.BeginMatch(room.RoomId);
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+
+            var snapshot = new MatchService().GetMatchSnapshot(firstPlayer.username);
+
+            Assert.That(snapshot.IsActive, Is.False);
+        }
+
+        [Test]
+        public void TestResolveMatchOverSnapshotReportsRecordSaveFailure()
+        {
+            CreateTriesRoom();
+            coordinator = new MatchRoundCoordinator(new FailingRecordsRepository());
+            coordinator.BeginMatch(room.RoomId);
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+
+            var snapshot = new MatchService().GetMatchSnapshot(firstPlayer.username);
+
+            Assert.That(snapshot.Scores[0].PersonalRecordStatus, Is.EqualTo(PersonalRecordStatus.SaveFailed));
+        }
+
+        [Test]
+        public void TestResolveRestoredMatchDoesNotSavePersonalRecord()
+        {
+            CreateTimeTrialRoom();
+            coordinator.BeginMatch(room.RoomId);
+            MatchCallbackRegistry.RestoreMatch(room.RoomId, RestoredMatchState());
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+
+            Assert.That(TestDatabase.GetTimeRecords(firstPlayer.player_id), Is.Empty);
+        }
+
+        [Test]
+        public void TestResolveRestoredMatchSnapshotReportsNoRecordSaved()
+        {
+            CreateTimeTrialRoom();
+            coordinator.BeginMatch(room.RoomId);
+            MatchCallbackRegistry.RestoreMatch(room.RoomId, RestoredMatchState());
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+
+            var snapshot = new MatchService().GetMatchSnapshot(firstPlayer.username);
+
+            Assert.That(snapshot.Scores[0].PersonalRecordStatus, Is.EqualTo(PersonalRecordStatus.NotSaved));
+        }
+
+        [Test]
+        public void TestResolveRestoredMatchResultReportsNoRecordSaved()
+        {
+            CreateTimeTrialRoom();
+            coordinator.BeginMatch(room.RoomId);
+            MatchCallbackRegistry.RestoreMatch(room.RoomId, RestoredMatchState());
+            coordinator.Resolve(info, WinnerResult(firstPlayer.username, TriesFirst));
+            var finalResult = WinnerResult(firstPlayer.username, TriesFirst);
+
+            coordinator.Resolve(info, finalResult);
+
+            Assert.That(finalResult.Scores[0].PersonalRecordStatus, Is.EqualTo(PersonalRecordStatus.NotSaved));
         }
 
         [Test]
@@ -489,6 +586,11 @@ namespace MasterMind_Server.Tests
             return new MatchRepository().GetParticipation(firstPlayer.username);
         }
 
+        private static MatchState RestoredMatchState()
+        {
+            return new MatchState(FirstRoundNumber, new Dictionary<string, int>());
+        }
+
         private MatchRoundRecord Persisted()
         {
             return new MatchRoundStateRepository().GetAll().SingleOrDefault(record => record.RoomId == room.RoomId);
@@ -546,6 +648,19 @@ namespace MasterMind_Server.Tests
             MatchRoundScheduler.Cancel(roomId);
             MatchCallbackRegistry.TryCancelMatch(roomId);
             MatchCallbackRegistry.TryAbandonRound(roomId);
+        }
+
+        private sealed class FailingRecordsRepository : IRecordsRepository
+        {
+            public IReadOnlyCollection<string> SaveTriesRecords(IReadOnlyDictionary<string, int> bestTriesByUsername)
+            {
+                throw new EntityException("Record persistence failed.");
+            }
+
+            public IReadOnlyCollection<string> SaveTimeRecords(IReadOnlyDictionary<string, int> bestSecondsByUsername)
+            {
+                throw new EntityException("Record persistence failed.");
+            }
         }
     }
 }

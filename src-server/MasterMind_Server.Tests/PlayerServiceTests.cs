@@ -39,13 +39,13 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
-        public void TestRegisterPlayerSmtpUnreachableReturnsSuccess()
+        public void TestRegisterPlayerSmtpUnreachableReturnsSuccessEmailFailed()
         {
             PlayerContract player = TestDataFactory.CreateContractPlayer();
 
             string result = playerService.RegisterPlayer(player);
 
-            Assert.That(result, Is.EqualTo(RepositoriesMessages.Success.ToString()));
+            Assert.That(result, Is.EqualTo("SuccessEmailFailed"));
         }
 
         [Test]
@@ -183,13 +183,14 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
-        public void TestLoginPlayerSmtpUnreachableReturnsTrue()
+        public void TestLoginPlayerSmtpUnreachableThrowsSmtpServerError()
         {
             PlayerEntity existingPlayer = TestDataFactory.CreatePlayer();
 
-            bool result = playerService.LoginPlayer(existingPlayer.username, TestDataFactory.DefaultPassword);
+            var fault = Assert.Throws<FaultException<ErrorMessage>>(
+                () => playerService.LoginPlayer(existingPlayer.username, TestDataFactory.DefaultPassword));
 
-            Assert.That(result, Is.True);
+            Assert.That(fault.Detail.Message, Is.EqualTo(ErrorMessages.SmtpServerError.ToString()));
         }
 
         [Test]

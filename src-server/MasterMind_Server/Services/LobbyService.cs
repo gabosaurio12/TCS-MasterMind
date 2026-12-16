@@ -59,6 +59,11 @@ namespace MasterMind_Server.Services
             {
                 throw BuildDatabaseFault(ex);
             }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
         }
 
         public string ChangePlayerStatus(PlayerStatus status)

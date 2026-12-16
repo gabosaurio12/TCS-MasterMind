@@ -12,7 +12,7 @@ namespace MasterMind_Server.Tests.TestSupport
     {
         private static readonly TimeSpan BindingTimeout = TimeSpan.FromSeconds(10);
         private static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(1);
-        private static readonly TimeSpan ReliableInactivityTimeout = TimeSpan.FromSeconds(8);
+        private static readonly TimeSpan ReliableInactivityTimeout = TimeSpan.FromSeconds(1);
 
         private readonly ServiceHost host;
         private readonly NetTcpBinding binding;
