@@ -39,6 +39,16 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
+        public void TestSaveTimeRecordsReportsStoredUsername()
+        {
+            Player player = TestDataFactory.CreatePlayer();
+
+            var savedUsernames = recordsRepository.SaveTimeRecords(BuildBestTries(player.username, 40));
+
+            Assert.That(savedUsernames, Does.Contain(player.username));
+        }
+
+        [Test]
         public void TestSaveTriesRecordsCreatesBestValue()
         {
             Player player = TestDataFactory.CreatePlayer();
@@ -72,6 +82,29 @@ namespace MasterMind_Server.Tests
             recordsRepository.SaveTriesRecords(BuildBestTries(player.username, 9));
 
             Assert.That(TestDatabase.GetTriesRecords(player.player_id), Is.EqualTo(new[] { 3, 4, 5 }));
+        }
+
+        [Test]
+        public void TestSaveTriesRecordsReportsUsernameWhenRecordIsInTopThree()
+        {
+            Player player = TestDataFactory.CreatePlayer();
+
+            var savedUsernames = recordsRepository.SaveTriesRecords(BuildBestTries(player.username, 5));
+
+            Assert.That(savedUsernames, Does.Contain(player.username));
+        }
+
+        [Test]
+        public void TestSaveTriesRecordsDoesNotReportUsernameWhenRecordIsOutsideTopThree()
+        {
+            Player player = TestDataFactory.CreatePlayer();
+            recordsRepository.SaveTriesRecords(BuildBestTries(player.username, 3));
+            recordsRepository.SaveTriesRecords(BuildBestTries(player.username, 4));
+            recordsRepository.SaveTriesRecords(BuildBestTries(player.username, 5));
+
+            var savedUsernames = recordsRepository.SaveTriesRecords(BuildBestTries(player.username, 9));
+
+            Assert.That(savedUsernames, Does.Not.Contain(player.username));
         }
 
         [Test]

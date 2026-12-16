@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
+using System.Linq;
 
 namespace MasterMind_Server.Services.MatchHelpers
 {
@@ -15,8 +16,17 @@ namespace MasterMind_Server.Services.MatchHelpers
     {
         private static readonly ILog logger = LogManager.GetLogger(typeof(MatchRoundCoordinator));
         private readonly IMatchRepository matchRepository = new MatchRepository();
-        private readonly IRecordsRepository recordsRepository = new RecordsRepository();
+        private readonly IRecordsRepository recordsRepository;
         private readonly MatchRoundPersistence persistence = new MatchRoundPersistence();
+
+        public MatchRoundCoordinator() : this(new RecordsRepository())
+        {
+        }
+
+        internal MatchRoundCoordinator(IRecordsRepository recordsRepository)
+        {
+            this.recordsRepository = recordsRepository;
+        }
 
         public void BeginMatch(int roomId)
         {
@@ -33,7 +43,7 @@ namespace MasterMind_Server.Services.MatchHelpers
             var bestTries = MatchCallbackRegistry.ApplyRoundOutcome(info.RoomId, result);
             if (result.IsMatchOver)
             {
-                FinishMatch(info, bestTries);
+                FinishMatch(info, bestTries, result);
             }
             else
             {
@@ -137,56 +147,102 @@ namespace MasterMind_Server.Services.MatchHelpers
             }
         }
 
-        private void FinishMatch(MatchRoomInfo info, IReadOnlyDictionary<string, int> bestTries)
+        private void FinishMatch(
+            MatchRoomInfo info,
+            IReadOnlyDictionary<string, int> bestTries,
+            RoundResult result)
         {
             persistence.Delete(info.RoomId);
-            if (info.IsTimeTrial)
+            MatchState match = MatchCallbackRegistry.GetMatch(info.RoomId);
+            IReadOnlyDictionary<string, PersonalRecordStatus> statuses;
+            if (match?.WasRestored == true)
             {
-                SaveTimeRecords(MatchCallbackRegistry.GetMatch(info.RoomId)?.GetBestSeconds());
-                return;
+                statuses = BuildNotSavedRecordStatuses(info);
+            }
+            else if (info.IsTimeTrial)
+            {
+                statuses = SaveRecords(match?.GetBestSeconds(), recordsRepository.SaveTimeRecords);
+            }
+            else
+            {
+                statuses = SaveRecords(bestTries, recordsRepository.SaveTriesRecords);
             }
 
-            SaveRecords(bestTries);
+            match?.SetPersonalRecordStatuses(statuses);
+            SetResultRecordStatuses(result, match);
         }
 
-        private void SaveTimeRecords(IReadOnlyDictionary<string, int> bestSeconds)
+        private static void SetResultRecordStatuses(RoundResult result, MatchState match)
         {
+            foreach (PlayerScore score in result.Scores)
+            {
+                score.PersonalRecordStatus = match?.GetPersonalRecordStatus(score.Username)
+                    ?? PersonalRecordStatus.Unknown;
+            }
+        }
+
+        private static IReadOnlyDictionary<string, PersonalRecordStatus> BuildNotSavedRecordStatuses(
+            MatchRoomInfo info)
+        {
+            return new Dictionary<string, PersonalRecordStatus>(StringComparer.OrdinalIgnoreCase)
+            {
+                [info.PlayerOneUsername] = PersonalRecordStatus.NotSaved,
+                [info.PlayerTwoUsername] = PersonalRecordStatus.NotSaved
+            };
+        }
+
+        private static IReadOnlyDictionary<string, PersonalRecordStatus> SaveRecords(
+            IReadOnlyDictionary<string, int> records,
+            Func<IReadOnlyDictionary<string, int>, IReadOnlyCollection<string>> saveRecords)
+        {
+            records = records ?? new Dictionary<string, int>();
             try
             {
-                recordsRepository.SaveTimeRecords(bestSeconds);
+                IReadOnlyCollection<string> savedUsernames = saveRecords(records);
+                return BuildRecordStatuses(records, savedUsernames);
             }
             catch (EntityException ex)
             {
                 logger.Error(ex);
+                return BuildFailedRecordStatuses(records);
             }
             catch (DbUpdateException ex)
             {
                 logger.Error(ex);
+                return BuildFailedRecordStatuses(records);
             }
             catch (SqlException ex)
             {
                 logger.Error(ex);
+                return BuildFailedRecordStatuses(records);
             }
         }
 
-        private void SaveRecords(IReadOnlyDictionary<string, int> bestTries)
+        private static IReadOnlyDictionary<string, PersonalRecordStatus> BuildRecordStatuses(
+            IReadOnlyDictionary<string, int> records,
+            IReadOnlyCollection<string> savedUsernames)
         {
-            try
+            var statuses = new Dictionary<string, PersonalRecordStatus>(StringComparer.OrdinalIgnoreCase);
+            foreach (string username in records.Keys)
             {
-                recordsRepository.SaveTriesRecords(bestTries);
+                statuses[username] = savedUsernames.Contains(username, StringComparer.OrdinalIgnoreCase)
+                    ? PersonalRecordStatus.Saved
+                    : PersonalRecordStatus.NotApplicable;
             }
-            catch (EntityException ex)
+
+            return statuses;
+        }
+
+        private static IReadOnlyDictionary<string, PersonalRecordStatus> BuildFailedRecordStatuses(
+            IReadOnlyDictionary<string, int> records)
+        {
+            var statuses = new Dictionary<string, PersonalRecordStatus>(StringComparer.OrdinalIgnoreCase);
+            foreach (string username in records.Keys)
             {
-                logger.Error(ex);
+                statuses[username] = PersonalRecordStatus.SaveFailed;
             }
-            catch (DbUpdateException ex)
-            {
-                logger.Error(ex);
-            }
-            catch (SqlException ex)
-            {
-                logger.Error(ex);
-            }
+
+            return statuses;
         }
     }
 }

@@ -164,7 +164,7 @@ namespace MasterMind_Server.Services
                     return new MatchSnapshot { Scores = new PlayerScore[0] };
                 }
 
-                return BuildSnapshot(matchRepository.GetRoomInfo(participation.RoomId));
+                return BuildSnapshot(matchRepository.GetRoomInfo(participation.RoomId), username);
             }
             catch (InvalidOperationException ex)
             {
@@ -292,7 +292,7 @@ namespace MasterMind_Server.Services
             }
         }
 
-        private static MatchSnapshot BuildSnapshot(MatchRoomInfo info)
+        private static MatchSnapshot BuildSnapshot(MatchRoomInfo info, string username)
         {
             var round = MatchCallbackRegistry.GetRound(info.RoomId);
             var match = MatchCallbackRegistry.GetMatch(info.RoomId);
@@ -303,13 +303,19 @@ namespace MasterMind_Server.Services
 
             return new MatchSnapshot
             {
-                IsActive = true,
+                IsActive = !match.IsMatchOver,
+                IsMatchOver = match.IsMatchOver,
                 IsTimeTrial = info.IsTimeTrial,
                 IsClockRunning = round.IsClockRunning,
                 RemainingMs = round.GetRemainingMs(),
                 RoundNumber = match.RoundNumber,
                 Scores = new[] { info.PlayerOneUsername, info.PlayerTwoUsername }
-                    .Select(name => new PlayerScore { Username = name, Points = match.GetPoints(name) })
+                    .Select(name => new PlayerScore
+                    {
+                        Username = name,
+                        Points = match.GetPoints(name),
+                        PersonalRecordStatus = match.GetPersonalRecordStatus(name)
+                    })
                     .ToArray()
             };
         }

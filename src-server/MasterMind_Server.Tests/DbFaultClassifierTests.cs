@@ -226,6 +226,22 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
+        public void TestClassifyCatalogErrorReturnsCatalogError()
+        {
+            var exception = new InvalidOperationException(ErrorMessages.CatalogError.ToString());
+
+            Assert.That(DbFaultClassifier.Classify(exception), Is.EqualTo(ErrorMessages.CatalogError));
+        }
+
+        [Test]
+        public void TestIsCatalogErrorWithOtherMessageReturnsFalse()
+        {
+            var exception = new InvalidOperationException(ErrorMessages.RoomNotFound.ToString());
+
+            Assert.That(DbFaultClassifier.IsCatalogError(exception), Is.False);
+        }
+
+        [Test]
         public void TestClassifyDoesNotModifyInputException()
         {
             var exception = SqlExceptionFactory.Create(53);

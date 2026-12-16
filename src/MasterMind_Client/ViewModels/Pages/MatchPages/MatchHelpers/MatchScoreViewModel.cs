@@ -33,6 +33,12 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
             OpponentLights = BuildLights(opponent?.Points ?? 0);
         }
 
+        public PersonalRecordStatus GetPersonalRecordStatus(IEnumerable<PlayerScore> scores, string username)
+        {
+            var playerScore = scores?.FirstOrDefault(score => IsSameUser(score.Username, username));
+            return playerScore?.PersonalRecordStatus ?? PersonalRecordStatus.Unknown;
+        }
+
         private static bool IsSameUser(string first, string second)
         {
             return string.Equals(first, second, StringComparison.OrdinalIgnoreCase);

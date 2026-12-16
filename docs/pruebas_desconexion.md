@@ -20,8 +20,9 @@ Cada caso indica su modo en el título y, si el resultado difiere, sus esperados
 
 | Concepto | Valor |
 | --- | --- |
-| Reintento de reconexión del cliente | 10 s, un intento por segundo |
-| Gracia de partida en el servidor | 10 s |
+| Detección de inactividad WCF del servicio Match | 1 s |
+| Reintento de reconexión del cliente | 10 s desde la detección del fallo, primer intento inmediato y después uno por segundo |
+| Gracia de partida en el servidor | 15 s |
 | Gracia de lobby (sala) en el servidor | 15 s |
 | Duración de contrarreloj | Fácil 60 s, Normal 30 s, Difícil 15 s, Enigma 10 s |
 
@@ -45,8 +46,8 @@ Cada caso indica su modo en el título y, si el resultado difiere, sus esperados
 
 ## Resultados esperados generales
 
-- Un cliente que no alcanza al servidor en 10 s vuelve a **MainPage** con "El servidor está desconectado". Este resultado es igual en ambos modos.
-- Si la partida se cancela por la gracia de 10 s del servidor, el rival vuelve a **RoomPage** con "La partida se canceló y nadie gana". No hay ganador ni records.
+- Cuando se detecta la caída del canal, aparece "Reconectando con el servidor" antes de iniciar los reintentos. La detección por inactividad WCF puede tardar hasta 1 s; después, el cliente reintenta durante 10 s. Si no reconecta, vuelve a **MainPage** con el estado no verificable. Este resultado es igual en ambos modos.
+- Si la partida se cancela por la gracia de 15 s del servidor, el rival vuelve a **RoomPage** con "La partida se canceló y nadie gana". No hay ganador ni records.
 - Un jugador que perdió la conexión sale de la sala. Si reconecta después de la cancelación, llega a **RoomsPage**.
 
 ## Detalle de casos
@@ -55,9 +56,9 @@ Cada caso indica su modo en el título y, si el resultado difiere, sus esperados
 
 **Intentos (`MatchTriesViewModel`)**
 1. Partida activa; ambos envían intentos.
-2. Apagar la red del servidor y esperar más de 10 s en ambos clientes.
+2. Apagar la red del servidor y esperar más de 15 s en ambos clientes.
 
-Esperado: ambos vuelven a **MainPage** con "El servidor está desconectado".
+Esperado: ambos muestran "Reconectando con el servidor" y, si no reconectan tras la ventana de 10 s, vuelven a **MainPage** con el estado no verificable.
 Al restaurar la red, la partida no debe seguir activa: ambos quedan fuera de la sala.
 
 Resultado: ambos vuelven a **MainPage** con "El servidor está desconectado".
@@ -65,9 +66,9 @@ Al restaurar la red, ambos pueden unirse de nuevo a la misma sala.
 
 **Contrarreloj (`MatchTimeTrialViewModel`)**
 1. Reloj corriendo en ambos.
-2. Apagar la red del servidor y esperar más de 10 s en ambos clientes.
+2. Apagar la red del servidor y esperar más de 15 s en ambos clientes.
 
-Esperado: ambos vuelven a **MainPage** con "El servidor está desconectado".
+Esperado: ambos muestran "Reconectando con el servidor" y, si no reconectan tras la ventana de 10 s, vuelven a **MainPage** con el estado no verificable.
 Al reiniciar el servidor con la red restaurada, la ronda vencida se resuelve como empate (`MatchRestorer`). La sala no debe quedar con el reloj en 00:00.
 
 Resultado: Al abrir por primera vez la sala se quedaron ambos jugadores esperando. Nunca inició el contador.

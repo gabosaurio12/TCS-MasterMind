@@ -6,6 +6,7 @@ using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
 {
@@ -45,6 +46,12 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
         public static bool IsConnectionFailure(Exception exception)
         {
             return exception is CommunicationException || exception is TimeoutException;
+        }
+
+        public void NotifyConnectionFailure(Exception exception)
+        {
+            logger.WarnFormat("A match operation failed with {0}.", exception.GetType().Name);
+            QueueReconnect();
         }
 
         public async Task UnsubscribeAsync(string username)
@@ -91,10 +98,18 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
 
         private void OnChannelLost(object sender, EventArgs e)
         {
-            Application.Current?.Dispatcher.BeginInvoke((Action)(async () => await ReconnectAsync()));
+            logger.Warn("The match WCF channel was closed or faulted.");
+            QueueReconnect();
         }
 
-        private async Task ReconnectAsync()
+        private void QueueReconnect()
+        {
+            Application.Current?.Dispatcher.BeginInvoke(
+                DispatcherPriority.Normal,
+                new Action(BeginReconnect));
+        }
+
+        private void BeginReconnect()
         {
             if (disposed || isReconnecting)
             {
@@ -103,6 +118,19 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers
 
             isReconnecting = true;
             listener.OnReconnectingChanged(true);
+
+            Application.Current?.Dispatcher.BeginInvoke(
+                DispatcherPriority.Background,
+                new Action(async () => await ReconnectAsync()));
+        }
+
+        private async Task ReconnectAsync()
+        {
+            if (disposed)
+            {
+                return;
+            }
+
             DetachChannelEvents(Client);
             Client.Abort();
             MatchSession session = await reconnector.ReconnectAsync(username, lifetime.Token);

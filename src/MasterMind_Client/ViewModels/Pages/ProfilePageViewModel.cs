@@ -233,6 +233,7 @@ namespace MasterMind_Client.ViewModels.Pages
                     break;
                 case "DataBaseError":
                 case "DbServerError":
+                case "CatalogError":
                     dialogService.ShowServerError(detailMessage);
                     break;
                 default:

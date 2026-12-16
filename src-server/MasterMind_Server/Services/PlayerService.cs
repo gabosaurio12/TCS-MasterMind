@@ -13,6 +13,7 @@ using System.Data.SqlClient;
 using System.ServiceModel;
 using MasterMind_Server.Services.ClassHelpers;
 using MasterMind_Server.Services.PlayerHelpers;
+using System;
 
 namespace MasterMind_Server.Services
 {
@@ -248,6 +249,11 @@ namespace MasterMind_Server.Services
                 ThrowIfReportRejected(result);
             }
             catch (EntityException ex)
+            {
+                logger.Error(ex);
+                throw BuildFault(DbFaultClassifier.Classify(ex));
+            }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
             {
                 logger.Error(ex);
                 throw BuildFault(DbFaultClassifier.Classify(ex));

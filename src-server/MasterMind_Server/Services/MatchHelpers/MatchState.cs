@@ -16,6 +16,10 @@ namespace MasterMind_Server.Services.MatchHelpers
             new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, int> bestSecondsByUser =
             new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, PersonalRecordStatus> personalRecordStatusesByUser =
+            new Dictionary<string, PersonalRecordStatus>(StringComparer.OrdinalIgnoreCase);
+        private readonly bool wasRestored;
+        private bool arePersonalRecordStatusesFinalized;
         private int roundNumber = 1;
 
         public MatchState()
@@ -25,6 +29,7 @@ namespace MasterMind_Server.Services.MatchHelpers
         public MatchState(int roundNumber, IReadOnlyDictionary<string, int> points)
         {
             this.roundNumber = roundNumber;
+            wasRestored = true;
             foreach (var entry in points)
             {
                 pointsByUser[entry.Key] = entry.Value;
@@ -41,6 +46,19 @@ namespace MasterMind_Server.Services.MatchHelpers
                 }
             }
         }
+
+        public bool IsMatchOver
+        {
+            get
+            {
+                lock (sync)
+                {
+                    return pointsByUser.Values.Any(points => points >= PointsToWinMatch);
+                }
+            }
+        }
+
+        public bool WasRestored => wasRestored;
 
         public void RecordWinnerSeconds(string username, int seconds)
         {
@@ -59,6 +77,35 @@ namespace MasterMind_Server.Services.MatchHelpers
             lock (sync)
             {
                 return new Dictionary<string, int>(bestSecondsByUser, StringComparer.OrdinalIgnoreCase);
+            }
+        }
+
+        public PersonalRecordStatus GetPersonalRecordStatus(string username)
+        {
+            lock (sync)
+            {
+                if (!arePersonalRecordStatusesFinalized)
+                {
+                    return PersonalRecordStatus.Unknown;
+                }
+
+                PersonalRecordStatus status;
+                return personalRecordStatusesByUser.TryGetValue(username ?? string.Empty, out status)
+                    ? status
+                    : PersonalRecordStatus.NotApplicable;
+            }
+        }
+
+        public void SetPersonalRecordStatuses(IReadOnlyDictionary<string, PersonalRecordStatus> statuses)
+        {
+            lock (sync)
+            {
+                foreach (var entry in statuses)
+                {
+                    personalRecordStatusesByUser[entry.Key] = entry.Value;
+                }
+
+                arePersonalRecordStatusesFinalized = true;
             }
         }
 

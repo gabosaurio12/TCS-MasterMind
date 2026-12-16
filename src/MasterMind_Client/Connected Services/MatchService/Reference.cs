@@ -57,7 +57,7 @@ namespace MasterMind_Client.MatchService {
             }
         }
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="CodeTry", Namespace="http://schemas.datacontract.org/2004/07/MasterMind_Server.Contracts")]
@@ -361,7 +361,10 @@ namespace MasterMind_Client.MatchService {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int PointsField;
-        
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private MasterMind_Client.MatchService.PersonalRecordStatus PersonalRecordStatusField;
+
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private string UsernameField;
         
@@ -387,7 +390,20 @@ namespace MasterMind_Client.MatchService {
                 }
             }
         }
-        
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public MasterMind_Client.MatchService.PersonalRecordStatus PersonalRecordStatus {
+            get {
+                return this.PersonalRecordStatusField;
+            }
+            set {
+                if ((this.PersonalRecordStatusField.Equals(value) != true)) {
+                    this.PersonalRecordStatusField = value;
+                    this.RaisePropertyChanged("PersonalRecordStatus");
+                }
+            }
+        }
+
         [System.Runtime.Serialization.DataMemberAttribute()]
         public string Username {
             get {
@@ -411,18 +427,36 @@ namespace MasterMind_Client.MatchService {
         }
     }
     
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PersonalRecordStatus", Namespace="http://schemas.datacontract.org/2004/07/MasterMind_Server.Contracts")]
+    public enum PersonalRecordStatus {
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Unknown,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Saved,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        SaveFailed,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        NotApplicable,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        NotSaved,
+    }
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="MatchSnapshot", Namespace="http://schemas.datacontract.org/2004/07/MasterMind_Server.Contracts")]
     [System.SerializableAttribute()]
     public partial class MatchSnapshot : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
-        
+
         [System.NonSerializedAttribute()]
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
+
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private bool IsActiveField;
-        
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private bool IsMatchOverField;
+
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private bool IsClockRunningField;
         
@@ -460,7 +494,20 @@ namespace MasterMind_Client.MatchService {
                 }
             }
         }
-        
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool IsMatchOver {
+            get {
+                return this.IsMatchOverField;
+            }
+            set {
+                if ((this.IsMatchOverField.Equals(value) != true)) {
+                    this.IsMatchOverField = value;
+                    this.RaisePropertyChanged("IsMatchOver");
+                }
+            }
+        }
+
         [System.Runtime.Serialization.DataMemberAttribute()]
         public bool IsClockRunning {
             get {

@@ -117,6 +117,7 @@
     <Compile Include="LobbyServiceTests.cs" />
     <Compile Include="ProfanityFilterTests.cs" />
     <Compile Include="CodeServiceTests.cs" />
+    <Compile Include="CatalogLookupTests.cs" />
     <Compile Include="DbFaultClassifierTests.cs" />
     <Compile Include="EmailTemplateReaderTests.cs" />
     <Compile Include="InvitationEmailBuilderTests.cs" />

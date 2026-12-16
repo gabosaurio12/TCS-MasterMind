@@ -306,6 +306,7 @@
     <Compile Include="ErrorMessages\ErrorMessages.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Repositories\ClassHelpers\CatalogLookup.cs" />
     <Compile Include="Repositories\ClassHelpers\GuestNamePolicy.cs" />
     <Compile Include="Repositories\ClassHelpers\RoomCreationData.cs" />
     <Compile Include="Services\GuestHelpers\GuestDeleter.cs" />

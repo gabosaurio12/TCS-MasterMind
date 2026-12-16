@@ -33,6 +33,11 @@ namespace MasterMind_Server.Services
                 logger.Error(ex);
                 throw BuildDatabaseFault(ex);
             }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
         }
 
         public RoomCreationResult CreateRoom(Room room)
@@ -48,6 +53,11 @@ namespace MasterMind_Server.Services
                 throw BuildDatabaseFault(ex);
             }
             catch (DbUpdateException ex)
+            {
+                logger.Error(ex);
+                throw BuildDatabaseFault(ex);
+            }
+            catch (InvalidOperationException ex) when (DbFaultClassifier.IsCatalogError(ex))
             {
                 logger.Error(ex);
                 throw BuildDatabaseFault(ex);
