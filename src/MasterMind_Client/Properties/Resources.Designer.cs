@@ -394,6 +394,15 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to El servidor está desconectado. Tendrá que cerrar la aplicación y volver a iniciar sesión como invitado para poder jugar (o como un jugador registrado).
+        /// </summary>
+        public static string ErrorNotification_ServerDisconnectionForGuest {
+            get {
+                return ResourceManager.GetString("ErrorNotification_ServerDisconnectionForGuest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to El servidor de correo no está disponible, por lo que no se pudo enviar el código de verificación..
         /// </summary>
         public static string ErrorNotification_SmtpServerError {
@@ -808,7 +817,7 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tu rival perdió la conexión y la partida no se registró. ¡Ganas por defecto!.
+        ///   Looks up a localized string similar to Tu rival perdió la conexión. La partida se canceló y nadie gana..
         /// </summary>
         public static string MatchTries_OpponentConnectionLost {
             get {

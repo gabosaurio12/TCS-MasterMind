@@ -146,7 +146,14 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
         public void OnConnectionLost()
         {
             CloseRound();
-            dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+            if (CurrentPlayer.Instance.IsGuest)
+            {
+                dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnectionForGuest);
+            }
+            else
+            {
+                dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+            }
             NavigateToMainPage();
         }
 
@@ -502,23 +509,21 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTries
 
         private void StartNextRound()
         {
-            if (disposed)
+            if (!disposed)
             {
-                return;
-            }
+                foreach (var row in TriesRows)
+                {
+                    row.Clear();
+                }
 
-            foreach (var row in TriesRows)
-            {
-                row.Clear();
+                currentRowIndex = 0;
+                pendingResult = null;
+                lastCode = null;
+                isRoundClosed = false;
+                isFinished = false;
+                RemainingTries = maxTries;
+                CommandManager.InvalidateRequerySuggested();
             }
-
-            currentRowIndex = 0;
-            pendingResult = null;
-            lastCode = null;
-            isRoundClosed = false;
-            isFinished = false;
-            RemainingTries = maxTries;
-            CommandManager.InvalidateRequerySuggested();
         }
 
         private void ReturnToRoom()

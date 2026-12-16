@@ -465,14 +465,12 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
 
         private void EndRoundForOpponent(string message)
         {
-            if (disposed || isRoundClosed)
+            if (!disposed && !isRoundClosed)
             {
-                return;
+                CloseRound();
+                dialogService.CloseMatchMenu();
+                dialogService.ShowSuccess(message, ReturnToRoom);
             }
-
-            CloseRound();
-            dialogService.CloseMatchMenu();
-            dialogService.ShowSuccess(message, ReturnToRoom);
         }
 
         private void CloseRound()
@@ -557,7 +555,14 @@ namespace MasterMind_Client.ViewModels.Pages.MatchPages.MatchTimeTrial
         public void OnConnectionLost()
         {
             CloseRound();
-            dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+            if (CurrentPlayer.Instance.IsGuest)
+            {
+                dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnectionForGuest);
+            }
+            else
+            {
+                dialogService.ShowError(Properties.Resources.ErrorNotification_ServerDisconnected);
+            }
             NavigateToMainPage();
         }
 

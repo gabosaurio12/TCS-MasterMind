@@ -766,9 +766,9 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <None Include=".env" Condition="Exists('.env')">
+    <Content Include=".env" Condition="Exists('.env')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    </Content>
     <None Include=".env.example" />
     <None Include="App.config" />
   </ItemGroup>

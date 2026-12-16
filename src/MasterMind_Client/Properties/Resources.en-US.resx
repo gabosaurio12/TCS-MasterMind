@@ -570,4 +570,7 @@
   <data name="ErrorNotification_PlayerAlreadyLoggedIn" xml:space="preserve">
     <value>There is already a player playing with this account</value>
   </data>
+  <data name="ErrorNotification_ServerDisconnectionForGuest" xml:space="preserve">
+    <value>The server is disconnected. You'll have to close the game and login again as a guest to be able to play (or as a registered player)</value>
+  </data>
 </root>

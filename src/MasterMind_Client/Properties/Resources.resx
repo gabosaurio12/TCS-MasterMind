@@ -570,4 +570,7 @@
   <data name="ErrorNotification_PlayerAlreadyLoggedIn" xml:space="preserve">
     <value>Ya hay un usuario jugando con esta cuenta</value>
   </data>
+  <data name="ErrorNotification_ServerDisconnectionForGuest" xml:space="preserve">
+    <value>El servidor está desconectado. Tendrá que cerrar la aplicación y volver a iniciar sesión como invitado para poder jugar (o como un jugador registrado)</value>
+  </data>
 </root>
