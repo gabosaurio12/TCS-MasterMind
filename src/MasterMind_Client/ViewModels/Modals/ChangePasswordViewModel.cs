@@ -83,7 +83,7 @@ namespace MasterMind_Client.ViewModels.Modals
                 return false;
             }
 
-            if (!PasswordValidator.IsValid(Password))
+            if (!PlayerValidator.IsPasswordValid(Password))
             {
                 dialogService.ShowError(Properties.Resources.ErrorNotification_InvalidPassword);
                 return false;

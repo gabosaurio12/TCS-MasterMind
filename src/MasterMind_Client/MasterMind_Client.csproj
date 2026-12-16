@@ -403,8 +403,7 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Helpers\UtilsUI.cs" />
-    <Compile Include="Helpers\PasswordValidator.cs" />
-    <Compile Include="Helpers\UsernameValidator.cs" />
+    <Compile Include="Helpers\PlayerValidator.cs" />
     <Compile Include="ViewModels\Modals\GuestNameViewModel.cs" />
     <Compile Include="AvatarManagement\AvatarImageCompressor.cs" />
     <Compile Include="AvatarManagement\AvatarCache.cs" />

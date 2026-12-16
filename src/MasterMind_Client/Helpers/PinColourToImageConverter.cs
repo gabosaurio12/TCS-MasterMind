@@ -1,4 +1,4 @@
-using MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers;
+﻿using MasterMind_Client.ViewModels.Pages.MatchPages.MatchHelpers;
 using System;
 using System.Globalization;
 using System.Windows;

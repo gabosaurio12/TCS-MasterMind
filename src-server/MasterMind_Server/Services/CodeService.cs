@@ -6,16 +6,13 @@ using MasterMind_Server.Services.EmailHelpers;
 using MasterMind_Server.Services.ErrorHelpers;
 using System;
 using System.Data.Entity.Core;
-using System.Net.Mail;
 using System.ServiceModel;
-using System.Threading.Tasks;
 
 namespace MasterMind_Server.Services
 {
     internal class CodeService : ICodeService
     {
         private readonly static ILog logger = LogManager.GetLogger(typeof(CodeService));
-        private const string CodeCouldNotBeEmailedMessage = "The verification code could not be emailed.";
 
         public bool AuthVerificationCode(string username, string code)
         {
@@ -46,7 +43,7 @@ namespace MasterMind_Server.Services
 
                 if (!String.IsNullOrWhiteSpace(email))
                 {
-                    SendCodeEmailInBackground(email, code);
+                    SendCodeEmailOrRollback(playerId, email, code);
                 }
             }
             catch (EntityException ex)
@@ -56,12 +53,7 @@ namespace MasterMind_Server.Services
             }
         }
 
-        private static void SendCodeEmailInBackground(string email, string code)
-        {
-            Task.Run(() => SendCodeEmail(email, code));
-        }
-
-        private static void SendCodeEmail(string email, string code)
+        private static void SendCodeEmailOrRollback(int playerId, string email, string code)
         {
             try
             {
@@ -69,19 +61,9 @@ namespace MasterMind_Server.Services
             }
             catch (FaultException<ErrorMessage> ex)
             {
-                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
-            }
-            catch (SmtpException ex)
-            {
-                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
-            }
-            catch (FormatException ex)
-            {
-                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
-            }
-            catch (InvalidOperationException ex)
-            {
-                logger.Warn(CodeCouldNotBeEmailedMessage, ex);
+                logger.Warn("The verification code was discarded because its email could not be sent.", ex);
+                VerificationCodeRepository.DeleteVerificationCode(playerId, code);
+                throw;
             }
         }
 

@@ -74,6 +74,18 @@ namespace MasterMind_Server.Repositories
             return code;
         }
 
+        public static void DeleteVerificationCode(int playerId, string code)
+        {
+            using (var context = new MasterMindEntities(true))
+            {
+                var codes = context.VerificationCode
+                    .Where(vc => vc.player_id == playerId && vc.verification_code == code)
+                    .ToList();
+                context.VerificationCode.RemoveRange(codes);
+                context.SaveChanges();
+            }
+        }
+
         public static bool AuthVerificationCode(string username, string code)
         {
 #if DEBUG

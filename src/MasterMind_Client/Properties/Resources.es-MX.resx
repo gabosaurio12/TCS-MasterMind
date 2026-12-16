@@ -186,6 +186,9 @@
   <data name="SuccessNotification_Register" xml:space="preserve">
     <value>¡Tu cuenta fue registrada con éxito! Se envió un correo de verificación a tu correo</value>
   </data>
+  <data name="SuccessNotification_RegisterEmailFailed" xml:space="preserve">
+    <value>Tu cuenta fue registrada, pero no se pudo enviar el código de verificación a tu correo. Usa la opción de reenviar el código.</value>
+  </data>
   <data name="UI_Continue" xml:space="preserve">
     <value>Continuar</value>
   </data>

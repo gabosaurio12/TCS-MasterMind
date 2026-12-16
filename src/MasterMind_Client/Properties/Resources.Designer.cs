@@ -1312,6 +1312,15 @@ namespace MasterMind_Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Tu cuenta fue registrada, pero no se pudo enviar el código de verificación a tu correo. Usa la opción de reenviar el código.
+        /// </summary>
+        public static string SuccessNotification_RegisterEmailFailed {
+            get {
+                return ResourceManager.GetString("SuccessNotification_RegisterEmailFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to ¡Éxito!.
         /// </summary>
         public static string SuccessNotification_Title {
