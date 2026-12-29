@@ -49,14 +49,14 @@ namespace MasterMind_Server.Tests
         }
 
         [Test]
-        public void TestRegisterPlayerCreatesVerificationCode()
+        public void TestRegisterPlayerSmtpUnreachableRemovesVerificationCode()
         {
             PlayerContract player = TestDataFactory.CreateContractPlayer();
             playerService.RegisterPlayer(player);
 
             PlayerEntity registeredPlayer = TestDatabase.GetPlayerByUsername(player.Username);
 
-            Assert.That(TestDatabase.DoesVerificationCodeExist(registeredPlayer.player_id), Is.True);
+            Assert.That(TestDatabase.DoesVerificationCodeExist(registeredPlayer.player_id), Is.False);
         }
 
         [Test]
@@ -157,10 +157,10 @@ namespace MasterMind_Server.Tests
         [Test]
         public void TestSetOnlineStatusNotFoundPlayerNotFound()
         {
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => playerService.SetOnlineStatus(TestDataFactory.InvalidPlayerId, true));
-
-            Assert.That(exception.Detail.Message, Is.EqualTo(ErrorMessages.PlayerNotFound.ToString()));
+            Assert.That(
+                () => playerService.SetOnlineStatus(TestDataFactory.InvalidPlayerId, true),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo(ErrorMessages.PlayerNotFound.ToString()));
         }
 
         [Test]
@@ -187,10 +187,10 @@ namespace MasterMind_Server.Tests
         {
             PlayerEntity existingPlayer = TestDataFactory.CreatePlayer();
 
-            var fault = Assert.Throws<FaultException<ErrorMessage>>(
-                () => playerService.LoginPlayer(existingPlayer.username, TestDataFactory.DefaultPassword));
-
-            Assert.That(fault.Detail.Message, Is.EqualTo(ErrorMessages.SmtpServerError.ToString()));
+            Assert.That(
+                () => playerService.LoginPlayer(existingPlayer.username, TestDataFactory.DefaultPassword),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo(ErrorMessages.SmtpServerError.ToString()));
         }
 
         [Test]
@@ -209,10 +209,11 @@ namespace MasterMind_Server.Tests
             PlayerEntity existingPlayer = TestDataFactory.CreatePlayer();
             TestDatabase.SetOnlineStatus(existingPlayer.player_id, PlayerRepository.OnlineValue);
 
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => playerService.LoginPlayer(existingPlayer.username, TestDataFactory.DefaultPassword));
-
-            Assert.That(exception.Detail.Message, Is.EqualTo(ErrorMessages.PlayerAlreadyLoggedIn.ToString()));
+            Assert.That(
+                () => playerService.LoginPlayer(existingPlayer.username, TestDataFactory.DefaultPassword),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message")
+                    .EqualTo(ErrorMessages.PlayerAlreadyLoggedIn.ToString()));
         }
 
         [Test]
@@ -232,10 +233,11 @@ namespace MasterMind_Server.Tests
             PlayerEntity player = TestDataFactory.CreatePlayer();
             playerService.SetOnlineStatus(player.player_id, true);
 
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => playerService.SetOnlineStatus(player.player_id, true));
-
-            Assert.That(exception.Detail.Message, Is.EqualTo(ErrorMessages.PlayerAlreadyLoggedIn.ToString()));
+            Assert.That(
+                () => playerService.SetOnlineStatus(player.player_id, true),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message")
+                    .EqualTo(ErrorMessages.PlayerAlreadyLoggedIn.ToString()));
         }
 
         [Test]

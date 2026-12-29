@@ -6,6 +6,7 @@ using MasterMind_Server.Services;
 using MasterMind_Server.Services.MatchHelpers;
 using MasterMind_Server.Tests.TestSupport;
 using NUnit.Framework;
+using System;
 using System.Linq;
 using System.ServiceModel;
 using PlayerEntity = MasterMind_Server.Data.Player;
@@ -294,14 +295,26 @@ namespace MasterMind_Server.Tests
         {
             matchService.UpdateCode(firstPlayer.username);
             int maxTries = matchService.GetMaxTries(firstPlayer.username);
+            bool invalidCodesRejected = true;
             for (int attempt = 0; attempt < maxTries; attempt++)
             {
-                Assert.Throws<FaultException<ErrorMessage>>(
-                    () => matchService.ValidateTry(firstPlayer.username, new CodeTry { Code = new[] { "Blue" } }));
+                try
+                {
+                    matchService.ValidateTry(
+                        firstPlayer.username,
+                        new CodeTry { Code = new[] { "Blue" } });
+                    invalidCodesRejected = false;
+                }
+                catch (FaultException<ErrorMessage> fault)
+                {
+                    invalidCodesRejected &= fault.Detail.Message == ErrorMessages.InvalidCode.ToString();
+                }
             }
 
-            Assert.DoesNotThrow(() => matchService.ValidateTry(
-                firstPlayer.username, MatchTestRoom.BuildWrongTry(room.RoomId)));
+            var result = matchService.ValidateTry(
+                firstPlayer.username, MatchTestRoom.BuildWrongTry(room.RoomId));
+
+            Assert.That(invalidCodesRejected && !result.IsCorrect, Is.True);
         }
 
         [Test]
@@ -437,11 +450,12 @@ namespace MasterMind_Server.Tests
             }
         }
 
-        private static void AssertFault(TestDelegate action, ErrorMessages expected)
+        private static void AssertFault(Action action, ErrorMessages expected)
         {
-            var fault = Assert.Throws<FaultException<ErrorMessage>>(action);
-
-            Assert.That(fault.Detail.Message, Is.EqualTo(expected.ToString()));
+            Assert.That(
+                action,
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo(expected.ToString()));
         }
 
         private static CodeTry BuildAnyValidTry()

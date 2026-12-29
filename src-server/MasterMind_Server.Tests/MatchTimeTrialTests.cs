@@ -64,10 +64,10 @@ namespace MasterMind_Server.Tests
         [Test]
         public void TestValidateTryBeforeClockStartsThrowsRoundNotStarted()
         {
-            var fault = Assert.Throws<FaultException<ErrorMessage>>(
-                () => firstClient.Service.ValidateTry(firstPlayer.username, BuildCorrectTry()));
-
-            Assert.That(fault.Detail.Message, Is.EqualTo(ErrorMessages.RoundNotStarted.ToString()));
+            Assert.That(
+                () => firstClient.Service.ValidateTry(firstPlayer.username, BuildCorrectTry()),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo(ErrorMessages.RoundNotStarted.ToString()));
         }
 
         [Test]

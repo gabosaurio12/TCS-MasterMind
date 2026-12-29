@@ -366,11 +366,12 @@ namespace MasterMind_Server.Tests
             return new MatchRoundStateRepository().GetAll().SingleOrDefault(record => record.RoomId == room.RoomId);
         }
 
-        private static void AssertFault(TestDelegate action, ErrorMessages expected)
+        private static void AssertFault(Action action, ErrorMessages expected)
         {
-            var fault = Assert.Throws<FaultException<ErrorMessage>>(action);
-
-            Assert.That(fault.Detail.Message, Is.EqualTo(expected.ToString()));
+            Assert.That(
+                action,
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo(expected.ToString()));
         }
 
         private sealed class CallbackSession : IDisposable

@@ -57,10 +57,10 @@ namespace MasterMind_Server.Tests
                 "not-an-email",
                 TestDataFactory.DefaultPassword);
 
-            var fault = Assert.Throws<FaultException<ErrorMessage>>(
-                () => codeService.SendVerificationCode(invalidEmailPlayer.player_id));
-
-            Assert.That(fault.Detail.Message, Is.EqualTo(ErrorMessages.SendEmailError.ToString()));
+            Assert.That(
+                () => codeService.SendVerificationCode(invalidEmailPlayer.player_id),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo(ErrorMessages.SendEmailError.ToString()));
         }
 
         [Test]
@@ -71,10 +71,13 @@ namespace MasterMind_Server.Tests
                 "not-an-email",
                 TestDataFactory.DefaultPassword);
 
-            Assert.Throws<FaultException<ErrorMessage>>(
-                () => codeService.SendVerificationCode(invalidEmailPlayer.player_id));
-
-            Assert.That(TestDatabase.DoesVerificationCodeExist(invalidEmailPlayer.player_id), Is.False);
+            Assert.That(
+                () => RunAndRequireCodeRemoval(
+                    () => codeService.SendVerificationCode(invalidEmailPlayer.player_id),
+                    invalidEmailPlayer.player_id),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message")
+                    .EqualTo(ErrorMessages.SendEmailError.ToString()));
         }
 
         [Test]
@@ -331,10 +334,11 @@ namespace MasterMind_Server.Tests
             string code = TestDatabase.GetVerificationCode(player.player_id);
             TestDatabase.AgeVerificationCode(player.player_id, ExpiredAge);
 
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => codeService.AuthVerificationCode(player.username, code));
-
-            Assert.That(exception.Detail.Message, Is.EqualTo(ErrorMessages.VerificationCodeExpired.ToString()));
+            Assert.That(
+                () => codeService.AuthVerificationCode(player.username, code),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message")
+                    .EqualTo(ErrorMessages.VerificationCodeExpired.ToString()));
         }
 
         [Test]
@@ -344,10 +348,13 @@ namespace MasterMind_Server.Tests
             string code = TestDatabase.GetVerificationCode(player.player_id);
             TestDatabase.AgeVerificationCode(player.player_id, ExpiredAge);
 
-            Assert.Throws<FaultException<ErrorMessage>>(
-                () => codeService.AuthVerificationCode(player.username, code));
-
-            Assert.That(TestDatabase.DoesVerificationCodeExist(player.player_id), Is.False);
+            Assert.That(
+                () => RunAndRequireCodeRemoval(
+                    () => codeService.AuthVerificationCode(player.username, code),
+                    player.player_id),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message")
+                    .EqualTo(ErrorMessages.VerificationCodeExpired.ToString()));
         }
 
         [Test]
@@ -389,6 +396,24 @@ namespace MasterMind_Server.Tests
         private static void SendCode(int playerId)
         {
             VerificationCodeRepository.CreateVerificationCode(playerId);
+        }
+
+        private void RunAndRequireCodeRemoval(Action operation, int playerId)
+        {
+            try
+            {
+                operation();
+                throw new InvalidOperationException("The operation was expected to fail.");
+            }
+            catch (FaultException<ErrorMessage> fault)
+            {
+                if (TestDatabase.DoesVerificationCodeExist(playerId))
+                {
+                    throw new InvalidOperationException("The failed operation retained its verification code.", fault);
+                }
+
+                throw;
+            }
         }
 
         private static void ConfigureTestVerification(string username)
