@@ -5,7 +5,14 @@ La selección tecnológica responde a los requisitos del curso y al tipo de prod
 
 === Plataforma .NET Framework 4.7.2
 
-Se eligió .NET Framework 4.7.2 como plataforma común de los proyectos cliente y servidor. Esta versión ofrece las APIs que usan WPF y WCF en esta aplicación de escritorio para Windows.
+Se eligió .NET Framework 4.7.2 como plataforma común de los proyectos cliente y servidor. Se eligió porque ofrece muchas herramientas para distintas partes de un proyecto, como WPF para el frontend, un ORM para el backend y la base de datos o un framework para la comunicación entre dispositivos como WCF. Todas estas herramientas eran necesarias para el desarrollo del videojuego MasterMind.
+
+Este marco de desarrollo tiene varias ventajas, como un ORM, que está orientado a objetos, NuGet que permite instalar en el proyecto bibiliotecas libres y un desarrollo muy barato junto con Visual Studio 2026.
+
+En resumen, es un Framework bastante barato económicamente, con muchas funcionalidades y opciones para desarrollar distintos tipos de proyectos.
+
+Pero no todo son ventajas, de acuerdo a Kevin Walker (Medium, 2025). Es un framework que tiene una curva de aprendizaje marcada debido a la cantidad de funcionalidades, APIs, herramientas y bibliotecas, las cuales en conjunto requerirán que el desarrollador invierta mucho timepo en aprender y entender de forma apropiada los conceptos y buenas prácticas.
+
 
 === WPF (Windows Presentation Foundation)
 
@@ -19,17 +26,12 @@ WPF me permitió utilizar sprites para los elementos visuales, así como adaptar
 
 WCF es un framework para construir aplicaciones orientadas a servicios. Permite la comunicación entre aplicaciones a través de diferentes protocolos y formatos de datos, lo que facilita la creación de aplicaciones distribuidas y escalables.
 
-WCF me permitió exponer las operaciones del servidor como servicios. Se eligió para separar cliente y lógica de juego, usar `net.tcp` en la LAN y enviar callbacks duplex durante partidas, chat y funciones de amigos.
+WCF me permitió exponer las operaciones del servidor como servicios. Se eligió para separar cliente y lógica de juego, usar `net.tcp` en LAN y enviar callbacks duplex durante partidas, chat y funciones de amigos.
 
 En este proyecto, se utilizó un puerto distinto para cada servicio. WCF es un framework muy poderoso, tiene herramientas bastante útiles y completas, pero considero que no trabaja a un nivel tan alto de abstracción (como algunos frameworks más recientes) lo que me permitió aprender más sobre cómo funcionaba y qué estaba configurando y haciendo para cada servicio.
 
 === Entity Framework 6
 
-Entity Framework 6 se usa como ORM para consultar y actualizar SQL Server desde C#. Se eligió Database First porque el esquema relacional se representa en `MasterMindModel.edmx`; el código generado enlaza las entidades con el modelo, mientras que las consultas y cambios se realizan con LINQ. Esto reduce el mapeo manual y mantiene el acceso a datos en el servidor.
-=== Herramientas de pruebas y análisis
+Entity Framework 6 se usa como ORM para consultar y actualizar SQL Server desde C#. Se eligió Database First porque la base de datos se diseñó e implementó antes que el código. El código generado en el EDMX enlaza las entidades con el modelo, mientras que las consultas y cambios se realizan con LINQ. Esto reduce el mapeo manual y mantiene el acceso a datos en el servidor.
 
-NUnit 4.3.2 se utiliza para las pruebas de servidor, incluidas pruebas de integración con la base de datos. SonarQube Cloud se utiliza para analizar issues y duplicación del código. La captura disponible no proporciona cobertura ni todas las métricas de calidad establecidas como metas (NUnit, s. f.; SonarSource, s. f.).
-
-=== Estándar de desarrollo
-
-El estándar de codificación del proyecto está disponible como documento independiente: link:../EstandarCodificacion_GAGL.pdf[Estándar de codificación para C# y .NET (PDF)] y link:../EstandarCodificacion_GAGL.html[versión HTML]. Incluye convenciones de nombres, formato, manejo de errores, pruebas y control de versiones.
+LINQ es un lenguaje de consultas integrado en .NET Framework, el cual permite a los desarrolladores realizar todo tipo de consultas a estructuras de datos o bases de datos sin la necesidad de utilizar consultas SQL hardcodeadas. Es recomendado utilizarlo para trabajar con datos en .NET Framework.
