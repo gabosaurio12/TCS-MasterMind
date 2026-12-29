@@ -157,10 +157,9 @@ namespace MasterMind_Server.Tests
         [Test]
         public void TestCompressInvalidImageKeepsInnerException()
         {
-            var exception = Assert.Throws<ArgumentException>(
-                () => AvatarImageProcessor.Compress(AvatarImageFactory.CreateInvalidImage()));
-
-            Assert.That(exception.InnerException, Is.Not.Null);
+            Assert.That(
+                () => AvatarImageProcessor.Compress(AvatarImageFactory.CreateInvalidImage()),
+                Throws.TypeOf<ArgumentException>().With.Property("InnerException").Not.Null);
         }
 
         [Test]
