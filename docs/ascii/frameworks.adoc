@@ -35,3 +35,13 @@ En este proyecto, se utilizó un puerto distinto para cada servicio. WCF es un f
 Entity Framework 6 se usa como ORM para consultar y actualizar SQL Server desde C#. Se eligió Database First porque la base de datos se diseñó e implementó antes que el código. El código generado en el EDMX enlaza las entidades con el modelo, mientras que las consultas y cambios se realizan con LINQ. Esto reduce el mapeo manual y mantiene el acceso a datos en el servidor.
 
 LINQ es un lenguaje de consultas integrado en .NET Framework, el cual permite a los desarrolladores realizar todo tipo de consultas a estructuras de datos o bases de datos sin la necesidad de utilizar consultas SQL hardcodeadas. Es recomendado utilizarlo para trabajar con datos en .NET Framework.
+
+=== NUnit
+
+NUnit es un framework para pruebas unitarias enfocado al ecosistema de .NET. Elegí NUnit porque cuenta con varias herramientas que me iban a ayudar a realizar pruebas de flujos o métodos, como por ejemplo:
+
+- Reutilizar el mismo método con distintos escenarios usando atributos [TestCase] y [TestCaseSource]
+- Pruebas basadas en datos
+- Un ciclo de vida delimitado mediante [SetUp] y un [TearDown]
+
+Estas herramientas me permitieron probar distintos escenarios, flujos y métodos, como crear usuarios necesarios para pruebas que cumplan ciertas precondiciones y una vez concluidas las pruebas planeadas, eliminarlos de la base de datos.
