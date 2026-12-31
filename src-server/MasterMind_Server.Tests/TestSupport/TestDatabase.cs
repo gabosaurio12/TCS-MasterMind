@@ -3,125 +3,132 @@ using MasterMind_Server.Data;
 using MasterMind_Server.Repositories;
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using System.Data.Entity.Infrastructure;
 using System.Linq;
 
 namespace MasterMind_Server.Tests.TestSupport
 {
     internal static class TestDatabase
     {
+        private const string TestPrefix = "servertest_";
+
         private static readonly ILog logger = LogManager.GetLogger(typeof(TestDatabase));
 
         public static void CleanupTestData()
         {
             using (var context = new MasterMindEntities(true))
+            using (var transaction = context.Database.BeginTransaction())
             {
-                string connectionString = context.Database.Connection.ConnectionString;
-
-                using (var connection = new SqlConnection(connectionString))
+                try
                 {
-                    connection.Open();
-                    using (var transaction = connection.BeginTransaction())
-                    {
-                        try
-                        {
-                            ExecuteCleanup(connection, transaction);
-                            transaction.Commit();
-                        }
-                        catch (SqlException ex)
-                        {
-                            transaction.Rollback();
-                            logger.Error("Failed to execute test database cleanup.", ex);
-                            throw;
-                        }
-                        catch (InvalidOperationException ex)
-                        {
-                            transaction.Rollback();
-                            logger.Error("Failed to execute test database cleanup.", ex);
-                            throw;
-                        }
-                    }
+                    DeleteTestData(context);
+                    transaction.Commit();
+                }
+                catch (DbUpdateException ex)
+                {
+                    transaction.Rollback();
+                    logger.Error("Failed to execute test database cleanup.", ex);
+                    throw;
+                }
+                catch (InvalidOperationException ex)
+                {
+                    transaction.Rollback();
+                    logger.Error("Failed to execute test database cleanup.", ex);
+                    throw;
                 }
             }
         }
 
-        private static void ExecuteCleanup(SqlConnection connection, SqlTransaction transaction)
+        private static void DeleteTestData(MasterMindEntities context)
         {
-            string sql = @"
-                DECLARE @Prefix NVARCHAR(50) = 'servertest_%';
+            List<int?> playerIds = GetTestPlayerIds(context);
+            List<int?> roomIds = GetTestRoomIds(context, playerIds);
 
-                CREATE TABLE #TestPlayers (player_id INT PRIMARY KEY);
-                CREATE TABLE #TestRooms (match_room_id INT PRIMARY KEY);
+            DeleteMatchHistory(context, roomIds, playerIds);
+            DeletePlayerData(context, playerIds);
+            DeleteRooms(context, roomIds);
+            DeletePlayers(context, playerIds);
+            VerifyRemoved(context, roomIds);
+        }
 
-                INSERT INTO #TestPlayers
-                SELECT player_id FROM dbo.Player WHERE username LIKE @Prefix;
+        private static List<int?> GetTestPlayerIds(MasterMindEntities context)
+        {
+            return context.Player
+                .Where(player => player.username.StartsWith(TestPrefix))
+                .Select(player => (int?)player.player_id)
+                .ToList();
+        }
 
-                INSERT INTO #TestRooms
-                SELECT match_room_id FROM dbo.MatchRoom
-                WHERE match_room_name LIKE @Prefix
-                   OR player_one_id IN (SELECT player_id FROM #TestPlayers)
-                   OR player_two_id IN (SELECT player_id FROM #TestPlayers);
+        private static List<int?> GetTestRoomIds(MasterMindEntities context, List<int?> playerIds)
+        {
+            return context.MatchRoom
+                .Where(room => room.match_room_name.StartsWith(TestPrefix)
+                    || playerIds.Contains(room.player_one_id)
+                    || playerIds.Contains(room.player_two_id))
+                .Select(room => (int?)room.match_room_id)
+                .ToList();
+        }
 
-                DELETE FROM dbo.MatchResults
-                WHERE match_room_id IN (SELECT match_room_id FROM #TestRooms)
-                   OR player_one_results_id IN (
-                       SELECT player_in_match_id FROM dbo.PlayerInMatch
-                       WHERE player_id IN (SELECT player_id FROM #TestPlayers))
-                   OR player_two_results_id IN (
-                       SELECT player_in_match_id FROM dbo.PlayerInMatch
-                       WHERE player_id IN (SELECT player_id FROM #TestPlayers));
+        private static void DeleteMatchHistory(MasterMindEntities context, List<int?> roomIds, List<int?> playerIds)
+        {
+            List<int> playerInMatchIds = context.PlayerInMatch
+                .Where(playerInMatch => playerIds.Contains(playerInMatch.player_id))
+                .Select(playerInMatch => playerInMatch.player_in_match_id)
+                .ToList();
 
-                DELETE FROM dbo.RoundsTimeResults
-                WHERE player_in_match_id IN (
-                    SELECT player_in_match_id FROM dbo.PlayerInMatch
-                    WHERE player_id IN (SELECT player_id FROM #TestPlayers));
+            context.MatchResults.RemoveRange(context.MatchResults.Where(result =>
+                roomIds.Contains(result.match_room_id)
+                || playerInMatchIds.Contains(result.player_one_results_id)
+                || playerInMatchIds.Contains(result.player_two_results_id)));
+            context.RoundsTimeResults.RemoveRange(context.RoundsTimeResults
+                .Where(round => playerInMatchIds.Contains(round.player_in_match_id)));
+            context.RoundsTriesResults.RemoveRange(context.RoundsTriesResults
+                .Where(round => playerInMatchIds.Contains(round.player_in_match_id)));
+            context.PlayerInMatch.RemoveRange(context.PlayerInMatch
+                .Where(playerInMatch => playerIds.Contains(playerInMatch.player_id)));
+            context.SaveChanges();
+        }
 
-                DELETE FROM dbo.RoundsTriesResults
-                WHERE player_in_match_id IN (
-                    SELECT player_in_match_id FROM dbo.PlayerInMatch
-                    WHERE player_id IN (SELECT player_id FROM #TestPlayers));
+        private static void DeletePlayerData(MasterMindEntities context, List<int?> playerIds)
+        {
+            context.PlayerReport.RemoveRange(context.PlayerReport
+                .Where(report => playerIds.Contains(report.reported_player_id)
+                    || playerIds.Contains(report.reported_by_player_id)));
+            context.VerificationCode.RemoveRange(context.VerificationCode
+                .Where(code => playerIds.Contains(code.player_id)));
+            context.Friendship.RemoveRange(context.Friendship
+                .Where(friendship => playerIds.Contains(friendship.requester_id)
+                    || playerIds.Contains(friendship.addressee_id)));
+            context.PlayerTriesRecords.RemoveRange(context.PlayerTriesRecords
+                .Where(record => playerIds.Contains(record.player_id)));
+            context.PlayerTimeTrialRecords.RemoveRange(context.PlayerTimeTrialRecords
+                .Where(record => playerIds.Contains(record.player_id)));
+            context.SaveChanges();
+        }
 
-                DELETE FROM dbo.PlayerInMatch
-                WHERE player_id IN (SELECT player_id FROM #TestPlayers);
+        private static void DeleteRooms(MasterMindEntities context, List<int?> roomIds)
+        {
+            context.SecretCode.RemoveRange(context.SecretCode.Where(code => roomIds.Contains(code.match_room_id)));
+            context.MatchRoom.RemoveRange(context.MatchRoom.Where(room => roomIds.Contains(room.match_room_id)));
+            context.SaveChanges();
+        }
 
-                DELETE FROM dbo.SecretCode
-                WHERE match_room_id IN (SELECT match_room_id FROM #TestRooms);
+        private static void DeletePlayers(MasterMindEntities context, List<int?> playerIds)
+        {
+            context.Player.RemoveRange(context.Player.Where(player => playerIds.Contains(player.player_id)));
+            context.SaveChanges();
+        }
 
-                DELETE FROM dbo.PlayerReport
-                WHERE reported_player_id IN (SELECT player_id FROM #TestPlayers)
-                   OR reported_by_player_id IN (SELECT player_id FROM #TestPlayers);
-
-                DELETE FROM dbo.VerificationCode
-                WHERE player_id IN (SELECT player_id FROM #TestPlayers);
-
-                DELETE FROM dbo.Friendship
-                WHERE requester_id IN (SELECT player_id FROM #TestPlayers)
-                   OR addressee_id IN (SELECT player_id FROM #TestPlayers);
-
-                DELETE FROM dbo.PlayerTriesRecords
-                WHERE player_id IN (SELECT player_id FROM #TestPlayers);
-
-                DELETE FROM dbo.PlayerTimeTrialRecords
-                WHERE player_id IN (SELECT player_id FROM #TestPlayers);
-
-                DELETE FROM dbo.MatchRoom
-                WHERE match_room_id IN (SELECT match_room_id FROM #TestRooms);
-
-                DELETE FROM dbo.Player
-                WHERE player_id IN (SELECT player_id FROM #TestPlayers);
-
-                IF EXISTS (SELECT 1 FROM dbo.Player WHERE username LIKE @Prefix)
-                    THROW 51000, 'Test players were not fully removed.', 1;
-
-                IF EXISTS (
-                    SELECT 1 FROM dbo.MatchRoom
-                    WHERE match_room_id IN (SELECT match_room_id FROM #TestRooms))
-                    THROW 51001, 'Test rooms were not fully removed.', 1;
-            ";
-
-            using (var command = new SqlCommand(sql, connection, transaction))
+        private static void VerifyRemoved(MasterMindEntities context, List<int?> roomIds)
+        {
+            if (context.Player.Any(player => player.username.StartsWith(TestPrefix)))
             {
-                command.ExecuteNonQuery();
+                throw new InvalidOperationException("Test players were not fully removed.");
+            }
+
+            if (context.MatchRoom.Any(room => roomIds.Contains(room.match_room_id)))
+            {
+                throw new InvalidOperationException("Test rooms were not fully removed.");
             }
         }
 
