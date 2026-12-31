@@ -124,15 +124,9 @@ namespace MasterMind_Server.Tests
             };
             var service = new AvatarService(stubRepository);
 
-            try
-            {
-                service.SaveAvatar(player.player_id, image).GetAwaiter().GetResult();
-            }
-            catch (FaultException<ErrorMessage>)
-            {
-            }
-
-            Assert.That(DirectoryContainsAvatarFiles(), Is.False);
+            Assert.That(
+                () => SaveAvatarAndRequireFileRollback(service, player.player_id, image),
+                Throws.TypeOf<FaultException<ErrorMessage>>());
         }
 
         [Test]
@@ -141,10 +135,10 @@ namespace MasterMind_Server.Tests
             PlayerEntity player = TestDataFactory.CreatePlayer();
             byte[] image = AvatarImageFactory.CreateOversizedContent(MaximumInputBytes + 1);
 
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => avatarService.SaveAvatar(player.player_id, image).GetAwaiter().GetResult());
-
-            Assert.That(exception.Detail.Message, Is.EqualTo("ImageTooLarge"));
+            Assert.That(
+                () => avatarService.SaveAvatar(player.player_id, image).GetAwaiter().GetResult(),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo("ImageTooLarge"));
         }
 
         [Test]
@@ -153,10 +147,10 @@ namespace MasterMind_Server.Tests
             PlayerEntity player = TestDataFactory.CreatePlayer();
             byte[] image = AvatarImageFactory.CreateInvalidImage();
 
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => avatarService.SaveAvatar(player.player_id, image).GetAwaiter().GetResult());
-
-            Assert.That(exception.Detail.Message, Is.EqualTo("InvalidImage"));
+            Assert.That(
+                () => avatarService.SaveAvatar(player.player_id, image).GetAwaiter().GetResult(),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo("InvalidImage"));
         }
 
         [Test]
@@ -165,10 +159,10 @@ namespace MasterMind_Server.Tests
             PlayerEntity player = TestDataFactory.CreatePlayer();
             byte[] image = AvatarImageFactory.CreatePng(8001, 1);
 
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => avatarService.SaveAvatar(player.player_id, image).GetAwaiter().GetResult());
-
-            Assert.That(exception.Detail.Message, Is.EqualTo("ImageTooLarge"));
+            Assert.That(
+                () => avatarService.SaveAvatar(player.player_id, image).GetAwaiter().GetResult(),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo("ImageTooLarge"));
         }
 
         [Test]
@@ -176,10 +170,10 @@ namespace MasterMind_Server.Tests
         {
             byte[] image = AvatarImageFactory.CreatePng(120, 120);
 
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => avatarService.SaveAvatar(TestDataFactory.InvalidPlayerId, image).GetAwaiter().GetResult());
-
-            Assert.That(exception.Detail.Message, Is.EqualTo("PlayerNotFound"));
+            Assert.That(
+                () => avatarService.SaveAvatar(TestDataFactory.InvalidPlayerId, image).GetAwaiter().GetResult(),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo("PlayerNotFound"));
         }
 
         [Test]
@@ -219,10 +213,10 @@ namespace MasterMind_Server.Tests
         [Test]
         public void TestGetAvatarForUnknownPlayerReturnsPlayerNotFound()
         {
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => avatarService.GetAvatar(TestDataFactory.InvalidPlayerId).GetAwaiter().GetResult());
-
-            Assert.That(exception.Detail.Message, Is.EqualTo("PlayerNotFound"));
+            Assert.That(
+                () => avatarService.GetAvatar(TestDataFactory.InvalidPlayerId).GetAwaiter().GetResult(),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo("PlayerNotFound"));
         }
 
         [Test]
@@ -295,6 +289,24 @@ namespace MasterMind_Server.Tests
             }
 
             return Directory.GetFiles(directory).Length > 0;
+        }
+
+        private void SaveAvatarAndRequireFileRollback(AvatarService service, int playerId, byte[] image)
+        {
+            try
+            {
+                service.SaveAvatar(playerId, image).GetAwaiter().GetResult();
+                throw new InvalidOperationException("The avatar save was expected to fail.");
+            }
+            catch (FaultException<ErrorMessage> fault)
+            {
+                if (DirectoryContainsAvatarFiles())
+                {
+                    throw new InvalidOperationException("The failed avatar save retained a file.", fault);
+                }
+
+                throw;
+            }
         }
     }
 }

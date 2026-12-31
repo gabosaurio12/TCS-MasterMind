@@ -373,7 +373,9 @@ namespace MasterMind_Server.Tests
         {
             PlayerEntity friend = CreateFriendOf(roomOwner);
 
-            AssertInviteFault(0, roomOwner.username, friend.username, ErrorMessages.RoomNotFound);
+            AssertInviteFault(
+                () => roomService.InviteFriendToRoom(InvalidRoomId, roomOwner.username, friend.username),
+                ErrorMessages.RoomNotFound);
         }
 
         [Test]
@@ -382,9 +384,7 @@ namespace MasterMind_Server.Tests
             RoomCreationResult created = roomService.CreateRoom(BuildRoom(roomOwner, TestDataFactory.PublicPrivacy));
 
             AssertInviteFault(
-                created.Room.RoomId,
-                roomOwner.username,
-                "servertest_missing",
+                () => roomService.InviteFriendToRoom(created.Room.RoomId, roomOwner.username, "servertest_missing"),
                 ErrorMessages.PlayerNotFound);
         }
 
@@ -395,7 +395,9 @@ namespace MasterMind_Server.Tests
             PlayerEntity stranger = TestDataFactory.CreatePlayer();
             PlayerEntity friend = CreateFriendOf(stranger);
 
-            AssertInviteFault(created.Room.RoomId, stranger.username, friend.username, ErrorMessages.NotRoomMember);
+            AssertInviteFault(
+                () => roomService.InviteFriendToRoom(created.Room.RoomId, stranger.username, friend.username),
+                ErrorMessages.NotRoomMember);
         }
 
         [Test]
@@ -406,7 +408,9 @@ namespace MasterMind_Server.Tests
             roomService.JoinRoom(room, TestDataFactory.CreatePlayer().username);
             PlayerEntity friend = CreateFriendOf(roomOwner);
 
-            AssertInviteFault(created.Room.RoomId, roomOwner.username, friend.username, ErrorMessages.RoomFull);
+            AssertInviteFault(
+                () => roomService.InviteFriendToRoom(created.Room.RoomId, roomOwner.username, friend.username),
+                ErrorMessages.RoomFull);
         }
 
         [Test]
@@ -415,7 +419,9 @@ namespace MasterMind_Server.Tests
             RoomCreationResult created = roomService.CreateRoom(BuildRoom(roomOwner, TestDataFactory.PublicPrivacy));
             PlayerEntity stranger = TestDataFactory.CreatePlayer();
 
-            AssertInviteFault(created.Room.RoomId, roomOwner.username, stranger.username, ErrorMessages.NotFriends);
+            AssertInviteFault(
+                () => roomService.InviteFriendToRoom(created.Room.RoomId, roomOwner.username, stranger.username),
+                ErrorMessages.NotFriends);
         }
 
         [Test]
@@ -424,7 +430,9 @@ namespace MasterMind_Server.Tests
             RoomCreationResult created = roomService.CreateRoom(BuildRoom(roomOwner, TestDataFactory.PublicPrivacy));
             PlayerEntity friend = CreateFriendOf(roomOwner);
 
-            AssertInviteFault(created.Room.RoomId, roomOwner.username, friend.username, ErrorMessages.SmtpServerError);
+            AssertInviteFault(
+                () => roomService.InviteFriendToRoom(created.Room.RoomId, roomOwner.username, friend.username),
+                ErrorMessages.SmtpServerError);
         }
 
         [Test]
@@ -579,7 +587,9 @@ namespace MasterMind_Server.Tests
         {
             PlayerEntity friend = CreateFriendOf(roomOwner);
 
-            AssertInviteFault(NegativeRoomId, roomOwner.username, friend.username, ErrorMessages.RoomNotFound);
+            AssertInviteFault(
+                () => roomService.InviteFriendToRoom(NegativeRoomId, roomOwner.username, friend.username),
+                ErrorMessages.RoomNotFound);
         }
 
         [Test]
@@ -588,10 +598,10 @@ namespace MasterMind_Server.Tests
             RoomCreationResult created = roomService.CreateRoom(BuildRoom(roomOwner, TestDataFactory.PublicPrivacy));
             PlayerEntity friend = CreateFriendOf(roomOwner);
 
-            Assert.Throws<FaultException<ErrorMessage>>(
-                () => roomService.InviteFriendToRoom(created.Room.RoomId, roomOwner.username, friend.username));
-
-            Assert.That(TestDatabase.GetRoomPlayerTwoId(created.Room.RoomId), Is.Null);
+            Assert.That(
+                () => InviteFriendToRoomWithoutChangingSlot(created.Room.RoomId, friend.username),
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo(ErrorMessages.SmtpServerError.ToString()));
         }
 
         [Test]
@@ -1190,9 +1200,10 @@ namespace MasterMind_Server.Tests
             PlayerEntity friend = CreateFriendOf(roomOwner);
 
             AssertInviteFault(
-                created.Room.RoomId,
-                TestDataFactory.CreateUniqueUsername(),
-                friend.username,
+                () => roomService.InviteFriendToRoom(
+                    created.Room.RoomId,
+                    TestDataFactory.CreateUniqueUsername(),
+                    friend.username),
                 ErrorMessages.PlayerNotFound);
         }
 
@@ -1204,9 +1215,10 @@ namespace MasterMind_Server.Tests
             new FriendsService().SendFriendRequest(pendingFriend.player_id, roomOwner.player_id);
 
             AssertInviteFault(
-                created.Room.RoomId,
-                roomOwner.username,
-                pendingFriend.username,
+                () => roomService.InviteFriendToRoom(
+                    created.Room.RoomId,
+                    roomOwner.username,
+                    pendingFriend.username),
                 ErrorMessages.NotFriends);
         }
 
@@ -1216,9 +1228,10 @@ namespace MasterMind_Server.Tests
             RoomCreationResult created = roomService.CreateRoom(BuildRoom(roomOwner, TestDataFactory.PublicPrivacy));
 
             AssertInviteFault(
-                created.Room.RoomId,
-                roomOwner.username,
-                roomOwner.username,
+                () => roomService.InviteFriendToRoom(
+                    created.Room.RoomId,
+                    roomOwner.username,
+                    roomOwner.username),
                 ErrorMessages.NotFriends);
         }
 
@@ -1231,15 +1244,34 @@ namespace MasterMind_Server.Tests
             roomService.JoinRoom(room, guest.username);
             PlayerEntity friend = CreateFriendOf(guest);
 
-            AssertInviteFault(created.Room.RoomId, guest.username, friend.username, ErrorMessages.RoomFull);
+            AssertInviteFault(
+                () => roomService.InviteFriendToRoom(created.Room.RoomId, guest.username, friend.username),
+                ErrorMessages.RoomFull);
         }
 
-        private void AssertInviteFault(int roomId, string inviter, string friend, ErrorMessages expected)
+        private void AssertInviteFault(Action action, ErrorMessages expected)
         {
-            var exception = Assert.Throws<FaultException<ErrorMessage>>(
-                () => roomService.InviteFriendToRoom(roomId, inviter, friend));
+            Assert.That(
+                action,
+                Throws.TypeOf<FaultException<ErrorMessage>>()
+                    .With.Property("Detail").Property("Message").EqualTo(expected.ToString()));
+        }
 
-            Assert.That(exception.Detail.Message, Is.EqualTo(expected.ToString()));
+        private void InviteFriendToRoomWithoutChangingSlot(int roomId, string friendUsername)
+        {
+            try
+            {
+                roomService.InviteFriendToRoom(roomId, roomOwner.username, friendUsername);
+            }
+            catch (FaultException<ErrorMessage>)
+            {
+                if (TestDatabase.GetRoomPlayerTwoId(roomId) != null)
+                {
+                    throw new InvalidOperationException("The failed invitation changed the room slot.");
+                }
+
+                throw;
+            }
         }
 
         private static string BuildNameOfLength(int length)
