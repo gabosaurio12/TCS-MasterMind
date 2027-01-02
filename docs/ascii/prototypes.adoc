@@ -5,39 +5,55 @@ Los siguientes prototipos corresponden a la versión final del cliente, con el t
 
 === Páginas de inicio
 
-image::new_prototypes/LoginPage.png[width=600, title="Página de inicio de sesión (LoginPage)", align="center"]
+image::imgs/new_prototypes/LoginPage.png[width=600, title="Página de inicio de sesión (LoginPage)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/LoginPage.png[Ver imagen con mejor calidad aquí]
 
 La página de inicio de sesión permite ingresar el nombre de usuario y la contraseña, marcar la opción "¿Recordar inicio de sesión?" y acceder al registro mediante el enlace "Regístrate". Al iniciar sesión se envía un código de verificación al correo del jugador y se muestra el modal de verificación (VerificationCodeModal) para completar el acceso.
 
-image::new_prototypes/SignupPage.png[width=600, title="Página de registro (SignupPage)", align="center"]
+image::imgs/new_prototypes/SignupPage.png[width=600, title="Página de registro (SignupPage)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/SignupPage.png[Ver imagen con mejor calidad aquí]
 
 En la página de registro el jugador captura un nombre de usuario, un correo electrónico y una contraseña. Si ya tiene una cuenta, puede regresar al inicio de sesión mediante el enlace "Iniciar Sesión".
 
-image::new_prototypes/MainPage.png[width=600, title="Página principal (MainPage)", align="center"]
+image::imgs/new_prototypes/MainPage.png[width=600, title="Página principal (MainPage)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/MainPage.png[Ver imagen con mejor calidad aquí]
 
 La página principal funciona como menú del jugador y ofrece las opciones "Jugar", "Perfil", "Amigos" y "Salir". Desde aquí también se puede cambiar el idioma de la interfaz.
 
 === Páginas de perfil
 
-image::new_prototypes/ProfilePage.png[width=600, title="Página de perfil del jugador (ProfilePage)", align="center"]
+image::imgs/new_prototypes/ProfilePage.png[width=600, title="Página de perfil del jugador (ProfilePage)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/ProfilePage.png[Ver imagen con mejor calidad aquí]
 
 La página de perfil muestra el avatar, el nombre de usuario y el correo electrónico del jugador, además de sus mejores tiempos y menos intentos (records). Desde aquí se puede reportar a un jugador, abrir la actualización del perfil y cambiar la contraseña.
 
-image::new_prototypes/UpdateProfilePage.png[width=600, title="Página de actualización del perfil (UpdateProfilePage)", align="center"]
+image::imgs/new_prototypes/UpdateProfilePage.png[width=600, title="Página de actualización del perfil (UpdateProfilePage)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/UpdateProfilePage.png[Ver imagen con mejor calidad aquí]
 
 En la página de actualización el jugador puede modificar su nombre de usuario y su correo electrónico, y cambiar su avatar mediante el ícono de edición sobre la imagen. Los records se conservan visibles y la acción se confirma con los botones "Guardar" o "Cancelar".
 
 === Páginas de salas
 
-image::new_prototypes/RoomsPage.png[width=600, title="Página de búsqueda de salas (RoomsPage)", align="center"]
+image::imgs/new_prototypes/RoomsPage.png[width=600, title="Página de búsqueda de salas (RoomsPage)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/RoomsPage.png[Ver imagen con mejor calidad aquí]
 
 La página de salas muestra la lista de salas públicas disponibles, cada una con un indicador de color. El jugador puede regresar, unirse a una sala seleccionada, entrar con el código de una sala privada o crear una nueva sala.
 
-image::new_prototypes/CreateRoomButtonsActivated.png[width=600, title="Página de creación de sala (CreateRoomPage)", align="center"]
+image::imgs/new_prototypes/CreateRoomButtonsActivated.png[width=600, title="Página de creación de sala (CreateRoomPage)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/CreateRoomButtonsActivated.png[Ver imagen con mejor calidad aquí]
 
 En la página de creación de sala se captura el nombre de la sala y se seleccionan el modo de juego ("Contrarreloj" o "Intentos"), la dificultad ("Fácil", "Normal", "Difícil" o "Enigma") y la privacidad ("Privada" o "Pública"). La imagen muestra los controles en estado seleccionado.
 
-image::new_prototypes/RoomPage.png[width=600, title="Página de sala (RoomPage)", align="center"]
+image::imgs/new_prototypes/RoomPage.png[width=600, title="Página de sala (RoomPage)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/RoomPage.png[Ver imagen con mejor calidad aquí]
 
 La página de sala muestra el chat colaborativo, la lista de descifradores conectados con su avatar, el código de la sala y los botones "Escapar" y "Listo". Cuando ambos jugadores están listos, la partida comienza.
 
@@ -45,64 +61,92 @@ La página de sala muestra el chat colaborativo, la lista de descifradores conec
 
 ==== Modo de intentos
 
-image::new_prototypes/matches/MatchTries.png[width=600, title="Página de partida en modo de intentos (MatchTriesPage)", align="center"]
+image::imgs/new_prototypes/matches/MatchTries.png[width=600, title="Página de partida en modo de intentos (MatchTriesPage)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/matches/MatchTries.png[Ver imagen con mejor calidad aquí]
 
 El tablero de la máquina descifradora muestra el número de intentos restantes, las filas de intentos realizados con sus pines y la retroalimentación de cada intento, además de la paleta de colores disponibles. El jugador confirma cada combinación con el botón "Try".
 
 ==== Modo contrarreloj
 
-image::new_prototypes/matches/MatchTimeTrial.png[width=600, title="Página de partida en modo contrarreloj (MatchTimeTrialPage)", align="center"]
+image::imgs/new_prototypes/matches/MatchTimeTrial.png[width=600, title="Página de partida en modo contrarreloj (MatchTimeTrialPage)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/matches/MatchTimeTrial.png[Ver imagen con mejor calidad aquí]
 
 El tablero es equivalente al del modo de intentos, pero en lugar de mostrar los intentos restantes presenta el tiempo restante de la ronda. En este modo el jugador tiene intentos ilimitados y gana quien descifre el código primero.
 
 === Modales
 
-image::new_prototypes/modals/SuccessNotificationModal.png[width=600, title="Modal de notificación de éxito (SuccessNotificationModal)", align="center"]
+image::imgs/new_prototypes/modals/SuccessNotificationModal.png[width=600, title="Modal de notificación de éxito (SuccessNotificationModal)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/modals/SuccessNotificationModal.png[Ver imagen con mejor calidad aquí]
 
 El texto que se muestra se sustituye por el mensaje que se desee mostrar al jugador, por ejemplo "¡Has agregado un amigo!". El modal se cierra con el botón "Continue".
 
-image::new_prototypes/modals/ErrorNotificationModal.png[width=600, title="Modal de notificación de error (ErrorNotificationModal)", align="center"]
+image::imgs/new_prototypes/modals/ErrorNotificationModal.png[width=600, title="Modal de notificación de error (ErrorNotificationModal)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/modals/ErrorNotificationModal.png[Ver imagen con mejor calidad aquí]
 
 El texto que se muestra se sustituye por el mensaje de error correspondiente, por ejemplo "¡No se pudo agregar al amigo!". El modal se cierra con el botón "Continue".
 
-image::new_prototypes/modals/VerificationCodeModal.png[width=600, title="Modal de verificación de código (VerificationCodeModal)", align="center"]
+image::imgs/new_prototypes/modals/VerificationCodeModal.png[width=600, title="Modal de verificación de código (VerificationCodeModal)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/modals/VerificationCodeModal.png[Ver imagen con mejor calidad aquí]
 
 El modal solicita el código de verificación en cinco casillas y se confirma con "Continuar" o se cancela con "Cancelar". Se utiliza al iniciar sesión y al cambiar la contraseña.
 
-image::new_prototypes/modals/FriendsModal.png[width=600, title="Modal de lista de amigos (FriendsModal)", align="center"]
+image::imgs/new_prototypes/modals/FriendsModal.png[width=600, title="Modal de lista de amigos (FriendsModal)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/modals/FriendsModal.png[Ver imagen con mejor calidad aquí]
 
 El modal muestra la lista de amigos con su avatar (o el avatar por defecto) y dos acciones por amigo: invitar a la partida y eliminar de la lista. También permite abrir las solicitudes de amistad.
 
-image::new_prototypes/modals/FriendRequestsModal.png[width=600, title="Modal de solicitudes de amistad (FriendRequestsModal)", align="center"]
+image::imgs/new_prototypes/modals/FriendRequestsModal.png[width=600, title="Modal de solicitudes de amistad (FriendRequestsModal)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/modals/FriendRequestsModal.png[Ver imagen con mejor calidad aquí]
 
 El modal de solicitudes permite aceptar o rechazar las solicitudes recibidas y agregar un nuevo amigo escribiendo su nombre de usuario y presionando el botón "+".
 
-image::new_prototypes/modals/LogOutModal.png[width=600, title="Modal de salida de sesión (LogOutModal)", align="center"]
+image::imgs/new_prototypes/modals/LogOutModal.png[width=600, title="Modal de salida de sesión (LogOutModal)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/modals/LogOutModal.png[Ver imagen con mejor calidad aquí]
 
 El modal pregunta al jugador qué desea hacer y ofrece las opciones "Salir" y "Cerrar sesión".
 
-image::new_prototypes/modals/MatchMenuModal.png[width=600, title="Menú de pausa de la partida (MatchMenuModal)", align="center"]
+image::imgs/new_prototypes/modals/MatchMenuModal.png[width=600, title="Menú de pausa de la partida (MatchMenuModal)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/modals/MatchMenuModal.png[Ver imagen con mejor calidad aquí]
 
 El menú de pausa se abre durante la partida y permite continuar, activar o desactivar la música y salir de la partida.
 
-image::new_prototypes/modals/YouWonModal.png[width=600, title="Modal de victoria en modo de intentos (YouWonTriesModal)", align="center"]
+image::imgs/new_prototypes/modals/YouWonModal.png[width=600, title="Modal de victoria en modo de intentos (YouWonTriesModal)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/modals/YouWonModal.png[Ver imagen con mejor calidad aquí]
 
 Al ganar una ronda en el modo de intentos se muestra este modal, que revela el _código secreto_ y permite continuar con el botón "Continue".
 
-image::new_prototypes/modals/GameOverModal.png[width=600, title="Modal de derrota en ambos modos)", align="center"]
+image::imgs/new_prototypes/modals/GameOverModal.png[width=600, title="Modal de derrota en ambos modos)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/modals/GameOverModal.png[Ver imagen con mejor calidad aquí]
 
 Cuando el jugador agota sus intentos o se le acaba el tiempo en cualquier modo se muestra este modal de derrota, que permite continuar con el botón "Continue".
 
-image::new_prototypes/modals/TieTimeTrialModal.png[width=600, title="Modal de empate en modo contrarreloj", align="center"]
+image::imgs/new_prototypes/modals/TieTimeTrialModal.png[width=600, title="Modal de empate en modo contrarreloj", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/modals/TieTimeTrialModal.png[Ver imagen con mejor calidad aquí]
 
 Cuando a los jugadores se les agota el tiempo en el modo contrarreloj se muestra este modal, que permite continuar con el botón "Continue".
 
-image::new_prototypes/modals/TieTriesModal.png[width=600, title="Modal de empate en modo de intentos", align="center"]
+image::imgs/new_prototypes/modals/TieTriesModal.png[width=600, title="Modal de empate en modo de intentos", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/modals/TieTriesModal.png[Ver imagen con mejor calidad aquí]
 
 Cuando a los jugadores se les agotan los intentos o descifran el código en la misma cantidad de intentos en el modo de intentos se muestra este modal, que permite continuar con el botón "Continue".
 
 === Elementos de la interfaz
 
-image::new_prototypes/Elements/ComboBox.png[width=400, title="ComboBox con estilo metal (MetalComboBox)", align="center"]
+image::imgs/new_prototypes/Elements/ComboBox.png[width=400, title="ComboBox con estilo metal (MetalComboBox)", align="center"]
+
+https://github.com/gabosaurio12/TCS-MasterMind/blob/main/docs/ascii/imgs/new_prototypes/Elements/ComboBox.png[Ver imagen con mejor calidad aquí]
 
 La imagen muestra el aspecto del ComboBox del tema: a la izquierda el control cerrado con su placa y flecha, y a la derecha el despliegue de opciones.

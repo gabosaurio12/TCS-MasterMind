@@ -1,9 +1,11 @@
 
 == Vista de bases de datos
 
-El destino de despliegue de MasterMind es SQL Server Express, en una base llamada `MasterMind`. Solo el servidor se conecta a ella. Los clientes piden los datos a los servicios WCF, y el servidor los lee y escribe con Entity Framework 6 mediante consultas LINQ. La aplicación recibe el servidor desde `DB_SOURCE`; el `.env.example` conserva LocalDB como opción de desarrollo local.
+El destino de despliegue de MasterMind es SQL Server Express, en una base llamada `MasterMind`. Solo el servidor se conecta a ella. Los clientes piden los datos a los servicios WCF, y el servidor los lee y escribe con Entity Framework mediante consultas LINQ. La aplicación recibe el servidor desde `DB_SOURCE` la cual se declara en el .env (el repositorio cuenta con un .env.example).
 
 image::../imgs/views/database/EntityRelationView4.png[width=650, title="Modelo entidad-relación de la base de datos", align="center"]
+
+https://raw.githubusercontent.com/gabosaurio12/TCS-MasterMind/refs/heads/main/docs/ascii/imgs/views/database/EntityRelationView4.png[Ver imagen con mejor calidad aquí]
 
 El modelo gira alrededor de dos tablas: `Player` (jugadores) y `MatchRoom` (salas). Casi todo lo demás se relaciona con una de ellas: amistades, reportes, récords, código secreto o estado de la ronda.
 

@@ -34,7 +34,7 @@
 |<<cu25,CU25>> |Consultar amigos y solicitudes
 |===
 
-Los enlaces llevan directamente a la descripción correspondiente. El índice se contrastó con las páginas, los ViewModels y los contratos del cliente y del servidor. Los casos CU12–CU25 cubren flujos de usuario implementados que no tenían descripción; las operaciones disponibles solo en el servidor, sin una acción accesible desde la interfaz, no se presentan como casos de uso del jugador.
+---
 
 === Descripciones
 

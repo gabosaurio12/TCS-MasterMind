@@ -5,7 +5,9 @@
 
 El sistema se despliega con una arquitectura cliente-servidor de tres capas. Los clientes son aplicaciones de escritorio WPF que se ejecutan en computadoras con Windows; el servidor es una aplicación de consola que autoaloja los servicios WCF y la persistencia usa SQL Server Express. Los clientes se comunican con el servidor mediante TCP/IP (WCF sobre `net.tcp`) y el servidor se comunica con la base de datos mediante el protocolo de SQL Server. La instancia se configura con `DB_SOURCE`.
 
-image::../imgs/views/former/DeploymentView.png[width=650, title="Vista de despliegue general del sistema", align="center"]
+image::../imgs/views/deployment/DeploymentView.png[width=650, title="Vista de despliegue general del sistema", align="center"]
+
+https://raw.githubusercontent.com/gabosaurio12/TCS-MasterMind/refs/heads/main/docs/ascii/imgs/views/deployment/DeploymentView.png[Ver imagen con mejor calidad aquí]
 
 En la vista general se observa que dos o más clientes (`2..*`) pueden conectarse al servidor. Este es el despliegue previsto para partidas concurrentes.
 
@@ -47,7 +49,9 @@ El nodo cliente contiene `MasterMind_Client.exe`. `Pages` y `Modals` contienen l
 
 El cliente contiene múltiples páginas, ViewModels, modales y recursos. No accede directamente a la base de datos: toda la información viaja a través de los servicios WCF expuestos por el servidor.
 
-image::../imgs/views/former/DeploymentClientView.png[width=650, title="Vista de despliegue de los artefactos del cliente", align="center"]
+image::../imgs/views/deployment/DeploymentClientView.png[width=650, title="Vista de despliegue de los artefactos del cliente", align="center"]
+
+https://raw.githubusercontent.com/gabosaurio12/TCS-MasterMind/refs/heads/main/docs/ascii/imgs/views/deployment/DeploymentClientView.png[Ver imagen con mejor calidad aquí]
 
 === Vista de despliegue del servidor
 
@@ -55,4 +59,6 @@ El nodo servidor contiene `MasterMind_Server.exe`, organizado en `Data`, `Contra
 
 Los servicios WCF usan los repositorios para leer y escribir en SQL Server Express con Entity Framework. El servidor concentra las reglas, genera el _código secreto_, valida intentos y administra salas y callbacks; el cliente permanece como capa de presentación.
 
-image::../imgs/views/former/DeploymentServerView.png[width=650, title="Vista de despliegue de los artefactos del servidor", align="center"]
+image::../imgs/views/deployment/DeploymentServerView.png[width=650, title="Vista de despliegue de los artefactos del servidor", align="center"]
+
+https://raw.githubusercontent.com/gabosaurio12/TCS-MasterMind/refs/heads/main/docs/ascii/imgs/views/deployment/DeploymentServerView.png[Ver imagen con mejor calidad aquí]
